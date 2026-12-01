@@ -140,7 +140,7 @@
          display: grid; place-items: center; }
   .art img { width: 56%; height: auto; transform: scale(var(--s, 1)); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
   .card:hover .art img { transform: scale(calc(var(--s, 1) * 1.06)) rotate(-3deg); }
-  .chip { position: absolute; top: .9rem; left: .9rem; background: var(--cream); color: var(--ink);
+  .chip { position: absolute; z-index: 2; top: .9rem; left: .9rem; background: var(--cream); color: var(--ink);
           font-weight: 600; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: .45rem .7rem; border-radius: 99px; }
   .info { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: .25rem 1rem; padding: 1rem .15rem 0; }
   .info h3 { margin: 0; font-weight: 600; font-size: clamp(1.15rem, 1.7vw, 1.45rem); line-height: 1.15; }
@@ -151,6 +151,16 @@
          letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: background .2s, color .2s; }
   .add:hover { background: transparent; color: var(--ink); }
   .add:disabled { background: transparent; color: var(--ink); opacity: .45; cursor: not-allowed; }
+  /* 3D packet (Korean and Chicken for now) */
+  .art.has-bag::before { content: ""; position: absolute; left: 20%; right: 20%; bottom: 7%; height: 10%;
+                         background: radial-gradient(closest-side, rgba(0,0,0,.3), transparent); }
+  .bag { position: absolute; inset: 0; border: 0; padding: 0; background: none; cursor: pointer; }
+  .bag canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bag-fallback { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; }
+  .hint { position: absolute; z-index: 2; right: .9rem; bottom: .8rem; font-weight: 600; font-size: .7rem; letter-spacing: .08em;
+          text-transform: uppercase; color: #fff; opacity: .85; pointer-events: none; }
+  .hint .tap { display: none; }
+  @media (hover: none) { .hint .hover { display: none; } .hint .tap { display: inline; } }
   @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px)  { .grid { grid-template-columns: minmax(0, 1fr); } }
 
@@ -333,8 +343,8 @@ update();
 {
   // Products and prices as listed on samabila.com (Dec 1, 2026). Colors from the flavor packets.
   const PRODUCTS = [
-    { name: "Korean Instant Ramen Seasoning", note: "Seasoning", price: 14.99, color: "#DF5E42", chip: "Korean" },
-    { name: "Chicken Instant Ramen Seasoning", note: "Seasoning", price: 14.99, color: "#E6B559", chip: "Chicken" },
+    { name: "Korean Instant Ramen Seasoning", note: "Seasoning", price: 14.99, color: "#DF5E42", chip: "Korean", bag: "beef" },
+    { name: "Chicken Instant Ramen Seasoning", note: "Seasoning", price: 14.99, color: "#E6B559", chip: "Chicken", bag: "chicken" },
     { name: "Chicken Lite Instant Ramen Seasoning", note: "Seasoning, 35% less sodium", price: 14.99, color: "#C5CF62", chip: "Chicken Lite" },
     { name: "Viet Beef Phở Powder", note: "Seasoning", price: 14.99, color: "#814184", chip: "Phở" },
     { name: "SAMABILA Multigrain Ramen", note: "Noodles, pack of 6", price: 14.99, color: "#B4A178", chip: "Multigrain" },
@@ -343,7 +353,9 @@ update();
   const grid = document.getElementById("grid");
   grid.innerHTML = PRODUCTS.map((p, i) => `
     <article class="card" style="--c:${p.color}">
-      <div class="art"><span class="chip"></span><img src="assets/smile-character.webp" alt="" loading="lazy"></div>
+      <div class="art${p.bag ? " has-bag" : ""}"><span class="chip"></span>${p.bag
+        ? `<button class="bag" type="button" data-bag="${p.bag}" aria-pressed="false"></button><span class="hint"><span class="hover">Hover to flip</span><span class="tap">Tap to flip</span></span>`
+        : `<img src="assets/smile-character.webp" alt="" loading="lazy">`}</div>
       <div class="info"><h3></h3><span class="price">$${p.price.toFixed(2)}</span><p class="note"></p>
         <button class="add" type="button" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Sold out" : "Add to cart"}</button></div>
     </article>`).join("");
@@ -379,13 +391,27 @@ update();
       const dy = k * 160;
       card.style.setProperty("--dy", dy);
       card.style.transform = `perspective(1400px) translateY(${dy}px) rotateX(${k * 24}deg) rotateZ(${lean * k * 4}deg)`;
-      card.querySelector("img").style.setProperty("--s", 1 + k * 0.15);
+      const img = card.querySelector(".art > img"); if (img) img.style.setProperty("--s", 1 + k * 0.15);
     });
   }
   addEventListener("scroll", () => requestAnimationFrame(tick), { passive: true });
   addEventListener("resize", tick);
   tick();
 }
+</script>
+
+<script type="module">
+  // 3D packets load when their card gets close to the screen.
+  import { mountBag } from "./js/bag3d.js";
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const el = e.target, name = el.dataset.bag, title = el.closest(".card").querySelector("h3").textContent;
+    el.setAttribute("aria-label", `${title} packet. Flip to see the back.`);
+    mountBag(el, { front: `packets/${name}-front.webp`, back: `packets/${name}-back.webp`, label: `${title} packet` });
+    el.addEventListener("bagflip", ev => el.setAttribute("aria-pressed", ev.detail));
+  }), { rootMargin: "300px" });
+  document.querySelectorAll(".bag").forEach(el => io.observe(el));
 </script>
 </body>
 </html>
