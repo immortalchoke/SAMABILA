@@ -1,0 +1,5 @@
+# Licensed font files stay out of this public repo until the Gooper license confirms web use.
+# The pages fall back to Georgia without them.
+fonts/
+**/fonts/
+.DS_Store

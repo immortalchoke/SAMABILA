@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAMABILA value props: scroll prototype</title>
+<style>
+  @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
+
+  :root {
+    --red: #E23200;
+    --ink: #231F20;
+    --cream: #F6EEE3;
+    --muted: #DDCDBB;
+    --step: clamp(150px, 22vh, 230px);   /* distance between icons in the reel */
+    --icon: clamp(150px, 20vw, 260px);   /* size of the active icon */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--cream); color: var(--ink); }
+  body { font-family: "Gooper", Georgia, serif; }
+
+  /* Spacers so the pinning is visible in this prototype */
+  .spacer { min-height: 80vh; display: grid; place-items: center; text-align: center; padding: 2rem; }
+  .spacer p { font-weight: 500; font-size: 1.1rem; opacity: .6; margin: 0; }
+  .spacer.dark { background: var(--ink); color: var(--cream); }
+
+  /* The section is tall; the inner stage sticks while you scroll through it */
+  .values { position: relative; height: 420vh; }
+  .stage {
+    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: center; gap: clamp(1rem, 4vw, 5rem);
+    padding: 0 clamp(1.25rem, 6vw, 7rem);
+  }
+  .eyebrow {
+    position: absolute; top: clamp(1.25rem, 6vh, 3.5rem); left: clamp(1.25rem, 6vw, 7rem);
+    font-weight: 500; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; color: var(--red);
+  }
+  .statement {
+    margin: 0; font-weight: 600; line-height: 1.08; letter-spacing: -.01em;
+    font-size: clamp(2.1rem, 5.2vw, 5.4rem);
+  }
+  .statement .w { color: var(--muted); }
+
+  /* Slot-machine reel */
+  .reel { position: relative; height: calc(var(--step) * 3); justify-self: center; width: var(--icon);
+          -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+                  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+  .track { position: absolute; left: 0; right: 0; top: 50%;
+           transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
+  .track img {
+    position: absolute; left: 50%; width: var(--icon); height: var(--icon);
+    margin: calc(var(--icon) / -2) 0 0 calc(var(--icon) / -2);
+    transform: scale(.5); opacity: .28; filter: grayscale(1);
+    transition: transform .7s cubic-bezier(.3, 1.5, .5, 1), opacity .4s, filter .4s;
+  }
+  .track img.on { transform: scale(1); opacity: 1; filter: none; }
+  .reel.spin .track { filter: blur(1.5px); }
+
+  @media (max-width: 760px) {
+    :root { --step: 104px; --icon: 120px; }
+    .stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; gap: 1.5rem; }
+    .reel { grid-row: 1; height: calc(var(--step) * 2.2); }
+    .statement { font-size: clamp(1.9rem, 8.4vw, 2.8rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track, .track img { transition: none; }
+    .reel.spin .track { filter: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="spacer"><p>Scroll down &darr;</p></div>
+
+<section class="values" id="values" aria-label="Why SAMABILA">
+  <div class="stage">
+    <div class="eyebrow">Why SAMABILA</div>
+    <p class="statement" id="statement"></p>
+    <div class="reel" id="reel" aria-hidden="true"><div class="track" id="track"></div></div>
+  </div>
+</section>
+
+<div class="spacer dark"><p>Next section</p></div>
+
+<script>
+// Copy is a draft. Each [feature] span drives one icon in the reel.
+const FEATURES = [
+  { text: "authentic Korean flavor", icon: "icons/authentic-flavor.png" },
+  { text: "fully vegan",              icon: "icons/healthy.png" },
+  { text: "gluten free",              icon: "icons/gluten-free.png" },
+  { text: "ready in minutes",         icon: "icons/easy-cooking.png" },
+  { text: "Asian American woman owned", icon: "icons/woman-owned.png" },
+];
+const SENTENCE = ["SAMABILA is ", 0, " that's ", 1, ", ", 2, " and ", 3, ". Made by a company that's ", 4, "."];
+
+const statement = document.getElementById("statement");
+const track = document.getElementById("track");
+const reel = document.getElementById("reel");
+const section = document.getElementById("values");
+
+// Build word spans. Each word knows which feature it belongs to (or the last one before it).
+const words = [];
+let current = 0;
+SENTENCE.forEach(part => {
+  const isFeature = typeof part === "number";
+  const text = isFeature ? FEATURES[part].text : part;
+  if (isFeature) current = part;
+  text.split(/(\s+)/).forEach(tok => {
+    if (!tok) return;
+    if (/^\s+$/.test(tok)) { statement.append(tok); return; }
+    const s = document.createElement("span");
+    s.className = "w"; s.textContent = tok;
+    statement.append(s);
+    words.push({ el: s, feature: current, accent: isFeature });
+  });
+});
+
+FEATURES.forEach((f, i) => {
+  const img = document.createElement("img");
+  img.src = f.icon; img.alt = ""; img.style.top = `calc(var(--step) * ${i})`;
+  track.append(img);
+});
+const icons = [...track.children];
+
+const MUTED = [221, 205, 187], INK = [35, 31, 32], RED = [226, 50, 0];
+const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let active = -1, spinTimer;
+function update() {
+  const r = section.getBoundingClientRect();
+  const span = r.height - innerHeight;
+  // Fill runs over the first 85% of the pinned scroll, leaving a beat at the end.
+  let p = Math.min(1, Math.max(0, -r.top / span) / 0.85);
+  if (reduce) p = r.top < innerHeight ? 1 : 0;
+
+  const pos = p * words.length;
+  let lead = 0;
+  words.forEach((w, i) => {
+    const t = Math.min(1, Math.max(0, pos - i));
+    w.el.style.color = mix(MUTED, w.accent ? RED : INK, t);
+    if (t > 0) lead = i;
+  });
+
+  const next = words[lead].feature;
+  if (next !== active) {
+    active = next;
+    track.style.transform = `translateY(calc(var(--step) * ${-active}))`;
+    icons.forEach((img, i) => img.classList.toggle("on", i === active));
+    if (!reduce) { reel.classList.add("spin"); clearTimeout(spinTimer); spinTimer = setTimeout(() => reel.classList.remove("spin"), 260); }
+  }
+}
+addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+addEventListener("resize", update);
+update();
+</script>
+</body>
+</html>
