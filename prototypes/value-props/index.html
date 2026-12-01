@@ -61,10 +61,14 @@
   .reel.spin .track { filter: blur(1.5px); }
 
   @media (max-width: 760px) {
-    :root { --step: 104px; --icon: 120px; }
-    .stage { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; gap: 1.5rem; }
-    .reel { grid-row: 1; height: calc(var(--step) * 2.2); }
-    .statement { font-size: clamp(1.8rem, 8vw, 2.6rem); }
+    /* Icon scales with screen height so short phones still fit everything */
+    :root { --icon: clamp(96px, 19svh, 160px); --step: calc(var(--icon) * .82); }
+    .stage { grid-template-columns: 1fr; grid-template-rows: auto auto auto;
+             align-content: center; gap: clamp(.75rem, 3svh, 1.75rem); }
+    .eyebrow { position: static; grid-row: 1; }
+    .reel { grid-row: 2; height: calc(var(--step) * 2.1); }
+    .statement { grid-row: 3; font-size: clamp(1.7rem, 7.4vw, 2.6rem); }
+    .lead { font-size: inherit; }
   }
   @media (prefers-reduced-motion: reduce) {
     .track, .track img { transition: none; }
@@ -90,7 +94,7 @@
 // Copy is a draft. One list line per icon in the reel.
 const FEATURES = [
   { text: "Authentic Korean flavor", icon: "icons/authentic-flavor.png" },
-  { text: "Completely vegan",                   icon: "icons/healthy.png" },
+  { text: "Vegan",                   icon: "icons/healthy.png" },
   { text: "Gluten free",             icon: "icons/gluten-free.png" },
   { text: "Ready in minutes",        icon: "icons/easy-cooking.png" },
   { text: "An Asian American, woman-owned company", icon: "icons/woman-owned.png" },
