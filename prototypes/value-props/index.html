@@ -46,7 +46,8 @@
   .list .w { color: var(--muted); white-space: nowrap; }
 
   /* Slot-machine reel */
-  .reel { position: relative; height: calc(var(--step) * 3); justify-self: center; width: var(--icon);
+  /* Wider than the icon so the overshoot on the snap-in isn't clipped by the fade mask */
+  .reel { position: relative; height: calc(var(--step) * 3); justify-self: center; width: calc(var(--icon) * 1.5);
           -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
                   mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
   .track { position: absolute; left: 0; right: 0; top: 50%;
