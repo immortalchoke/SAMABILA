@@ -9,3 +9,7 @@ Concept for the new SAMABILA website, built for GitHub Pages. Source assets live
 - `prototypes/value-props/`: scroll section. A statement fills with color word by word as you scroll, and the matching icon rolls into place on the right.
 
 Gooper font files are not committed (see `.gitignore`) until the license confirms web embedding.
+
+## Tools
+
+- `tools/recolor-dragon-sprite.py`: rebuilds the nav dragon sprite from the eating GIF in the White + Red colorway (red cap and bowl, white S). Run: `python3 tools/recolor-dragon-sprite.py <eating-loop.gif> <out.webp> 224`
