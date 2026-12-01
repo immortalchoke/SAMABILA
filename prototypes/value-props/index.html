@@ -42,6 +42,7 @@
   .lead { margin: 0 0 .3em; color: var(--ink); }
   .list { list-style: none; margin: 0; padding: 0; }
   .list li { margin: 0 0 .12em; }
+  .list li:last-child { margin-top: .55em; }
   .list .w { color: var(--muted); white-space: nowrap; }
 
   /* Slot-machine reel */
@@ -89,7 +90,7 @@
 // Copy is a draft. One list line per icon in the reel.
 const FEATURES = [
   { text: "Authentic Korean flavor", icon: "icons/authentic-flavor.png" },
-  { text: "Vegan",                   icon: "icons/healthy.png" },
+  { text: "Completely vegan",                   icon: "icons/healthy.png" },
   { text: "Gluten free",             icon: "icons/gluten-free.png" },
   { text: "Ready in minutes",        icon: "icons/easy-cooking.png" },
   { text: "An Asian American, woman-owned company", icon: "icons/woman-owned.png" },
@@ -104,14 +105,16 @@ const section = document.getElementById("values");
 const words = [];
 FEATURES.forEach((f, fi) => {
   const li = document.createElement("li");
+  const itemWords = [];
   f.text.split(/(\s+)/).forEach(tok => {
     if (!tok) return;
     if (/^\s+$/.test(tok)) { li.append(tok); return; }
     const s = document.createElement("span");
     s.className = "w"; s.textContent = tok;
     li.append(s);
-    words.push({ el: s, feature: fi });
+    itemWords.push(s);
   });
+  itemWords.forEach((el, j) => words.push({ el, feature: fi, j, m: itemWords.length }));
   statement.append(li);
 });
 
@@ -134,10 +137,11 @@ function update() {
   let p = Math.min(1, Math.max(0, -r.top / span) / 0.85);
   if (reduce) p = r.top < innerHeight ? 1 : 0;
 
-  const pos = p * words.length;
+  // Each item gets an equal slice of the scroll; its words fill across that slice.
+  const pos = p * FEATURES.length;
   let lead = 0;
   words.forEach((w, i) => {
-    const t = Math.min(1, Math.max(0, pos - i));
+    const t = Math.min(1, Math.max(0, (pos - w.feature) * w.m - w.j));
     w.el.style.color = mix(MUTED, RED, t);
     if (t > 0) lead = i;
   });
