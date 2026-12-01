@@ -151,7 +151,7 @@ export function mountBag(el, { front, back, label }) {
   function draw() {
     const asp = canvas.width / canvas.height;
     const proj = persp(0.52, asp, 0.1, 20);
-    const dist = Math.max(2.7, 2.7 * 1.25 / asp);      // keep the whole pouch in frame, with breathing room
+    const dist = Math.max(2.45, 2.45 * 1.25 / asp);    // keep the whole pouch in frame
     const view = trans(0, 0, -dist);
     const model = mul(rotZ(-0.04), mul(rotX(0.10 + tiltX), rotY(angle + tiltY)));
     gl.uniformMatrix4fv(U("uProj"), false, proj); gl.uniformMatrix4fv(U("uView"), false, view);
