@@ -4,6 +4,8 @@ Concept for the new SAMABILA website, built for GitHub Pages. Source assets live
 
 ## Prototypes
 
+- `prototypes/home/`: homepage in progress. Nav, value props, and a shop section where product cards rise in on scroll, tipped back in 3D and leaning outward, then settle flat. Products and prices are from samabila.com; card art is a placeholder (flavor color plus the Smile character) until real product photos are in. The cart is a prototype and does not check out.
+
 - `prototypes/nav/`: top nav with no background. Everything in it is white and uses `mix-blend-mode: difference`, so it inverts against whatever is behind it. The full-color dragon sits above the nav, outside the blend, and only animates while you scroll, at your scroll speed (sprite sheet built from the eating GIF). Includes test bands over cream, ink, red and yellow.
 
 - `prototypes/value-props/`: scroll section. A statement fills with color word by word as you scroll, and the matching icon rolls into place on the right.

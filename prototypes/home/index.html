@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAMABILA home prototype</title>
+<style>
+  @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
+
+  :root {
+    --nav-top: clamp(.75rem, 2vw, 1.25rem);   /* gap above the nav */
+    --nav-x: clamp(1.25rem, 4vw, 3rem);       /* side padding */
+    --dragon: clamp(72px, 7.6vw, 112px);      /* dragon logo size */
+    --red: #E23200;
+    --ink: #231F20;
+    --cream: #F6EEE3;
+    --muted: #DDCDBB;
+    --step: clamp(150px, 22vh, 230px);   /* distance between icons in the reel */
+    --icon: clamp(150px, 20vw, 260px);   /* size of the active icon */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--cream); color: var(--ink); }
+  body { font-family: "Gooper", Georgia, serif; }
+
+  /* The section is tall; the inner stage sticks while you scroll through it */
+  .values { position: relative; height: 480vh; }
+  .stage {
+    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center; gap: clamp(1rem, 4vw, 5rem);
+    padding: 0 clamp(1.25rem, 6vw, 7rem);
+  }
+  .eyebrow {
+    position: absolute; top: calc(var(--nav-top) + var(--dragon) + 1rem); left: clamp(1.25rem, 6vw, 7rem); /* clears the dragon */
+    font-weight: 500; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; color: var(--red);
+  }
+  .statement { margin: 0; font-weight: 600; line-height: 1.06; letter-spacing: -.01em;
+               font-size: clamp(2rem, 4.4vw, 4.6rem); }
+  .lead { margin: 0 0 .3em; color: var(--ink); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { margin: 0 0 .12em; }
+  .list li:last-child { margin-top: .55em; }
+  .list .w { color: var(--muted); white-space: nowrap; }
+
+  /* Slot-machine reel */
+  /* Wider than the icon so the overshoot on the snap-in isn't clipped by the fade mask */
+  .reel { position: relative; height: calc(var(--step) * 3); justify-self: center; width: calc(var(--icon) * 1.5);
+          -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+                  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+  .track { position: absolute; left: 0; right: 0; top: 50%;
+           transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
+  .track img {
+    position: absolute; left: 50%; width: var(--icon); height: var(--icon);
+    margin: calc(var(--icon) / -2) 0 0 calc(var(--icon) / -2);
+    transform: scale(.5); opacity: .28; filter: grayscale(1);
+    transition: transform .7s cubic-bezier(.3, 1.5, .5, 1), opacity .4s, filter .4s;
+  }
+  .track img.on { transform: scale(1); opacity: 1; filter: none; }
+  .reel.spin .track { filter: blur(1.5px); }
+
+  @media (max-width: 760px) {
+    /* Icon scales with screen height so short phones still fit everything */
+    :root { --icon: clamp(96px, 19svh, 160px); --step: calc(var(--icon) * .82); }
+    .stage { grid-template-columns: 1fr; grid-template-rows: auto auto auto;
+             align-content: center; gap: clamp(.75rem, 3svh, 1.75rem);
+             padding-top: calc(var(--nav-top) + var(--dragon)); /* clears the dragon */ }
+    .eyebrow { position: static; grid-row: 1; }
+    .reel { grid-row: 2; height: calc(var(--step) * 2.1); }
+    .statement { grid-row: 3; font-size: clamp(1.7rem, 7.4vw, 2.6rem); }
+    .lead { font-size: inherit; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track, .track img { transition: none; }
+    .reel.spin .track { filter: none; }
+  }
+
+  /* ---------- Top nav ----------
+     The nav has no background. Everything in it is pure white, and the whole bar uses
+     mix-blend-mode: difference, so each pixel inverts whatever is behind it:
+     dark on light sections, light on dark ones. */
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    /* Top padding centers the 44px nav row on the dragon */
+    padding: calc(var(--nav-top) + (var(--dragon) - 44px) / 2) var(--nav-x) 0;
+    color: #fff; mix-blend-mode: difference; pointer-events: none;
+  }
+  .nav a, .nav button { pointer-events: auto; color: inherit; }
+  .brand { display: flex; align-items: center; text-decoration: none; min-height: 44px;
+           margin-left: calc(var(--dragon) + .5rem); /* room for the dragon */ }
+
+  /* The dragon is full color and sits above everything, outside the blended nav,
+     so it reads like a sticker on any surface. */
+  .dragon-link { position: fixed; z-index: 60; top: var(--nav-top); left: var(--nav-x);
+                 width: var(--dragon); height: var(--dragon); display: block; border-radius: 50%; }
+  .dragon { display: block; width: 100%; height: 100%;
+            background: url("assets/dragon-eating-sprite.webp") 0 0 / 1000% 1000% no-repeat; }
+  .wordmark { height: clamp(18px, 1.9vw, 26px); width: auto; display: block; }
+  .links { display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.25rem); list-style: none; margin: 0; padding: 0; }
+  .links a {
+    font-weight: 600; font-size: .9rem; letter-spacing: .06em; text-transform: uppercase;
+    text-decoration: none; padding: .5rem 0; position: relative;
+  }
+  .links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: .3rem; height: 2px;
+                    background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+  .links a:hover::after, .links a:focus-visible::after { transform: scaleX(1); }
+  .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none;
+              cursor: pointer; padding: 0; position: relative; text-decoration: none; }
+  .icon-btn svg { width: 26px; height: 26px; }
+  .count { position: absolute; top: 4px; right: 2px; font: 600 .7rem/1 "Gooper", "Fraunces", Georgia, serif; }
+  .menu-btn { display: none; }
+  a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+
+  /* Phone menu panel (sits under the nav, so the nav inverts to white over it) */
+  .panel { position: fixed; inset: 0; z-index: 40; background: var(--ink); color: var(--cream);
+           display: flex; flex-direction: column; justify-content: center; gap: .4rem;
+           padding: 6rem clamp(1.25rem, 6vw, 3rem) 3rem; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
+  .panel.open { visibility: visible; opacity: 1; }
+  .panel a { color: inherit; text-decoration: none; font-weight: 600; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.15; }
+
+  @media (max-width: 860px) {
+    :root { --dragon: 64px; }
+    .links .text { display: none; }
+    .menu-btn { display: inline-grid; }
+  }
+
+
+  /* ---------- Shop ----------
+     Cards rise in on scroll: each starts lower, tipped back in 3D and leaning
+     outward (left column leans left, right column right), then settles flat. */
+  .shop { background: var(--cream); padding: clamp(6rem, 12vw, 10rem) clamp(1.25rem, 6vw, 7rem) clamp(6rem, 12vw, 10rem); }
+  .shop-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; margin-bottom: clamp(2rem, 5vw, 4rem); flex-wrap: wrap; }
+  .shop-head h2 { margin: 0; font-weight: 600; line-height: 1; font-size: clamp(3rem, 9vw, 8rem); letter-spacing: -.02em; }
+  .shop-head p { margin: 0; max-width: 30ch; font-weight: 500; font-size: .95rem; line-height: 1.45; }
+  .shop-head small { display: block; margin-top: .4rem; opacity: .6; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.5rem, 4vw, 4rem) clamp(1rem, 2.4vw, 2rem); }
+  .card { transform-origin: 50% 100%; will-change: transform; }
+  .art { position: relative; aspect-ratio: 5 / 4; border-radius: 18px; background: var(--c); overflow: hidden;
+         display: grid; place-items: center; }
+  .art img { width: 56%; height: auto; transform: scale(var(--s, 1)); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
+  .card:hover .art img { transform: scale(calc(var(--s, 1) * 1.06)) rotate(-3deg); }
+  .chip { position: absolute; top: .9rem; left: .9rem; background: var(--cream); color: var(--ink);
+          font-weight: 600; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding: .45rem .7rem; border-radius: 99px; }
+  .info { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: .25rem 1rem; padding: 1rem .15rem 0; }
+  .info h3 { margin: 0; font-weight: 600; font-size: clamp(1.15rem, 1.7vw, 1.45rem); line-height: 1.15; }
+  .price { font-weight: 600; font-size: 1.1rem; white-space: nowrap; }
+  .note { grid-column: 1 / -1; margin: 0; font-weight: 500; font-size: .85rem; opacity: .65; }
+  .add { grid-column: 1 / -1; justify-self: start; margin-top: .6rem; min-height: 44px; padding: 0 1.2rem; border: 2px solid var(--ink);
+         border-radius: 99px; background: var(--ink); color: var(--cream); font: 600 .85rem "Gooper", "Fraunces", Georgia, serif;
+         letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: background .2s, color .2s; }
+  .add:hover { background: transparent; color: var(--ink); }
+  .add:disabled { background: transparent; color: var(--ink); opacity: .45; cursor: not-allowed; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px)  { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---------- Footer (placeholder) ---------- */
+  .foot { background: var(--ink); color: var(--cream); padding: 4rem clamp(1.25rem, 6vw, 7rem); display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; align-items: center; justify-content: space-between; }
+  .foot a { color: inherit; font-weight: 600; text-decoration: none; }
+  .foot a:hover { text-decoration: underline; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+
+  /* ---------- Test bands, to show the nav over different surfaces ---------- */
+  .band { min-height: 90vh; display: grid; align-content: center; padding: 9rem clamp(1.25rem, 6vw, 7rem) 4rem; }
+  .band h1, .band h2 { margin: 0; font-weight: 600; line-height: 1.04; font-size: clamp(2.4rem, 7vw, 6.5rem); max-width: 14ch; }
+  .band p { margin: 1rem 0 0; font-weight: 500; font-size: 1.05rem; opacity: .7; max-width: 46ch; }
+  .band.cream { background: var(--cream); color: var(--ink); }
+  .band.ink { background: var(--ink); color: var(--cream); }
+  .band.red { background: var(--red); color: #fff; }
+  .band.yellow { background: #E69000; color: var(--ink); }
+  .values { background: var(--cream); }
+</style>
+</head>
+<body>
+
+<a class="dragon-link" href="#top" tabindex="-1" aria-hidden="true"><span class="dragon" id="dragon"></span></a>
+<header class="nav" aria-label="Main">
+  <a class="brand" href="#top"><img class="wordmark" src="assets/wordmark-solid.png" alt="SAMABILA home"></a>
+  <nav>
+    <ul class="links">
+      <li class="text"><a href="#shop">Shop</a></li>
+      <li class="text"><a href="#recipes">Recipes</a></li>
+      <li class="text"><a href="#story">Our story</a></li>
+      <li class="text"><a href="#find-us">Find us</a></li>
+      <li class="text"><a href="https://play.samabila.com">Play</a></li>
+      <li><a class="icon-btn" href="#cart" aria-label="Cart, 0 items">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="count" aria-hidden="true">0</span></a></li>
+      <li><button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path id="menuIcon" d="M4 8h16M4 16h16"/></svg></button></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="panel" id="panel" aria-label="Menu">
+  <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#story">Our story</a><a href="#find-us">Find us</a><a href="https://play.samabila.com">Play</a>
+</div>
+
+<main id="top">
+<section class="band cream">
+  <h1>Hero goes here</h1>
+  <p>Homepage prototype: nav, value props and shop. Scroll down.</p>
+</section>
+<section class="values" id="values" aria-label="Why SAMABILA">
+  <div class="stage">
+    <div class="eyebrow">Why SAMABILA</div>
+    <div class="statement"><h2 class="statement lead">SAMABILA is</h2><ul class="list" id="statement"></ul></div>
+    <div class="reel" id="reel" aria-hidden="true"><div class="track" id="track"></div></div>
+  </div>
+</section>
+
+<section class="shop" id="shop" aria-labelledby="shop-title">
+  <div class="shop-head">
+    <h2 id="shop-title">Shop</h2>
+    <p>Vegan Korean ramen seasonings and multigrain noodles.<small>Prices from samabila.com. Prototype cart: buttons don't check out yet.</small></p>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+</main>
+<footer class="foot"><img class="wordmark" src="assets/wordmark-solid.png" alt="SAMABILA"><nav><a href="#shop">Shop</a><a href="https://play.samabila.com">Play The Gluten Conflict</a></nav></footer>
+
+<script>
+{
+// Copy is a draft. One list line per icon in the reel.
+const FEATURES = [
+  { text: "Authentic Korean flavor", icon: "icons/authentic-flavor.svg" },
+  { text: "Vegan",                   icon: "icons/better-choice-ingredients.svg" },
+  { text: "Gluten free",             icon: "icons/gluten-free.svg" },
+  { text: "Ready in minutes",        icon: "icons/boiling-water.svg" },
+  { text: "An Asian American, woman-owned company", icon: "icons/asian-owned.svg" },
+];
+
+const statement = document.getElementById("statement");
+const track = document.getElementById("track");
+const reel = document.getElementById("reel");
+const section = document.getElementById("values");
+
+// Build one list item per feature, split into word spans that fill on scroll.
+const words = [];
+FEATURES.forEach((f, fi) => {
+  const li = document.createElement("li");
+  const itemWords = [];
+  f.text.split(/(\s+)/).forEach(tok => {
+    if (!tok) return;
+    if (/^\s+$/.test(tok)) { li.append(tok); return; }
+    const s = document.createElement("span");
+    s.className = "w"; s.textContent = tok;
+    li.append(s);
+    itemWords.push(s);
+  });
+  itemWords.forEach((el, j) => words.push({ el, feature: fi, j, m: itemWords.length }));
+  statement.append(li);
+});
+
+FEATURES.forEach((f, i) => {
+  const img = document.createElement("img");
+  img.src = f.icon; img.alt = ""; img.style.top = `calc(var(--step) * ${i})`;
+  track.append(img);
+});
+const icons = [...track.children];
+
+const MUTED = [221, 205, 187], INK = [35, 31, 32], RED = [226, 50, 0];
+const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let active = -2, spinTimer;
+function update() {
+  const r = section.getBoundingClientRect();
+  const span = r.height - innerHeight;
+  // Fill runs over the first 85% of the pinned scroll, leaving a beat at the end.
+  let p = Math.min(1, Math.max(0, -r.top / span) / 0.85);
+  if (reduce) p = r.top < innerHeight ? 1 : 0;
+
+  // Each item gets an equal slice of the scroll; its words fill across that slice.
+  // A lead-in slice (LEAD) comes first, so the first icon rolls in like the others.
+  const LEAD = 0.7;
+  const pos = p * (FEATURES.length + LEAD) - LEAD;
+  let lead = -1;
+  words.forEach((w, i) => {
+    const t = Math.min(1, Math.max(0, (pos - w.feature) * w.m - w.j));
+    w.el.style.color = mix(MUTED, RED, t);
+    if (t > 0) lead = i;
+  });
+
+  const next = lead < 0 ? -1 : words[lead].feature;  // -1: nothing filled yet, first icon waits below
+  if (next !== active) {
+    active = next;
+    track.style.transform = `translateY(calc(var(--step) * ${-active}))`;
+    icons.forEach((img, i) => img.classList.toggle("on", i === active));
+    if (!reduce && active >= 0) { reel.classList.add("spin"); clearTimeout(spinTimer); spinTimer = setTimeout(() => reel.classList.remove("spin"), 260); }
+  }
+}
+addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+addEventListener("resize", update);
+update();
+}
+
+{
+  // Scroll-scrubbed dragon: frames advance with scroll distance, backward when scrolling up.
+  const FRAMES = 97, COLS = 10, ROWS = 10, PX_PER_FRAME = 7;
+  const dragon = document.getElementById("dragon");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let f = 0, lastY = scrollY, shown = -1;
+  function draw() {
+    const i = ((Math.round(f) % FRAMES) + FRAMES) % FRAMES;
+    if (i === shown) return;
+    shown = i;
+    dragon.style.backgroundPosition = `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / (ROWS - 1) * 100}%`;
+  }
+  addEventListener("scroll", () => {
+    if (!still) f += (scrollY - lastY) / PX_PER_FRAME;
+    lastY = scrollY;
+    requestAnimationFrame(draw);
+  }, { passive: true });
+  draw();
+
+  // Phone menu
+  const btn = document.getElementById("menuBtn"), panel = document.getElementById("panel"), icon = document.getElementById("menuIcon");
+  function setMenu(open) {
+    panel.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open);
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    icon.setAttribute("d", open ? "M6 6l12 12M18 6L6 18" : "M4 8h16M4 16h16");
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+  btn.addEventListener("click", () => setMenu(!panel.classList.contains("open")));
+  panel.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+  addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+}
+
+{
+  // Products and prices as listed on samabila.com (Dec 1, 2026). Colors from the flavor packets.
+  const PRODUCTS = [
+    { name: "Korean Instant Ramen Seasoning", note: "Seasoning", price: 14.99, color: "#DF5E42", chip: "Korean" },
+    { name: "Chicken Instant Ramen Seasoning", note: "Seasoning", price: 14.99, color: "#E6B559", chip: "Chicken" },
+    { name: "Chicken Lite Instant Ramen Seasoning", note: "Seasoning, 35% less sodium", price: 14.99, color: "#C5CF62", chip: "Chicken Lite" },
+    { name: "Viet Beef Phở Powder", note: "Seasoning", price: 14.99, color: "#814184", chip: "Phở" },
+    { name: "SAMABILA Multigrain Ramen", note: "Noodles, pack of 6", price: 14.99, color: "#B4A178", chip: "Multigrain" },
+    { name: "SAMABILA Sticker Pack No. 1", note: "Stickers", price: 6.00, color: "#231F20", chip: "Merch", soldOut: true },
+  ];
+  const grid = document.getElementById("grid");
+  grid.innerHTML = PRODUCTS.map((p, i) => `
+    <article class="card" style="--c:${p.color}">
+      <div class="art"><span class="chip"></span><img src="assets/smile-character.webp" alt="" loading="lazy"></div>
+      <div class="info"><h3></h3><span class="price">$${p.price.toFixed(2)}</span><p class="note"></p>
+        <button class="add" type="button" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Sold out" : "Add to cart"}</button></div>
+    </article>`).join("");
+  // Text goes in with textContent
+  [...grid.children].forEach((card, i) => {
+    card.querySelector(".chip").textContent = PRODUCTS[i].chip;
+    card.querySelector("h3").textContent = PRODUCTS[i].name;
+    card.querySelector(".note").textContent = PRODUCTS[i].note;
+  });
+
+  // Prototype cart: bumps the nav count
+  let count = 0;
+  const cartLink = document.querySelector('a[href="#cart"]'), cartCount = cartLink.querySelector(".count");
+  grid.addEventListener("click", e => {
+    const btn = e.target.closest(".add"); if (!btn || btn.disabled) return;
+    count++; cartCount.textContent = count; cartLink.setAttribute("aria-label", `Cart, ${count} item${count === 1 ? "" : "s"}`);
+    btn.textContent = "Added"; setTimeout(() => btn.textContent = "Add to cart", 1200);
+  });
+
+  // Scroll-linked entrance
+  const cards = [...grid.children];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function tick() {
+    if (still) return;
+    const vh = innerHeight;
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    cards.forEach((card, i) => {
+      const top = card.getBoundingClientRect().top - (parseFloat(card.style.getPropertyValue("--dy")) || 0);
+      const p = Math.min(1, Math.max(0, (vh - top) / (vh * 0.5)));   // 0 when the top reaches the bottom edge, 1 halfway up
+      const k = Math.pow(1 - p, 3);   // how much entrance is left, eased (ease-out cubic)
+      const col = i % cols, mid = (cols - 1) / 2;
+      const lean = cols === 1 ? (i % 2 ? 1 : -1) : Math.sign(col - mid);
+      const dy = k * 160;
+      card.style.setProperty("--dy", dy);
+      card.style.transform = `perspective(1400px) translateY(${dy}px) rotateX(${k * 24}deg) rotateZ(${lean * k * 4}deg)`;
+      card.querySelector("img").style.setProperty("--s", 1 + k * 0.15);
+    });
+  }
+  addEventListener("scroll", () => requestAnimationFrame(tick), { passive: true });
+  addEventListener("resize", tick);
+  tick();
+}
+</script>
+</body>
+</html>
