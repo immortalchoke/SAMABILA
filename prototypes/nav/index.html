@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAMABILA nav prototype</title>
+<style>
+  @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
+
+  :root {
+    --red: #E23200;
+    --ink: #231F20;
+    --cream: #F6EEE3;
+    --muted: #DDCDBB;
+    --step: clamp(150px, 22vh, 230px);   /* distance between icons in the reel */
+    --icon: clamp(150px, 20vw, 260px);   /* size of the active icon */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--cream); color: var(--ink); }
+  body { font-family: "Gooper", Georgia, serif; }
+
+  /* The section is tall; the inner stage sticks while you scroll through it */
+  .values { position: relative; height: 480vh; }
+  .stage {
+    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center; gap: clamp(1rem, 4vw, 5rem);
+    padding: 0 clamp(1.25rem, 6vw, 7rem);
+  }
+  .eyebrow {
+    position: absolute; top: clamp(5.5rem, 12vh, 7.5rem); left: clamp(1.25rem, 6vw, 7rem); /* clears the fixed nav */
+    font-weight: 500; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; color: var(--red);
+  }
+  .statement { margin: 0; font-weight: 600; line-height: 1.06; letter-spacing: -.01em;
+               font-size: clamp(2rem, 4.4vw, 4.6rem); }
+  .lead { margin: 0 0 .3em; color: var(--ink); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { margin: 0 0 .12em; }
+  .list li:last-child { margin-top: .55em; }
+  .list .w { color: var(--muted); white-space: nowrap; }
+
+  /* Slot-machine reel */
+  /* Wider than the icon so the overshoot on the snap-in isn't clipped by the fade mask */
+  .reel { position: relative; height: calc(var(--step) * 3); justify-self: center; width: calc(var(--icon) * 1.5);
+          -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+                  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+  .track { position: absolute; left: 0; right: 0; top: 50%;
+           transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
+  .track img {
+    position: absolute; left: 50%; width: var(--icon); height: var(--icon);
+    margin: calc(var(--icon) / -2) 0 0 calc(var(--icon) / -2);
+    transform: scale(.5); opacity: .28; filter: grayscale(1);
+    transition: transform .7s cubic-bezier(.3, 1.5, .5, 1), opacity .4s, filter .4s;
+  }
+  .track img.on { transform: scale(1); opacity: 1; filter: none; }
+  .reel.spin .track { filter: blur(1.5px); }
+
+  @media (max-width: 760px) {
+    /* Icon scales with screen height so short phones still fit everything */
+    :root { --icon: clamp(96px, 19svh, 160px); --step: calc(var(--icon) * .82); }
+    .stage { grid-template-columns: 1fr; grid-template-rows: auto auto auto;
+             align-content: center; gap: clamp(.75rem, 3svh, 1.75rem);
+             padding-top: 4.5rem; /* clears the fixed nav */ }
+    .eyebrow { position: static; grid-row: 1; }
+    .reel { grid-row: 2; height: calc(var(--step) * 2.1); }
+    .statement { grid-row: 3; font-size: clamp(1.7rem, 7.4vw, 2.6rem); }
+    .lead { font-size: inherit; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track, .track img { transition: none; }
+    .reel.spin .track { filter: none; }
+  }
+
+  /* ---------- Top nav ----------
+     The nav has no background. Everything in it is pure white, and the whole bar uses
+     mix-blend-mode: difference, so each pixel inverts whatever is behind it:
+     dark on light sections, light on dark ones. */
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: clamp(.75rem, 2vw, 1.25rem) clamp(1.25rem, 4vw, 3rem);
+    color: #fff; mix-blend-mode: difference; pointer-events: none;
+  }
+  .nav a, .nav button { pointer-events: auto; color: inherit; }
+  .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
+  .dragon {
+    width: clamp(44px, 4.4vw, 60px); aspect-ratio: 1;
+    background: url("assets/dragon-eating-sprite.webp") 0 0 / 1000% 1000% no-repeat;
+  }
+  .wordmark { height: clamp(18px, 1.9vw, 26px); width: auto; display: block; }
+  .links { display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.25rem); list-style: none; margin: 0; padding: 0; }
+  .links a {
+    font-weight: 600; font-size: .9rem; letter-spacing: .06em; text-transform: uppercase;
+    text-decoration: none; padding: .5rem 0; position: relative;
+  }
+  .links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: .3rem; height: 2px;
+                    background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+  .links a:hover::after, .links a:focus-visible::after { transform: scaleX(1); }
+  .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none;
+              cursor: pointer; padding: 0; position: relative; text-decoration: none; }
+  .icon-btn svg { width: 26px; height: 26px; }
+  .count { position: absolute; top: 4px; right: 2px; font: 600 .7rem/1 "Gooper", "Fraunces", Georgia, serif; }
+  .menu-btn { display: none; }
+  a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+
+  /* Phone menu panel (sits under the nav, so the nav inverts to white over it) */
+  .panel { position: fixed; inset: 0; z-index: 40; background: var(--ink); color: var(--cream);
+           display: flex; flex-direction: column; justify-content: center; gap: .4rem;
+           padding: 6rem clamp(1.25rem, 6vw, 3rem) 3rem; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
+  .panel.open { visibility: visible; opacity: 1; }
+  .panel a { color: inherit; text-decoration: none; font-weight: 600; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.15; }
+
+  @media (max-width: 860px) {
+    .links .text { display: none; }
+    .menu-btn { display: inline-grid; }
+  }
+
+  /* ---------- Test bands, to show the nav over different surfaces ---------- */
+  .band { min-height: 90vh; display: grid; align-content: center; padding: 7rem clamp(1.25rem, 6vw, 7rem) 4rem; }
+  .band h1, .band h2 { margin: 0; font-weight: 600; line-height: 1.04; font-size: clamp(2.4rem, 7vw, 6.5rem); max-width: 14ch; }
+  .band p { margin: 1rem 0 0; font-weight: 500; font-size: 1.05rem; opacity: .7; max-width: 46ch; }
+  .band.cream { background: var(--cream); color: var(--ink); }
+  .band.ink { background: var(--ink); color: var(--cream); }
+  .band.red { background: var(--red); color: #fff; }
+  .band.yellow { background: #E69000; color: var(--ink); }
+  .values { background: var(--cream); }
+</style>
+</head>
+<body>
+
+<header class="nav" aria-label="Main">
+  <a class="brand" href="#top" aria-label="SAMABILA home">
+    <span class="dragon" id="dragon" aria-hidden="true"></span>
+    <img class="wordmark" src="assets/wordmark-solid.png" alt="SAMABILA">
+  </a>
+  <nav>
+    <ul class="links">
+      <li class="text"><a href="#shop">Shop</a></li>
+      <li class="text"><a href="#recipes">Recipes</a></li>
+      <li class="text"><a href="#story">Our story</a></li>
+      <li class="text"><a href="#find-us">Find us</a></li>
+      <li class="text"><a href="https://play.samabila.com">Play</a></li>
+      <li><a class="icon-btn" href="#cart" aria-label="Cart, 0 items">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="count" aria-hidden="true">0</span></a></li>
+      <li><button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path id="menuIcon" d="M4 8h16M4 16h16"/></svg></button></li>
+    </ul>
+  </nav>
+</header>
+
+<div class="panel" id="panel" aria-label="Menu">
+  <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#story">Our story</a><a href="#find-us">Find us</a><a href="https://play.samabila.com">Play</a>
+</div>
+
+<main id="top">
+<section class="band cream">
+  <h1>Nav prototype</h1>
+  <p>Scroll to see the dragon eat. It only moves while you scroll, at your speed, and runs backward when you scroll up. The nav inverts against each section below.</p>
+</section>
+<section class="values" id="values" aria-label="Why SAMABILA">
+  <div class="stage">
+    <div class="eyebrow">Why SAMABILA</div>
+    <div class="statement"><h2 class="statement lead">SAMABILA is</h2><ul class="list" id="statement"></ul></div>
+    <div class="reel" id="reel" aria-hidden="true"><div class="track" id="track"></div></div>
+  </div>
+</section>
+
+<section class="band ink"><h2>Over ink</h2><p>Test band. The nav turns white here.</p></section>
+<section class="band red"><h2>Over SAMABILA red</h2><p>Test band. Difference blending turns white into cyan here.</p></section>
+<section class="band yellow"><h2>Over yellow</h2><p>Test band. Difference blending turns white into blue here.</p></section>
+<section class="band cream"><h2>Back to cream</h2><p>Test band.</p></section>
+</main>
+
+<script>
+{
+// Copy is a draft. One list line per icon in the reel.
+const FEATURES = [
+  { text: "Authentic Korean flavor", icon: "icons/authentic-flavor.svg" },
+  { text: "Vegan",                   icon: "icons/better-choice-ingredients.svg" },
+  { text: "Gluten free",             icon: "icons/gluten-free.svg" },
+  { text: "Ready in minutes",        icon: "icons/boiling-water.svg" },
+  { text: "An Asian American, woman-owned company", icon: "icons/asian-owned.svg" },
+];
+
+const statement = document.getElementById("statement");
+const track = document.getElementById("track");
+const reel = document.getElementById("reel");
+const section = document.getElementById("values");
+
+// Build one list item per feature, split into word spans that fill on scroll.
+const words = [];
+FEATURES.forEach((f, fi) => {
+  const li = document.createElement("li");
+  const itemWords = [];
+  f.text.split(/(\s+)/).forEach(tok => {
+    if (!tok) return;
+    if (/^\s+$/.test(tok)) { li.append(tok); return; }
+    const s = document.createElement("span");
+    s.className = "w"; s.textContent = tok;
+    li.append(s);
+    itemWords.push(s);
+  });
+  itemWords.forEach((el, j) => words.push({ el, feature: fi, j, m: itemWords.length }));
+  statement.append(li);
+});
+
+FEATURES.forEach((f, i) => {
+  const img = document.createElement("img");
+  img.src = f.icon; img.alt = ""; img.style.top = `calc(var(--step) * ${i})`;
+  track.append(img);
+});
+const icons = [...track.children];
+
+const MUTED = [221, 205, 187], INK = [35, 31, 32], RED = [226, 50, 0];
+const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let active = -2, spinTimer;
+function update() {
+  const r = section.getBoundingClientRect();
+  const span = r.height - innerHeight;
+  // Fill runs over the first 85% of the pinned scroll, leaving a beat at the end.
+  let p = Math.min(1, Math.max(0, -r.top / span) / 0.85);
+  if (reduce) p = r.top < innerHeight ? 1 : 0;
+
+  // Each item gets an equal slice of the scroll; its words fill across that slice.
+  // A lead-in slice (LEAD) comes first, so the first icon rolls in like the others.
+  const LEAD = 0.7;
+  const pos = p * (FEATURES.length + LEAD) - LEAD;
+  let lead = -1;
+  words.forEach((w, i) => {
+    const t = Math.min(1, Math.max(0, (pos - w.feature) * w.m - w.j));
+    w.el.style.color = mix(MUTED, RED, t);
+    if (t > 0) lead = i;
+  });
+
+  const next = lead < 0 ? -1 : words[lead].feature;  // -1: nothing filled yet, first icon waits below
+  if (next !== active) {
+    active = next;
+    track.style.transform = `translateY(calc(var(--step) * ${-active}))`;
+    icons.forEach((img, i) => img.classList.toggle("on", i === active));
+    if (!reduce && active >= 0) { reel.classList.add("spin"); clearTimeout(spinTimer); spinTimer = setTimeout(() => reel.classList.remove("spin"), 260); }
+  }
+}
+addEventListener("scroll", () => requestAnimationFrame(update), { passive: true });
+addEventListener("resize", update);
+update();
+}
+
+{
+  // Scroll-scrubbed dragon: frames advance with scroll distance, backward when scrolling up.
+  const FRAMES = 97, COLS = 10, ROWS = 10, PX_PER_FRAME = 7;
+  const dragon = document.getElementById("dragon");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let f = 0, lastY = scrollY, shown = -1;
+  function draw() {
+    const i = ((Math.round(f) % FRAMES) + FRAMES) % FRAMES;
+    if (i === shown) return;
+    shown = i;
+    dragon.style.backgroundPosition = `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / (ROWS - 1) * 100}%`;
+  }
+  addEventListener("scroll", () => {
+    if (!still) f += (scrollY - lastY) / PX_PER_FRAME;
+    lastY = scrollY;
+    requestAnimationFrame(draw);
+  }, { passive: true });
+  draw();
+
+  // Phone menu
+  const btn = document.getElementById("menuBtn"), panel = document.getElementById("panel"), icon = document.getElementById("menuIcon");
+  function setMenu(open) {
+    panel.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open);
+    btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    icon.setAttribute("d", open ? "M6 6l12 12M18 6L6 18" : "M4 8h16M4 16h16");
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+  btn.addEventListener("click", () => setMenu(!panel.classList.contains("open")));
+  panel.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+  addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+}
+</script>
+</body>
+</html>
