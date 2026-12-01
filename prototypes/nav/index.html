@@ -9,6 +9,9 @@
   @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
 
   :root {
+    --nav-top: clamp(.75rem, 2vw, 1.25rem);   /* gap above the nav */
+    --nav-x: clamp(1.25rem, 4vw, 3rem);       /* side padding */
+    --dragon: clamp(72px, 7.6vw, 112px);      /* dragon logo size */
     --red: #E23200;
     --ink: #231F20;
     --cream: #F6EEE3;
@@ -29,7 +32,7 @@
     padding: 0 clamp(1.25rem, 6vw, 7rem);
   }
   .eyebrow {
-    position: absolute; top: clamp(5.5rem, 12vh, 7.5rem); left: clamp(1.25rem, 6vw, 7rem); /* clears the fixed nav */
+    position: absolute; top: calc(var(--nav-top) + var(--dragon) + 1rem); left: clamp(1.25rem, 6vw, 7rem); /* clears the dragon */
     font-weight: 500; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; color: var(--red);
   }
   .statement { margin: 0; font-weight: 600; line-height: 1.06; letter-spacing: -.01em;
@@ -61,7 +64,7 @@
     :root { --icon: clamp(96px, 19svh, 160px); --step: calc(var(--icon) * .82); }
     .stage { grid-template-columns: 1fr; grid-template-rows: auto auto auto;
              align-content: center; gap: clamp(.75rem, 3svh, 1.75rem);
-             padding-top: 4.5rem; /* clears the fixed nav */ }
+             padding-top: calc(var(--nav-top) + var(--dragon)); /* clears the dragon */ }
     .eyebrow { position: static; grid-row: 1; }
     .reel { grid-row: 2; height: calc(var(--step) * 2.1); }
     .statement { grid-row: 3; font-size: clamp(1.7rem, 7.4vw, 2.6rem); }
@@ -79,15 +82,20 @@
   .nav {
     position: fixed; inset: 0 0 auto 0; z-index: 50;
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    padding: clamp(.75rem, 2vw, 1.25rem) clamp(1.25rem, 4vw, 3rem);
+    /* Top padding centers the 44px nav row on the dragon */
+    padding: calc(var(--nav-top) + (var(--dragon) - 44px) / 2) var(--nav-x) 0;
     color: #fff; mix-blend-mode: difference; pointer-events: none;
   }
   .nav a, .nav button { pointer-events: auto; color: inherit; }
-  .brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; }
-  .dragon {
-    width: clamp(44px, 4.4vw, 60px); aspect-ratio: 1;
-    background: url("assets/dragon-eating-sprite.webp") 0 0 / 1000% 1000% no-repeat;
-  }
+  .brand { display: flex; align-items: center; text-decoration: none; min-height: 44px;
+           margin-left: calc(var(--dragon) + .5rem); /* room for the dragon */ }
+
+  /* The dragon is full color and sits above everything, outside the blended nav,
+     so it reads like a sticker on any surface. */
+  .dragon-link { position: fixed; z-index: 60; top: var(--nav-top); left: var(--nav-x);
+                 width: var(--dragon); height: var(--dragon); display: block; border-radius: 50%; }
+  .dragon { display: block; width: 100%; height: 100%;
+            background: url("assets/dragon-eating-sprite.webp") 0 0 / 1000% 1000% no-repeat; }
   .wordmark { height: clamp(18px, 1.9vw, 26px); width: auto; display: block; }
   .links { display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.25rem); list-style: none; margin: 0; padding: 0; }
   .links a {
@@ -112,12 +120,13 @@
   .panel a { color: inherit; text-decoration: none; font-weight: 600; font-size: clamp(2rem, 9vw, 3rem); line-height: 1.15; }
 
   @media (max-width: 860px) {
+    :root { --dragon: 64px; }
     .links .text { display: none; }
     .menu-btn { display: inline-grid; }
   }
 
   /* ---------- Test bands, to show the nav over different surfaces ---------- */
-  .band { min-height: 90vh; display: grid; align-content: center; padding: 7rem clamp(1.25rem, 6vw, 7rem) 4rem; }
+  .band { min-height: 90vh; display: grid; align-content: center; padding: 9rem clamp(1.25rem, 6vw, 7rem) 4rem; }
   .band h1, .band h2 { margin: 0; font-weight: 600; line-height: 1.04; font-size: clamp(2.4rem, 7vw, 6.5rem); max-width: 14ch; }
   .band p { margin: 1rem 0 0; font-weight: 500; font-size: 1.05rem; opacity: .7; max-width: 46ch; }
   .band.cream { background: var(--cream); color: var(--ink); }
@@ -129,11 +138,9 @@
 </head>
 <body>
 
+<a class="dragon-link" href="#top" tabindex="-1" aria-hidden="true"><span class="dragon" id="dragon"></span></a>
 <header class="nav" aria-label="Main">
-  <a class="brand" href="#top" aria-label="SAMABILA home">
-    <span class="dragon" id="dragon" aria-hidden="true"></span>
-    <img class="wordmark" src="assets/wordmark-solid.png" alt="SAMABILA">
-  </a>
+  <a class="brand" href="#top"><img class="wordmark" src="assets/wordmark-solid.png" alt="SAMABILA home"></a>
   <nav>
     <ul class="links">
       <li class="text"><a href="#shop">Shop</a></li>
