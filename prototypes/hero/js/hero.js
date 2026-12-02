@@ -303,16 +303,15 @@ function placeArrows() {
   if (key === lastKey) return;
   lastKey = key;
   boardChili = g.chili;
-  Object.assign(copyEl.style, { left: `${g.X(f.copyX)}px`, top: `${g.Y(f.copyY)}px`, width: `${f.copyW * k}px`,
+  Object.assign(copyEl.style, { left: `${g.XC(f.copyX)}px`, top: `${g.Y(f.copyY)}px`, width: `${f.copyW * k}px`,
     transform: f.center ? "translateY(-50%)" : "none" });
   h1El.style.fontSize = `${f.h1 * k}px`;
   subEl.style.fontSize = `${Math.max(13, f.sub * k)}px`;
   ctaEl.style.fontSize = `${Math.max(13, f.pill * k)}px`;
   ctaEl.style.minHeight = `${Math.max(28, 34 * k)}px`;
-  // Floor: dropped things rest level with the bowl's foot; the backdrop's floor starts a bit above it.
-  floorY = g.rimTop - bh * 112 / 480 + bh * 0.97;
+  // Floor: dropped things rest along the bottom of the section.
+  floorY = g.H - Math.max(8, g.H * 0.02);
   world.bounds = { left: 0, top: 0, right: g.W, bottom: floorY };
-  hero.style.setProperty("--floor", ((g.H - floorY) / g.H * 100 + 9).toFixed(1));
 }
 
 // ---------- loop ----------
