@@ -14,7 +14,6 @@ Module scripts don't run from `file://`, so open prototypes through a local serv
 
 Gooper font files are not committed (see `.gitignore`) until the license confirms web embedding.
 
-- `prototypes/stream/`: test scene for the Why SAMABILA section. A hot water dispenser spout pours a stream; a glass slammer tablet with the icon layered inside rises into it on scroll, water sheets over the glass and splashes, steam rises. Dark studio, camera angled about 25 degrees, depth-of-field blur. Plain WebGL2 (`scene.js`), raymarched. `layers.py` splits an icon into red, white and ink depth layers.
 
 ## Tools
 
