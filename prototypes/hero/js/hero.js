@@ -160,7 +160,7 @@ function showFlavor(f) {
   hero.style.setProperty("--bg", f.color);
   document.getElementById("flavorName").textContent = f.name;
   document.getElementById("flavorSub").textContent = f.sub;
-  document.getElementById("cta").firstChild.textContent = `Shop ${f.name} `;
+  document.getElementById("ctaName").textContent = `Shop ${f.name}, `;
 }
 
 function setFlavor(id, first = false) {
@@ -284,16 +284,15 @@ addEventListener("scroll", () => {
 // Arrows sit at the far edges; the bowl sits in front of the selected bag.
 const prevBtn = document.getElementById("prevFlavor"), nextBtn = document.getElementById("nextFlavor");
 function placeArrows() {
-  // carousel arrows at the far left and right edges, level with the row of bags
-  const g = ring.geo(), y = g.lineY, edge = 14;
-  prevBtn.style.transform = `translate(${edge}px, ${y - 26}px)`;
-  nextBtn.style.transform = `translate(${g.W - 52 - edge}px, ${y - 26}px)`;
-  // Side-view bowl centered under the selected bag. Its rim crosses the bag's lower part, so the
-  // bag reads as standing behind the bowl. (Rim top sits 112/480 of the way down the drawing.)
-  const bw = g.R * 1.32, bh = bw / 1.25, bagH = g.pw * 1.5 * 1.12;
-  const rimTop = g.lineY + bagH * 0.3;
-  bowlWrap.style.width = `${bw}px`;
-  bowlWrap.style.transform = `translate(${g.cx - bw / 2}px, ${rimTop - bh * 112 / 480}px)`;
+  // carousel arrows at the far left and right edges, halfway down
+  const g = ring.geo(), y = g.H / 2, edge = 14;
+  prevBtn.style.transform = `translate(${edge}px, ${y - 22}px)`;
+  nextBtn.style.transform = `translate(${g.W - 44 - edge}px, ${y - 22}px)`;
+  // Side-view bowl; its rim crosses the selected bag's lower part, so the bag reads as standing
+  // behind it. (Rim top sits 112/480 of the way down the drawing.)
+  const bh = g.bw / 1.25;
+  bowlWrap.style.width = `${g.bw}px`;
+  bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimTop - bh * 112 / 480}px)`;
 }
 
 // ---------- loop ----------

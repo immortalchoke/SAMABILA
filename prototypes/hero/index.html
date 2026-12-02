@@ -48,18 +48,19 @@
   /* Physics layer: above the bowl, under the copy */
   .phys { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
 
-  .copy { position: absolute; z-index: 5; left: clamp(1.25rem, 6vw, 7rem); top: 50%; transform: translateY(-50%); max-width: 36rem; }
-  .eyebrow { margin: 0 0 .6rem; font-weight: 600; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; }
-  .copy h1 { margin: 0; font-weight: 600; line-height: .95; letter-spacing: -.02em; font-size: clamp(3.4rem, 10vw, 9.5rem); }
-  .sub { margin: 1rem 0 1.6rem; font-weight: 500; font-size: clamp(1rem, 1.4vw, 1.2rem); }
-  .cta { display: inline-flex; align-items: center; gap: .7rem; min-height: 52px; padding: 0 1.5rem; border-radius: 99px;
-         background: var(--ink); color: var(--cream); text-decoration: none; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; font-size: .9rem; }
+  .copy { position: absolute; z-index: 5; left: clamp(1.25rem, 10vw, 10rem); top: 50%; transform: translateY(-50%); max-width: 26rem; }
+  .copy h1 { margin: 0; font-weight: 600; line-height: 1; letter-spacing: -.01em; font-size: clamp(2.8rem, 5vw, 4.75rem); }
+  .sub { margin: 1.1rem 0 1.6rem; font-weight: 500; font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.45; }
+  /* the price pill is the shop link; screen readers hear "Shop Korean, $14.99" */
+  .cta { display: inline-flex; align-items: center; min-height: 34px; padding: 0 .75rem; border-radius: 99px; border: 2.5px solid var(--ink);
+         color: var(--ink); text-decoration: none; font-weight: 600; font-size: 1.1rem; transition: background .2s, color .2s; }
+  .cta:hover, .cta:focus-visible { background: var(--ink); color: var(--cream); }
   .hint { position: absolute; z-index: 5; right: clamp(1rem, 3vw, 2.5rem); bottom: 1.1rem; margin: 0; font-weight: 600; font-size: .72rem;
           letter-spacing: .1em; text-transform: uppercase; opacity: .55; }
-  .ring-arrow { position: absolute; left: 0; top: 0; z-index: 6; width: 52px; height: 52px; border-radius: 50%; border: 0;
+  .ring-arrow { position: absolute; left: 0; top: 0; z-index: 6; width: 44px; height: 44px; border-radius: 50%; border: 0;
                 background: var(--ink); color: var(--cream); display: grid; place-items: center; cursor: pointer;
                 box-shadow: 0 6px 14px rgba(35, 31, 32, .25); }
-  .ring-arrow svg { width: 22px; height: 22px; }
+  .ring-arrow svg { width: 20px; height: 20px; }
   .ring-arrow:focus-visible, .hero:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .glove { position: fixed; z-index: 100; left: 0; top: 0; width: 88px; aspect-ratio: 260 / 353; pointer-events: none; display: none;
@@ -86,10 +87,9 @@
   <button class="ring-arrow" id="nextFlavor" type="button" aria-label="Next flavor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <p class="sr-only" id="announce" aria-live="polite"></p>
   <div class="copy">
-    <p class="eyebrow">Instant Ramen Seasoning</p>
     <h1 id="flavorName">Korean</h1>
-    <p class="sub" id="flavorSub">Medium beef flavor. Vegan and gluten free.</p>
-    <a class="cta" id="cta" href="#shop">Shop Korean <span id="price">$14.99</span></a>
+    <p class="sub"><span id="flavorSub">Medium beef flavor. Vegan and gluten free.</span><br>Instant ramen seasoning.</p>
+    <a class="cta" id="cta" href="#shop"><span class="sr-only" id="ctaName">Shop Korean, </span><span id="price">$14.99</span></a>
   </div>
   <p class="hint" id="hint">Grab a chili. Drag the background to spin flavors.</p>
 </section>

@@ -1,12 +1,12 @@
-// Flavor selector on a big, zoomed-in rotary: the bags sit on the arc of a circle whose center is
-// off-screen to the lower right, so only the upper-left part of the arc shows. The selected bag
-// stays upright above the bowl; the next ones curve up and away to the upper right, the previous
-// ones sweep down to the left behind the text, tilting with the arc. Non-selected bags are
-// smaller and blurred. Drag empty space sideways, use the edge arrows, or the arrow keys.
+// Flavor selector on a big rotary seen up close: the bags sit on a circle whose center is near the
+// lower right corner, behind the bowl, so only its upper-left part shows. The selected bag floats
+// at the bowl's upper left; the next flavor sits above, the previous one below-left. Bags stay
+// upright; the ones not selected are smaller and blurred. Drag empty space sideways, use the edge
+// arrows, or the arrow keys.
 
 export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   // about 10 bags around the disc, always a whole number of rounds of the flavors (no repeats side by side)
-  const N = flavors.length, slots = N * Math.max(2, Math.round(10 / N)), STEP = Math.PI * 2 / slots;
+  const N = flavors.length, slots = N * Math.max(2, Math.round(12 / N)), STEP = Math.PI * 2 / slots;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let rot = 0, vel = 0, target = 0, dragging = false, dragA = 0, dragRot = 0, hist = [];
   let live = 0, settled = 0, geo = null;
@@ -20,21 +20,24 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
 
   // Everything is sized from one unit, taken from whichever side of the window is tighter,
   // so the turntable, the bags and the bowl keep their proportions at any window size.
-  const SELECTED = 1.5;                                        // the bag at the top is 50% larger
+  const SELECTED = 1.6;                                        // the selected bag vs. the blurred ones
   function measure() {
     const W = hero.clientWidth, H = hero.clientHeight, phone = W < 760;
-    const u = phone ? Math.min(H * 0.58, W * 1.25) : Math.min(H, W * 0.6);
-    const R = 0.68 * u;                                          // bowl radius comes from this
-    const pw = 0.34 * R;
-    geo = { cx: W * (phone ? 0.5 : 0.68), cy: H + (phone ? 0.04 : 0.08) * u, R, pw, gap: pw * 1.55, W };
-    geo.lineY = geo.cy - R - (SELECTED - 1) * pw * 0.6;            // the selected bag's center, above the bowl
-    // the rotary: radius and where the selected bag sits on it (radians left of 12 o'clock)
-    geo.arcR = phone ? W * 2.2 : H * 1.7;
-    geo.arcA = phone ? -0.45 : -0.6;
-    geo.ox = geo.cx - geo.arcR * Math.sin(geo.arcA);              // circle center, off-screen lower right
-    geo.oy = geo.lineY + geo.arcR * Math.cos(geo.arcA);
-    geo.H = H;
-    for (const im of imgs) im.style.width = `${geo.pw}px`;
+    // one unit from whichever side is tighter, so proportions hold at any window size
+    const u = phone ? Math.min(W * 1.1, H * 0.55) : Math.min(H, W * 0.51);
+    const bw = 0.68 * u;                                         // bowl width
+    const cx = W * (phone ? 0.6 : 0.78);                         // bowl center
+    const rimTop = phone ? H * 0.68 : H * 0.5 - 0.08 * u;
+    const pw = 0.33 * u / SELECTED;                              // width of a bag that isn't selected
+    const bagX = cx - bw / 2 + (phone ? 0.04 : -0.093) * u;      // selected bag: upper left of the bowl
+    const bagY = rimTop - (phone ? 0.12 : 0.003) * u;
+    geo = { W, H, u, bw, cx, rimTop, pw, bagX, bagY, phone };
+    geo.arcR = 0.98 * u;
+    geo.arcA = phone ? -0.8 : -1.01;                             // where the selected bag sits (radians from 12 o'clock)
+    geo.gap = geo.arcR * STEP;                                   // drag distance for one bag
+    geo.ox = bagX - geo.arcR * Math.sin(geo.arcA);               // circle center, lower right
+    geo.oy = bagY + geo.arcR * Math.cos(geo.arcA);
+    for (const im of imgs) im.style.width = `${pw}px`;
   }
   new ResizeObserver(measure).observe(hero); measure();
 
@@ -44,15 +47,15 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
       const far = Math.min(1, Math.abs(d));
       const near = Math.pow(1 - far, 2);
       const s = 1 + (SELECTED - 1) * near;
-      const a = geo.arcA + d * geo.gap / geo.arcR;                  // angle on the rotary
+      const a = geo.arcA + d * STEP;                                // angle on the rotary
       const x = geo.ox + geo.arcR * Math.sin(a), y = geo.oy - geo.arcR * Math.cos(a);
       const m = geo.pw * 1.5;
       const off = x < -m || x > geo.W + m || y < -m || y > geo.H + m;
       im.style.visibility = off ? "hidden" : "visible";
       if (off) return;
-      im.style.transform = `translate(${x - geo.pw / 2}px, ${y - im.offsetHeight / 2}px) rotate(${a - geo.arcA}rad) scale(${s})`;
-      im.style.filter = `blur(${(far * 5).toFixed(2)}px) drop-shadow(4px 10px 10px rgba(35, 31, 32, ${(0.3 * (1 - far * 0.6)).toFixed(2)}))`;
-      im.style.opacity = (1 - far * 0.35).toFixed(3);
+      im.style.transform = `translate(${x - geo.pw / 2}px, ${y - im.offsetHeight / 2}px) scale(${s})`;
+      im.style.filter = `blur(${(far * 6).toFixed(2)}px) drop-shadow(4px 10px 10px rgba(35, 31, 32, ${(0.3 * (1 - far * 0.6)).toFixed(2)}))`;
+      im.style.opacity = (1 - far * 0.3).toFixed(3);
       im.style.zIndex = near > 0.5 ? "2" : "1";
     });
   }
