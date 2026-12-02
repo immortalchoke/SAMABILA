@@ -21,7 +21,7 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
 
   // Everything is sized from one unit, taken from whichever side of the window is tighter,
   // so the turntable, the bags and the bowl keep their proportions at any window size.
-  const SELECTED = 1.25;                                       // the bag at the top is 25% larger
+  const SELECTED = 1.5;                                        // the bag at the top is 50% larger
   function measure() {
     const W = hero.clientWidth, H = hero.clientHeight, phone = W < 760;
     const u = phone ? Math.min(H * 0.58, W * 1.25) : Math.min(H, W * 0.6);
@@ -34,9 +34,10 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   function layout() {
     imgs.forEach((im, k) => {
       const a = (k - rot) * STEP;                              // 0 = 12 o'clock
-      const x = geo.cx + Math.sin(a) * geo.R, y = geo.cy - Math.cos(a) * geo.R;
       const near = Math.pow(Math.max(0, Math.cos(a)), 40);        // 1 only near the top spot
       const s = 1 + (SELECTED - 1) * near;
+      const r = geo.R + (s - 1) * geo.pw * 0.6;                    // a bigger bag sits further out, clear of the bowl
+      const x = geo.cx + Math.sin(a) * r, y = geo.cy - Math.cos(a) * r;
       im.style.transform = `translate(${x - geo.pw / 2}px, ${y - im.offsetHeight / 2}px) rotate(${a}rad) scale(${s})`;
       im.style.zIndex = near > 0.5 ? "2" : "1";
       im.style.visibility = Math.cos(a) < -0.2 ? "hidden" : "visible";   // skip the ones far below the edge
