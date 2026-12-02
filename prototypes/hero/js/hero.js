@@ -3,6 +3,7 @@
 import { World, Body } from "./physics.js";
 import { createSpriteRenderer } from "./sprites2d.js";
 import { mountPouch } from "./pouch3d.js";
+import { createRing } from "./ring.js";
 
 const FLAVORS = [
   { id: "korean", name: "Korean", sub: "Medium beef flavor. Vegan and gluten free.", color: "#EF6E50", dot: "#DF5E42",
@@ -22,7 +23,8 @@ const pouchWrap = document.getElementById("pouches"), bowlWrap = document.getEle
 const pouchEls = {}, bowlEls = {};
 for (const f of FLAVORS) {
   const p = document.createElement("div"); p.className = "pouch"; pouchWrap.append(p); pouchEls[f.id] = p;
-  mountPouch(p, { front: `packets/${f.id}-front.webp`, back: `packets/${f.id}-back.webp`, label: `${f.name} seasoning pouch` });
+  mountPouch(p, { front: `packets/${f.id}-front.webp`, back: `packets/${f.id}-back.webp`, label: `${f.name} seasoning pouch` })
+    .then(st => { ring.states[FLAVORS.indexOf(f)] = st; });
   const b = document.createElement("div"); b.className = "bowl"; b.innerHTML = bowlSVG(f); bowlWrap.append(b); bowlEls[f.id] = b;
 }
 
@@ -144,18 +146,36 @@ world.onImpact = (b, speed, nx, ny, px, py) => {
 let current = FLAVORS[0];
 const flavorsEl = document.getElementById("flavors");
 flavorsEl.innerHTML = FLAVORS.map(f => `<button type="button" data-id="${f.id}" style="--c:${f.dot}" aria-pressed="false"><i></i>${f.name}</button>`).join("");
-flavorsEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setFlavor(b.dataset.id); });
+flavorsEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) ring.to(FLAVORS.findIndex(f => f.id === b.dataset.id)); });
 
-function setFlavor(id, first = false) {
-  const f = FLAVORS.find(x => x.id === id); if (!f || (f === current && !first)) return;
-  const prev = current; current = f;
+// The ring: while it turns, the color, name and buttons follow the pouch at the front;
+// once it settles, the bowl and floating ingredients change.
+const ring = createRing({
+  hero, wrap: pouchWrap, count: FLAVORS.length,
+  onLive: i => showFlavor(FLAVORS[i]),
+  onSettle: i => setFlavor(FLAVORS[i].id),
+});
+document.getElementById("prevFlavor").addEventListener("click", () => ring.by(-1));
+document.getElementById("nextFlavor").addEventListener("click", () => ring.by(1));
+hero.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") { ring.by(-1); e.preventDefault(); }
+  if (e.key === "ArrowRight") { ring.by(1); e.preventDefault(); }
+});
+
+function showFlavor(f) {
   hero.style.setProperty("--bg", f.color);
   document.getElementById("flavorName").textContent = f.name;
   document.getElementById("flavorSub").textContent = f.sub;
   document.getElementById("cta").firstChild.textContent = `Shop ${f.name} `;
+  for (const b of flavorsEl.children) b.setAttribute("aria-pressed", b.dataset.id === f.id);
+}
+
+function setFlavor(id, first = false) {
+  const f = FLAVORS.find(x => x.id === id); if (!f || (f === current && !first)) return;
+  const prev = current; current = f;
+  showFlavor(f);
   document.getElementById("hint").textContent = f.hint;
-  for (const b of flavorsEl.children) b.setAttribute("aria-pressed", b.dataset.id === id);
-  for (const k in pouchEls) pouchEls[k].classList.toggle("on", k === id);
+  document.getElementById("announce").textContent = `${f.name} selected`;
   for (const k in bowlEls) {
     const el = bowlEls[k];
     if (k === id) { el.classList.remove("out"); el.classList.add("on"); }
@@ -192,16 +212,21 @@ hero.addEventListener("pointerdown", e => {
     b.rollV = 0; b.w *= 0.2;                    // start the hold calm
     hero.setPointerCapture(e.pointerId);
     e.preventDefault();
+  } else {
+    ring.start(e.clientX);
+    if (e.pointerType === "mouse") hero.setPointerCapture(e.pointerId);
   }
   hist = [[performance.now(), x, y]];
 });
 hero.addEventListener("pointermove", e => {
   const [x, y] = local(e);
   pointer.x = e.clientX; pointer.y = e.clientY;
+  if (ring.dragging) ring.move(e.clientX);
   if (grabbed) { grabbed.target = [x, y]; hist.push([performance.now(), x, y]); if (hist.length > 8) hist.shift(); }
 });
 const release = e => {
   pointer.down = false;
+  ring.end();
   if (!grabbed) return;
   const now = performance.now(), recent = hist.filter(h => now - h[0] < 90);
   if (recent.length >= 2) {
@@ -263,6 +288,15 @@ addEventListener("scroll", () => {
   if (pointer.down || !pointer.inside) lastScroll = scrollY;
 }, { passive: true });
 
+// Arrow buttons sit either side of the front pouch.
+const prevBtn = document.getElementById("prevFlavor"), nextBtn = document.getElementById("nextFlavor");
+function placeArrows() {
+  // side by side, just under the front pouch
+  const g = ring.geo(), y = g.cy + g.pw * 0.56;
+  prevBtn.style.transform = `translate(${g.cx - 62}px, ${y - 26}px)`;
+  nextBtn.style.transform = `translate(${g.cx + 10}px, ${y - 26}px)`;
+}
+
 // ---------- loop ----------
 let last = 0, running = false, raf = 0;
 function frame(t) {
@@ -272,6 +306,8 @@ function frame(t) {
     if (b.leaving) { b.alpha = Math.max(0, (b.alpha ?? 1) - dt * 1.5); if (b.alpha <= 0 || b.y < -300) b.dead = true; }
   }
   render.draw(world.bodies, floorY);
+  ring.update(dt, t / 1000);
+  placeArrows();
   if (glove && pointer.inside) {
     // The glove sits exactly on the pointer every frame: no follow lag, so a pinched
     // ingredient always hangs from the fingertips even during fast moves.
