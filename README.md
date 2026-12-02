@@ -15,7 +15,7 @@ Module scripts don't run from `file://`, so open prototypes through a local serv
 Gooper font files are not committed (see `.gitignore`) until the license confirms web embedding.
 
 
-- `prototypes/hero/`: hero playground. Flavor-colored background, the 3D pouch in back, a bowl in front (placeholder drawing until generated photos), flavor switcher (Korean, Chicken, Chicken Lite). Korean has chilis drawn from cut-out photos (`js/sprites2d.js`; three views swap as they tumble, so they read as turning) that float up; grab them with the 3D work-glove cursor (`js/glove3d.js`, raymarched), throw them, and a hard hit tears one into a stem piece and a tip piece with seeds. Current chili sprites are a felt reference; swap the files in `sprites/` for real photos. Physics is a small 2D engine (`js/physics.js`). Still to come: Chicken and Lite ingredients (vegan: ginger, green onion), the black market bag rack.
+- `prototypes/hero/`: hero playground. Flavor-colored background, the 3D pouch in back, a bowl in front (placeholder drawing until generated photos), flavor switcher (Korean, Chicken, Chicken Lite). Korean has chilis cut from a generated character sheet (`sprites/`, drawn by `js/sprites2d.js`): four views swap as they tumble so they read as turning, and a hard hit breaks one using one of four torn patterns or a lengthwise split, spraying seeds and a skin shred. The cursor is a work glove from a generated sheet, stepping open, curl, near, fist as you grab. Physics is a small 2D engine (`js/physics.js`). Still to come: Chicken and Lite ingredients (vegan: ginger, green onion), the black market bag rack.
 
 ## Tools
 

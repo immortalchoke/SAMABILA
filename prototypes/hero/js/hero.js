@@ -1,8 +1,7 @@
 // SAMABILA hero: flavor switcher, 3D pouch, bowl, and a physics playground with 3D ingredients
-// you can grab, throw, and break, using a 3D work-glove cursor.
+// you can grab, throw, and break, using a work-glove cursor made from photos.
 import { World, Body } from "./physics.js";
 import { createSpriteRenderer } from "./sprites2d.js";
-import { createGlove } from "./glove3d.js";
 import { mountPouch } from "./pouch3d.js";
 
 const FLAVORS = [
@@ -53,45 +52,66 @@ const world = new World();
 function setBounds() { const r = hero.getBoundingClientRect(); world.bounds = { left: 0, top: 0, right: r.width, bottom: r.height - 14 }; }
 new ResizeObserver(setBounds).observe(hero); setBounds();
 
-const CHILI = 165;                       // chili length in px
-function chiliScale() { return Math.max(115, Math.min(CHILI, world.bounds.right * 0.12)); }
+const CHILI = 175;                       // whole chili length in px
+function chiliScale() { return Math.max(120, Math.min(CHILI, world.bounds.right * 0.13)); }
 function makeChili(x, y, floating) {
   const s = chiliScale();
-  return world.add(new Body({ x, y, a: Math.random() * Math.PI * 2, hl: 0.27 * s, r: 0.2 * s, mesh: "chili", scale: s,
+  return world.add(new Body({ x, y, a: Math.random() * Math.PI * 2, hl: 0.33 * s, r: 0.15 * s, scale: s,
     kind: "chili", floating, riseSpeed: 35 + Math.random() * 30, seed: Math.random(), roll: Math.random() * 6, rollV: floating ? 0.6 : 0,
-    tilt: 0.35, flavor: current.id, restitution: 0.3 }));
+    flavor: current.id, restitution: 0.3 }));
 }
 
-let seedsAlive = [];
+const rand = (a, b) => a + Math.random() * (b - a);
+// A physics body for a piece image: a capsule fitted to the image's drawn size.
+function pieceBody(name, L, x, y, a, extra) {
+  const [w, h] = render.sizeOf(name, L);
+  const r = Math.max(4, w * 0.42), hl = Math.max(0, h / 2 - r);
+  return world.add(new Body({ x, y, a, hl, r, img: name, scale: L, kind: "piece", ...extra }));
+}
+
+let litter = [];
 function breakChili(b, nx, ny, px, py, speed) {
+  if (!render.meta) return;
   b.dead = true;
-  const s = b.scale, ax = Math.cos(b.a), ay = Math.sin(b.a);
-  const kick = Math.min(500, speed * 0.25);
-  const mk = (mesh, lo, along, sign) => {
-    const [x, y] = b.toWorld(along * s, 0);
-    const big = mesh === "half1";
-    return world.add(new Body({ x, y, a: b.a, hl: big ? 0.12 * s : 0.06 * s, r: big ? 0.19 * s : 0.17 * s, mesh, lo, scale: s, kind: "half", flavor: b.flavor,
-      vx: b.vx * 0.5 + ax * kick * sign + nx * 120, vy: b.vy * 0.5 + ay * kick * sign + ny * 120, w: b.w + sign * 6,
-      roll: b.roll, rollV: (Math.random() - 0.5) * 14, tilt: b.tilt, restitution: 0.25 }));
-  };
-  mk("half1", 0, -0.2, -1); mk("half2", 0, 0.3, 1);
-  // seeds spray out from the break
-  const [bx, by] = b.toWorld(0, 0);
-  for (let i = 0; i < 18; i++) {
-    const ang = Math.atan2(ny, nx) + (Math.random() - 0.5) * 2.6, sp = 250 + Math.random() * 650;
-    const sd = world.add(new Body({ x: bx + (Math.random() - 0.5) * 30, y: by + (Math.random() - 0.5) * 12, a: Math.random() * 6,
-      hl: 0, r: 4.5, m: 0.04, mesh: "seed", kind: "seed", flavor: b.flavor, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 200,
-      w: (Math.random() - 0.5) * 30, roll: Math.random() * 6, rollV: (Math.random() - 0.5) * 40, tilt: 0.2, restitution: 0.2, friction: 0.8 }));
-    seedsAlive.push(sd);
+  const L = b.scale, ax = Math.cos(b.a), ay = Math.sin(b.a), px2 = -ay, py2 = ax;
+  const kick = Math.min(520, speed * 0.25);
+  const common = { flavor: b.flavor, restitution: 0.25, roll: b.roll };
+  const fly = (sign, side) => ({ vx: b.vx * 0.45 + ax * kick * sign + px2 * kick * side + nx * 140, vy: b.vy * 0.45 + ay * kick * sign + py2 * kick * side + ny * 140,
+                                 w: b.w + (sign + side) * rand(3, 8), rollV: rand(-14, 14) });
+  const m = render.meta;
+  if (Math.random() < 0.2) {
+    // split lengthwise: two halves showing the seeds inside
+    const off = L * 0.08;
+    pieceBody(m.split.a, L, b.x - px2 * off, b.y - py2 * off, b.a, { ...common, ...fly(0, -1) });
+    pieceBody(m.split.b, L, b.x + px2 * off, b.y + py2 * off, b.a, { ...common, ...fly(0, 1) });
+  } else {
+    // snap across: one of the torn patterns from the sheet
+    const pat = m.breaks[Math.floor(Math.random() * m.breaks.length)];
+    for (const [part, sign] of [[pat.stem, -1], [pat.tip, 1]]) {
+      const [x, y] = b.toWorld(part.offset * L, 0);
+      pieceBody(part.name, L, x, y, b.a, { ...common, ...fly(sign, 0) });
+    }
   }
-  // keep the scene light: cap the number of seeds
-  seedsAlive = seedsAlive.filter(x => !x.dead);
-  while (seedsAlive.length > 120) seedsAlive.shift().dead = true;
+  // seeds and a shred of skin spray out from the break
+  const [bx, by] = b.toWorld(0, 0);
+  const seedK = L / m.length;
+  for (let i = 0; i < 16; i++) {
+    const ang = Math.atan2(ny, nx) + rand(-1.3, 1.3), sp = rand(250, 900);
+    const sd = m.seeds[Math.floor(Math.random() * m.seeds.length)];
+    litter.push(world.add(new Body({ x: bx + rand(-15, 15), y: by + rand(-6, 6), a: rand(0, 6), hl: 0, r: Math.max(3, sd.size[0] * seedK * 0.4), m: 0.04,
+      img: sd.name, scale: L, kind: "seed", flavor: b.flavor, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 220,
+      w: rand(-15, 15), roll: rand(0, 6), rollV: rand(-40, 40), restitution: 0.2, friction: 0.8 })));
+  }
+  if (Math.random() < 0.6) litter.push(world.add(new Body({ x: bx, y: by, a: rand(0, 6), hl: 6, r: 6, m: 0.08, img: "chili-shred", scale: L, kind: "shred",
+    flavor: b.flavor, vx: nx * 400 + rand(-200, 200), vy: ny * 400 - 300, w: rand(-10, 10), roll: 0, rollV: rand(-20, 20), restitution: 0.1, friction: 0.9 })));
+  // keep the scene light: cap the loose bits
+  litter = litter.filter(x => !x.dead);
+  while (litter.length > 140) litter.shift().dead = true;
 }
 
 world.onImpact = (b, speed, nx, ny, px, py) => {
   if (b.kind === "chili" && !b.grabbed && b.age > 0.15 && speed > 1500) breakChili(b, nx, ny, px, py, speed);
-  if (speed > 300 && b.kind !== "seed") b.rollV += (Math.random() - 0.5) * speed * 0.01;
+  if (speed > 300 && (b.kind === "chili" || b.kind === "piece")) b.rollV += (Math.random() - 0.5) * speed * 0.01;
 };
 
 // ---------- flavors ----------
@@ -170,13 +190,17 @@ hero.addEventListener("touchstart", e => {
 }, { passive: false });
 
 // ---------- glove cursor ----------
-const gloveCanvas = document.getElementById("glove");
-const glove = fine ? createGlove(gloveCanvas) : null;
-let gx = 0, gy = 0, gGrab = 0, gTilt = 0;
-if (glove) {
-  hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { pointer.inside = true; hero.classList.add("glove-on"); gloveCanvas.classList.add("on"); gx = e.clientX; gy = e.clientY; } });
-  hero.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !grabbed) { pointer.inside = false; hero.classList.remove("glove-on"); gloveCanvas.classList.remove("on"); } });
+// Four photo poses stacked in one element; the grab amount picks the pose, motion tilts it.
+const gloveEl = document.getElementById("glove");
+const POSES = ["open", "curl", "near", "fist"];
+let glove = null;
+if (fine) {
+  gloveEl.innerHTML = POSES.map(p => `<img src="sprites/glove-${p}.webp" alt="" data-pose="${p}">`).join("");
+  glove = [...gloveEl.children];
+  hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { pointer.inside = true; hero.classList.add("glove-on"); gloveEl.classList.add("on"); gx = e.clientX; gy = e.clientY; } });
+  hero.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !grabbed) { pointer.inside = false; hero.classList.remove("glove-on"); gloveEl.classList.remove("on"); } });
 }
+let gx = 0, gy = 0, gGrab = 0, gTilt = 0, shownPose = -1;
 
 // ---------- loop ----------
 let last = 0, running = false, raf = 0;
@@ -190,11 +214,12 @@ function frame(t) {
   if (glove && pointer.inside) {
     const k = 1 - Math.pow(0.0001, dt);                       // quick follow
     const ngx = gx + (pointer.x - gx) * k, vx = (ngx - gx) / dt; gx = ngx; gy += (pointer.y - gy) * k;
-    gGrab += ((pointer.down ? 1 : 0) - gGrab) * (1 - Math.pow(0.0005, dt));
-    gTilt += (Math.max(-0.5, Math.min(0.5, -vx / 3000)) - gTilt) * (1 - Math.pow(0.02, dt));
-    const w = gloveCanvas.offsetWidth;
-    gloveCanvas.style.transform = `translate(${gx - w * 0.5}px, ${gy - w * 0.5}px)`;
-    glove.draw(gGrab, gTilt, t / 1000);
+    gGrab += ((pointer.down ? 1 : 0) - gGrab) * (1 - Math.pow(0.00002, dt));
+    gTilt += (Math.max(-0.35, Math.min(0.35, vx / 4000)) - gTilt) * (1 - Math.pow(0.02, dt));
+    const pose = Math.min(3, Math.round(gGrab * 3));
+    if (pose !== shownPose) { glove.forEach((im, i) => im.style.opacity = i === pose ? 1 : 0); shownPose = pose; }
+    // the palm center sits on the pointer
+    gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * 0.5}px, ${gy - gloveEl.offsetHeight * 0.42}px) rotate(${-12 + gTilt * 57}deg)`;
   }
   raf = requestAnimationFrame(frame);
 }

@@ -1,0 +1,201 @@
+{
+ "length": 292.25,
+ "views": [
+  {
+   "name": "chili-v0",
+   "size": [
+    98,
+    292
+   ]
+  },
+  {
+   "name": "chili-v1",
+   "size": [
+    98,
+    293
+   ]
+  },
+  {
+   "name": "chili-v2",
+   "size": [
+    98,
+    291
+   ]
+  },
+  {
+   "name": "chili-v3",
+   "size": [
+    109,
+    293
+   ]
+  }
+ ],
+ "breaks": [
+  {
+   "stem": {
+    "name": "chili-b0-stem",
+    "size": [
+     80,
+     168
+    ],
+    "offset": -0.22070145423438836
+   },
+   "tip": {
+    "name": "chili-b0-tip",
+    "size": [
+     78,
+     124
+    ],
+    "offset": 0.29597946963216426
+   }
+  },
+  {
+   "stem": {
+    "name": "chili-b1-stem",
+    "size": [
+     84,
+     175
+    ],
+    "offset": -0.19846022241231823
+   },
+   "tip": {
+    "name": "chili-b1-tip",
+    "size": [
+     91,
+     119
+    ],
+    "offset": 0.29426860564585117
+   }
+  },
+  {
+   "stem": {
+    "name": "chili-b2-stem",
+    "size": [
+     86,
+     162
+    ],
+    "offset": -0.23438836612489308
+   },
+   "tip": {
+    "name": "chili-b2-tip",
+    "size": [
+     89,
+     140
+    ],
+    "offset": 0.272027373823781
+   }
+  },
+  {
+   "stem": {
+    "name": "chili-b3-stem",
+    "size": [
+     77,
+     208
+    ],
+    "offset": -0.14713430282292558
+   },
+   "tip": {
+    "name": "chili-b3-tip",
+    "size": [
+     59,
+     80
+    ],
+    "offset": 0.3661248930710009
+   }
+  }
+ ],
+ "seeds": [
+  {
+   "name": "seed-0",
+   "size": [
+    19,
+    21
+   ]
+  },
+  {
+   "name": "seed-1",
+   "size": [
+    21,
+    18
+   ]
+  },
+  {
+   "name": "seed-2",
+   "size": [
+    19,
+    17
+   ]
+  },
+  {
+   "name": "seed-3",
+   "size": [
+    20,
+    18
+   ]
+  },
+  {
+   "name": "seed-4",
+   "size": [
+    18,
+    21
+   ]
+  },
+  {
+   "name": "seed-5",
+   "size": [
+    19,
+    19
+   ]
+  },
+  {
+   "name": "seed-6",
+   "size": [
+    19,
+    21
+   ]
+  },
+  {
+   "name": "seed-7",
+   "size": [
+    20,
+    19
+   ]
+  },
+  {
+   "name": "seed-8",
+   "size": [
+    20,
+    20
+   ]
+  },
+  {
+   "name": "seed-9",
+   "size": [
+    17,
+    21
+   ]
+  },
+  {
+   "name": "seed-10",
+   "size": [
+    19,
+    20
+   ]
+  },
+  {
+   "name": "seed-11",
+   "size": [
+    19,
+    18
+   ]
+  }
+ ],
+ "split": {
+  "a": "chili-split-a",
+  "b": "chili-split-b",
+  "size": [
+   120,
+   386
+  ]
+ }
+}

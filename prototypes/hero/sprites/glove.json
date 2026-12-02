@@ -1,0 +1,15 @@
+{
+ "frame": [
+  244,
+  330
+ ],
+ "poses": {
+  "open": "glove-open",
+  "curl": "glove-curl",
+  "near": "glove-near",
+  "fist": "glove-fist",
+  "open-left": "glove-open-left",
+  "open-right": "glove-open-right",
+  "palm": "glove-palm"
+ }
+}
