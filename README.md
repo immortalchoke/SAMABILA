@@ -4,7 +4,7 @@ Concept for the new SAMABILA website, built for GitHub Pages. Source assets live
 
 ## Prototypes
 
-- `prototypes/home/`: homepage in progress. Nav, value props, and a shop section where product cards rise in on scroll, tipped back in 3D and leaning outward, then settle flat. Products and prices are from samabila.com; card art is a placeholder (flavor color plus the Smile character) until real product photos are in. The cart is a prototype and does not check out. The Korean and Chicken cards show a real 3D seasoning pouch (`js/bag3d.js`, plain WebGL, no library) with the print art from the packaging files on front and back; hover or tap turns it around.
+- `prototypes/home/`: homepage in progress. Nav, value props, and a shop section where product cards rise in on scroll, tipped back in 3D and leaning outward, then settle flat. Products and prices are from samabila.com; card art is a placeholder (flavor color plus the Smile character) until real product photos are in. The cart is a prototype and does not check out. The Korean, Chicken and Chicken Lite cards show a 3D stand-up pouch (`js/pouch3d.js`, plain WebGL, no library). Its outline comes from a cutout product photo, so the notches and corners match; it stays flat at the top, fills out toward the bottom and stands on a curved base. Hover or tap turns it around. Fronts are product photos; backs are placeholders built from older label art (Chicken Lite has none yet).
 
 Module scripts don't run from `file://`, so open prototypes through a local server (for example `python3 -m http.server`) or GitHub Pages.
 

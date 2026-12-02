@@ -138,7 +138,7 @@
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.5rem, 4vw, 4rem) clamp(1rem, 2.4vw, 2rem); }
   .card { transform-origin: 50% 100%; will-change: transform; }
   /* No panel: products float on the page. Color lives in the flavor label. */
-  .art { position: relative; aspect-ratio: 5 / 4; display: grid; place-items: center; }
+  .art { position: relative; aspect-ratio: 1; display: grid; place-items: center; }
   .art::before { content: ""; position: absolute; left: 24%; right: 24%; bottom: 3%; height: 9%;
                  background: radial-gradient(closest-side, rgba(35,31,32,.28), transparent);
                  animation: shadow 4.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.77s); }
@@ -160,7 +160,7 @@
   .add:disabled { background: transparent; color: var(--ink); opacity: .45; cursor: not-allowed; }
   /* 3D packet (Korean and Chicken for now) */
   /* The drawing area spills past the card so the bag never clips mid-turn */
-  .bag { position: absolute; inset: -14% -12% -6%; border: 0; padding: 0; background: none; cursor: pointer; }
+  .bag { position: absolute; inset: -10% -16% -2%; border: 0; padding: 0; background: none; cursor: pointer; }
   .bag canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .bag-fallback { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; }
   .hint { position: absolute; z-index: 2; left: 0; right: 0; bottom: -1.1rem; text-align: center; font-weight: 600; font-size: .68rem;
@@ -244,7 +244,7 @@ const FEATURES = [
   { text: "Authentic Korean flavor", icon: "icons/authentic-flavor.svg" },
   { text: "Vegan",                   icon: "icons/better-choice-ingredients.svg" },
   { text: "Gluten free",             icon: "icons/gluten-free.svg" },
-  { text: "Ready in minutes",        icon: "icons/boiling-water.svg" },
+  { text: "Ready in 6 minutes",      icon: "icons/boiling-water.svg" },
   { text: "An Asian American, woman-owned company", icon: "icons/asian-owned.svg" },
 ];
 
@@ -349,9 +349,9 @@ update();
 {
   // Products and prices as listed on samabila.com (Dec 1, 2026). Colors from the flavor packets.
   const PRODUCTS = [
-    { name: "Korean Instant Ramen Seasoning", note: "Seasoning", price: 14.99, color: "#DF5E42", chip: "Korean", bag: "beef" },
+    { name: "Korean Instant Ramen Seasoning", note: "Seasoning", price: 14.99, color: "#DF5E42", chip: "Korean", bag: "korean" },
     { name: "Chicken Instant Ramen Seasoning", note: "Seasoning", price: 14.99, color: "#E6B559", chip: "Chicken", bag: "chicken" },
-    { name: "Chicken Lite Instant Ramen Seasoning", note: "Seasoning, 35% less sodium", price: 14.99, color: "#C5CF62", chip: "Chicken Lite" },
+    { name: "Chicken Lite Instant Ramen Seasoning", note: "Seasoning, 35% less sodium", price: 14.99, color: "#C5CF62", chip: "Chicken Lite", bag: "lite" },
     { name: "Viet Beef Phở Powder", note: "Seasoning", price: 14.99, color: "#814184", chip: "Phở", chipLight: true },
     { name: "SAMABILA Multigrain Ramen", note: "Noodles, pack of 6", price: 14.99, color: "#B4A178", chip: "Multigrain" },
     { name: "SAMABILA Sticker Pack No. 1", note: "Stickers", price: 6.00, color: "#231F20", chip: "Merch", soldOut: true, chipLight: true },
@@ -407,14 +407,14 @@ update();
 </script>
 
 <script type="module">
-  // 3D packets load when their card gets close to the screen.
-  import { mountBag } from "./js/bag3d.js";
+  // 3D pouches load when their card gets close to the screen.
+  import { mountPouch } from "./js/pouch3d.js";
   const io = new IntersectionObserver(entries => entries.forEach(e => {
     if (!e.isIntersecting) return;
     io.unobserve(e.target);
     const el = e.target, name = el.dataset.bag, title = el.closest(".card").querySelector("h3").textContent;
     el.setAttribute("aria-label", `${title} packet. Flip to see the back.`);
-    mountBag(el, { front: `packets/${name}-front.webp`, back: `packets/${name}-back.webp`, label: `${title} packet` });
+    mountPouch(el, { front: `packets/${name}-front.webp`, back: `packets/${name}-back.webp`, label: `${title} packet` });
     el.addEventListener("bagflip", ev => el.setAttribute("aria-pressed", ev.detail));
   }), { rootMargin: "300px" });
   document.querySelectorAll(".bag").forEach(el => io.observe(el));
