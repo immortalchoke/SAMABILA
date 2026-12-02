@@ -167,7 +167,7 @@ hero.addEventListener("pointerdown", e => {
   if (b) {
     grabbed = b; b.grabbed = true; b.floating = false; b.leaving = false;
     b.grabLocal = b.toLocal(x, y); b.target = [x, y];
-    b.rollV += (Math.random() - 0.5) * 4;
+    b.rollV = 0; b.w *= 0.2;                    // start the hold calm
     hero.setPointerCapture(e.pointerId);
     e.preventDefault();
   }
@@ -205,6 +205,12 @@ const POSES = ["open", "curl", "near", "fist", "pinch"];
 // Where the pointer sits on each pose, as a fraction of the image: the palm for most,
 // the meeting fingertips for the pinch.
 const ANCHOR = { default: [0.5, 0.42], pinch: [0.8, 0.35] };
+// The sheet shows a left hand. On the right half of the screen it's mirrored into a right hand.
+// Pinch: rotate so the hand reaches in from its own side with the pinch point at the bottom.
+// In the image, the cuff-to-fingertips direction points about 70 degrees above horizontal;
+// turning it 105 degrees points it 35 degrees below horizontal, toward the center.
+const PINCH_TURN = 105;
+let mirrored = false;
 let glove = null;
 if (fine) {
   gloveEl.innerHTML = POSES.map(p => `<img src="sprites/glove-${p}.webp" alt="" data-pose="${p}">`).join("");
@@ -231,10 +237,14 @@ function frame(t) {
     // holding an ingredient: pinch it. Pressing on empty space: make a fist.
     const pose = grabbed ? (gGrab < 0.35 ? 1 : 4) : Math.min(3, Math.round(gGrab * 3));
     if (pose !== shownPose) { glove.forEach((im, i) => im.style.opacity = i === pose ? 1 : 0); shownPose = pose; }
-    const [axf, ayf] = POSES[pose] === "pinch" ? ANCHOR.pinch : ANCHOR.default;
+    const half = hero.getBoundingClientRect().left + hero.offsetWidth / 2;
+    if (gx > half + 30) mirrored = true; else if (gx < half - 30) mirrored = false;   // small dead zone so it doesn't flicker
+    const pinch = POSES[pose] === "pinch";
+    const [axf, ayf] = pinch ? ANCHOR.pinch : ANCHOR.default;
     gloveEl.style.transformOrigin = `${axf * 100}% ${ayf * 100}%`;
-    const rot = (POSES[pose] === "pinch" ? 0 : -12) + gTilt * 57;
-    gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * axf}px, ${gy - gloveEl.offsetHeight * ayf}px) rotate(${rot}deg)`;
+    const tilt = (mirrored ? -1 : 1) * gTilt * 57;                  // lean with the motion
+    const rot = (pinch ? PINCH_TURN : -12) + tilt;
+    gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * axf}px, ${gy - gloveEl.offsetHeight * ayf}px) scaleX(${mirrored ? -1 : 1}) rotate(${rot}deg)`;
   }
   raf = requestAnimationFrame(frame);
 }

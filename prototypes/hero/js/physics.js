@@ -96,7 +96,8 @@ export class World {
         if (b.grabbed && b.target) {
           // Pinched: gravity still pulls on the body, and a pin joint holds the pinched point
           // at the pointer, so the ingredient hangs and swings from the fingertips.
-          b.vy += this.gravity * h;
+          // Lighter gravity and real damping keep the swing slow and readable, not a whirl.
+          b.vy += this.gravity * 0.45 * h;
           const [gx, gy] = b.toWorld(b.grabLocal[0], b.grabLocal[1]);
           const rx = gx - b.x, ry = gy - b.y;
           const pvx = b.vx - b.w * ry, pvy = b.vy + b.w * rx;          // velocity of the pinched point
@@ -106,7 +107,9 @@ export class World {
           const det = k11 * k22 - k12 * k12 || 1e-9;
           const jx = (k22 * cx - k12 * cy) / det, jy = (k11 * cy - k12 * cx) / det;
           b.vx += jx * b.im; b.vy += jy * b.im; b.w += (rx * jy - ry * jx) * b.iI;
-          b.w *= 1 - 0.35 * h;                                          // light air drag on the swing
+          b.w *= 1 - 3.2 * h;                                           // damping: a few swings, then it settles
+          b.w = Math.max(-6, Math.min(6, b.w));                         // never whips around in full circles
+          b.rollV *= 1 - 8 * h;                                         // and doesn't flip through its views
         } else if (b.floating) {
           // drift upward, swaying, in the background
           const sway = Math.sin(this.time * 0.8 + b.seed * 9) * 14;
