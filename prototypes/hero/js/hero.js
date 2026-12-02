@@ -72,8 +72,23 @@ const rand = (a, b) => a + Math.random() * (b - a);
 // A physics body for a piece image: a capsule fitted to the image's drawn size.
 function pieceBody(name, L, x, y, a, extra) {
   const { r, hl, axisX } = render.shapeOf(name, L);
-  return world.add(new Body({ x, y, a: axisX ? a - Math.PI / 2 : a, hl, r, axisX, img: name, scale: L, kind: "piece", ...extra }));
+  return keep(new Body({ x, y, a: axisX ? a - Math.PI / 2 : a, hl, r, axisX, img: name, scale: L, kind: "piece", ...extra }));
 }
+
+// The floor pile: whole chilis you've dropped and broken pieces. They stay through flavor
+// switches. Past the cap, the oldest fades out so the floor never gets buried.
+const PILE_MAX = 12;
+let pile = [];
+function keep(b) {
+  b = world.add(b);
+  pile.push(b);
+  keep.trim();
+  return b;
+}
+keep.trim = () => {
+  pile = pile.filter(x => !x.dead && !x.leaving && !x.floating);
+  while (pile.length > PILE_MAX) { const old = pile.shift(); if (!old.grabbed) old.leaving = true; }
+};
 
 let litter = [];
 function breakChili(b, nx, ny, px, py, speed) {
@@ -114,7 +129,9 @@ function breakChili(b, nx, ny, px, py, speed) {
       flavor: b.flavor, vx: nx * 400 + rand(-200, 200), vy: ny * 400 - 300, w: rand(-10, 10), roll: 0, rollV: rand(-20, 20), restitution: 0.1, friction: 0.9 })));
   }
   // keep the scene light: cap the loose bits
-  litter = litter.filter(x => !x.dead);
+  litter = litter.filter(x => !x.dead && !x.leaving);
+  const shreds = litter.filter(x => x.kind === "shred");          // shreds are big: keep only a few
+  for (let i = 0; i < shreds.length - 6; i++) shreds[i].leaving = true;
   while (litter.length > 140) litter.shift().dead = true;
 }
 
@@ -145,7 +162,7 @@ function setFlavor(id, first = false) {
     else if (el.classList.contains("on")) { el.classList.remove("on"); el.classList.add("out"); setTimeout(() => el.classList.remove("out"), 1000); }
   }
   // previous flavor's ingredients fly up and out; the new flavor's float in from below
-  if (!first) for (const b of world.bodies) if (b.flavor === prev.id) { b.floating = false; b.grabbed = false; b.leaving = true; b.vy = -1800 - Math.random() * 600; b.vx *= 0.3; }
+  if (!first) for (const b of world.bodies) if (b.flavor === prev.id && b.floating) { b.floating = false; b.grabbed = false; b.leaving = true; b.vy = -1800 - Math.random() * 600; b.vx *= 0.3; }
   for (let i = 0; i < f.count; i++) {
     const W = world.bounds.right, H = world.bounds.bottom;
     const c = makeChili(W * (0.42 + 0.5 * Math.random()), first ? H * (0.25 + 0.6 * i / f.count) : H + 100 + i * 160, true);
@@ -166,7 +183,11 @@ hero.addEventListener("pointerdown", e => {
   const [x, y] = local(e);
   const b = world.pick(x, y, e.pointerType === "mouse" ? 10 : 24);
   if (b) {
-    grabbed = b; b.grabbed = true; b.floating = false; b.leaving = false;
+    if (b.floating && b.flavor === current.id) {
+      const W = world.bounds.right, H = world.bounds.bottom;
+      makeChili(W * (0.42 + 0.5 * Math.random()), H + 140, true);
+    }
+    grabbed = b; b.grabbed = true; b.floating = false; b.leaving = false; b.alpha = 1;
     b.grabLocal = b.toLocal(x, y); b.target = [x, y];
     b.rollV = 0; b.w *= 0.2;                    // start the hold calm
     hero.setPointerCapture(e.pointerId);
@@ -189,7 +210,9 @@ const release = e => {
     const sp = Math.hypot(grabbed.vx, grabbed.vy); if (sp > 4200) { grabbed.vx *= 4200 / sp; grabbed.vy *= 4200 / sp; }
     grabbed.rollV += (Math.random() - 0.5) * Math.min(20, sp / 150);
   }
-  grabbed.grabbed = false; grabbed.target = null; grabbed = null;
+  grabbed.grabbed = false; grabbed.target = null;
+  if (!pile.includes(grabbed)) { pile.push(grabbed); keep.trim(); }
+  grabbed = null;
 };
 hero.addEventListener("pointerup", release);
 hero.addEventListener("pointercancel", release);
