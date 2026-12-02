@@ -197,7 +197,7 @@ export async function mountPouch(el, { front, back, label }) {
   }
   function draw() {
     const asp = canvas.width / canvas.height;
-    const dist = Math.max(2.5, 2.5 * 0.9 / asp);       // fit the bag's height (and width on narrow canvases)
+    const dist = Math.max(2.95, 2.95 * 0.9 / asp);       // fit the bag's height (and width on narrow canvases)
     gl.uniformMatrix4fv(U("uProj"), false, persp(0.5, asp, 0.1, 20));
     gl.uniformMatrix4fv(U("uView"), false, trans(0, 0, -dist));
     gl.uniformMatrix4fv(U("uModel"), false, mul(rotX(0.12 + tiltX), rotY(angle + tiltY - 0.18)));
