@@ -144,9 +144,6 @@ world.onImpact = (b, speed, nx, ny, px, py) => {
 
 // ---------- flavors ----------
 let current = FLAVORS[0];
-const flavorsEl = document.getElementById("flavors");
-flavorsEl.innerHTML = FLAVORS.map(f => `<button type="button" data-id="${f.id}" style="--c:${f.dot}" aria-pressed="false"><i></i>${f.name}</button>`).join("");
-flavorsEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) ring.to(FLAVORS.findIndex(f => f.id === b.dataset.id)); });
 
 // The ring: while it turns, the color, name and buttons follow the pouch at the front;
 // once it settles, the bowl and floating ingredients change.
@@ -167,7 +164,6 @@ function showFlavor(f) {
   document.getElementById("flavorName").textContent = f.name;
   document.getElementById("flavorSub").textContent = f.sub;
   document.getElementById("cta").firstChild.textContent = `Shop ${f.name} `;
-  for (const b of flavorsEl.children) b.setAttribute("aria-pressed", b.dataset.id === f.id);
 }
 
 function setFlavor(id, first = false) {
