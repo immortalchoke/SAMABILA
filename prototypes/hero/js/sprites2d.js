@@ -29,9 +29,32 @@ export async function createSpriteRenderer(canvas, base = "sprites/") {
     return [im.width * k, im.height * k];
   }
 
-  function draw(bodies) {
+  // Physics shape for an image: a capsule along the image's longest side.
+  function shapeOf(name, L) {
+    const [w, h] = sizeOf(name, L);
+    const wide = w > h, long = wide ? w : h, short = wide ? h : w;
+    const r = Math.max(3, short * 0.42);
+    return { r, hl: Math.max(0, long / 2 - r), axisX: wide };
+  }
+
+  // Soft shadow on the floor under each object, fading as it rises.
+  function contactShadow(b, floorY) {
+    const c = Math.abs(Math.cos(b.a)), s = Math.abs(Math.sin(b.a));
+    const ex = c * b.hl + b.r, low = b.y + s * b.hl + b.r;
+    const gap = Math.max(0, floorY - low);
+    const k = Math.max(0, 1 - gap / 260);
+    if (k <= 0) return;
+    const rx = ex * (1.05 + gap / 500), ry = Math.max(3, b.r * 0.32 + gap / 30);
+    const g = ctx.createRadialGradient(b.x, floorY, 0, b.x, floorY, rx);
+    g.addColorStop(0, `rgba(35, 31, 32, ${0.38 * k})`); g.addColorStop(1, "rgba(35, 31, 32, 0)");
+    ctx.save(); ctx.translate(0, floorY); ctx.scale(1, ry / rx); ctx.translate(0, -floorY);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, floorY, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+
+  function draw(bodies, floorY) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    if (floorY) for (const b of bodies) if (b.kind !== "seed" && !b.floating) contactShadow(b, floorY);
     const rank = b => (b.kind === "seed" || b.kind === "shred" ? 0 : 1) + (b.grabbed ? 2 : 0);
     const order = [...bodies].sort((a, b) => rank(a) - rank(b));
     for (const b of order) {
@@ -45,18 +68,18 @@ export async function createSpriteRenderer(canvas, base = "sprites/") {
       ctx.save();
       ctx.globalAlpha = b.alpha ?? 1;
       ctx.translate(b.x, b.y);
-      ctx.rotate(b.a + Math.PI / 2);
+      ctx.rotate(b.a + (b.axisX ? 0 : Math.PI / 2));
       if (b.kind === "seed" || b.kind === "shred") {
         ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(b.roll || 0)));   // flips as it spins
       } else {
         const turns = (((b.roll || 0) / (Math.PI / 2)) % 1 + 1) % 1;
         if (b.kind === "chili") ctx.scale(1 - Math.min(turns, 1 - turns) * 0.2, 1);   // narrows between views, like a turn
-        ctx.shadowColor = "rgba(35, 31, 32, 0.28)";                     // shadows ignore rotation: always fall downward
-        ctx.shadowBlur = 16 * dpr; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 10 * dpr;
+        ctx.shadowColor = "rgba(35, 31, 32, 0.2)";                      // soft key-light shadow, falling down-right
+        ctx.shadowBlur = 10 * dpr; ctx.shadowOffsetX = 3 * dpr; ctx.shadowOffsetY = 6 * dpr;
       }
       ctx.drawImage(im, -w / 2, -h / 2, w, h);
       ctx.restore();
     }
   }
-  return { draw, meta, sizeOf };
+  return { draw, meta, sizeOf, shapeOf };
 }

@@ -94,13 +94,19 @@ export class World {
         if (b.dead) continue;
         b.age += h;
         if (b.grabbed && b.target) {
-          // spring the grabbed point toward the pointer
+          // Pinched: gravity still pulls on the body, and a pin joint holds the pinched point
+          // at the pointer, so the ingredient hangs and swings from the fingertips.
+          b.vy += this.gravity * h;
           const [gx, gy] = b.toWorld(b.grabLocal[0], b.grabLocal[1]);
-          const k = 260, d = 2 * Math.sqrt(k) * 0.9;
-          b.vx += ((b.target[0] - gx) * k - b.vx * d) * h;
-          b.vy += ((b.target[1] - gy) * k - b.vy * d) * h;
           const rx = gx - b.x, ry = gy - b.y;
-          b.w += ((rx * (b.target[1] - gy) - ry * (b.target[0] - gx)) * 0.0009 * k - b.w * 6) * h;
+          const pvx = b.vx - b.w * ry, pvy = b.vy + b.w * rx;          // velocity of the pinched point
+          const beta = 0.25 / h;                                        // how hard it corrects position
+          const cx = -pvx - (gx - b.target[0]) * beta, cy = -pvy - (gy - b.target[1]) * beta;
+          const k11 = b.im + b.iI * ry * ry, k12 = -b.iI * rx * ry, k22 = b.im + b.iI * rx * rx;
+          const det = k11 * k22 - k12 * k12 || 1e-9;
+          const jx = (k22 * cx - k12 * cy) / det, jy = (k11 * cy - k12 * cx) / det;
+          b.vx += jx * b.im; b.vy += jy * b.im; b.w += (rx * jy - ry * jx) * b.iI;
+          b.w *= 1 - 0.35 * h;                                          // light air drag on the swing
         } else if (b.floating) {
           // drift upward, swaying, in the background
           const sway = Math.sin(this.time * 0.8 + b.seed * 9) * 14;
@@ -111,6 +117,12 @@ export class World {
         } else {
           b.vy += this.gravity * h;
           b.vx *= 1 - 0.05 * h; b.vy *= 1 - 0.05 * h; b.w *= 1 - 0.4 * h;
+          // resting on the floor: tip over to lie flat on its long side, like a real object would
+          if (b.hl > 0 && this.time - (b.floorT ?? -9) < 0.05 && Math.hypot(b.vx, b.vy) < 220) {
+            const flat = Math.round(b.a / Math.PI) * Math.PI;
+            b.w += ((flat - b.a) * 55 - b.w * 9) * h;
+            b.rollV *= 1 - 4 * h;
+          }
         }
         b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h;
         b.roll += b.rollV * h; b.rollV *= 1 - 0.6 * h;
@@ -127,6 +139,7 @@ export class World {
           ];
           for (const [depth, nx, ny, cx, cy] of tests) {
             if (depth > 0) {
+              if (ny < 0) b.floorT = this.time;
               const sp = this._contact(b, null, nx, ny, cx, cy, depth);
               if (sp > 0 && this.onImpact) this.onImpact(b, sp, nx, ny, cx, cy);
             }

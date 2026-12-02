@@ -49,7 +49,14 @@ const canvas = document.getElementById("phys");
 let render = { draw() {} };
 createSpriteRenderer(canvas).then(r => { render = r; });
 const world = new World();
-function setBounds() { const r = hero.getBoundingClientRect(); world.bounds = { left: 0, top: 0, right: r.width, bottom: r.height - 14 }; }
+// Objects rest on a line inside the floor band (set in CSS as --floor, the floor's share of the height).
+let floorY = 0;
+function setBounds() {
+  const r = hero.getBoundingClientRect();
+  const floorH = r.height * parseFloat(getComputedStyle(hero).getPropertyValue("--floor")) / 100;
+  floorY = r.height - floorH * 0.32;
+  world.bounds = { left: 0, top: 0, right: r.width, bottom: floorY };
+}
 new ResizeObserver(setBounds).observe(hero); setBounds();
 
 const CHILI = 175;                       // whole chili length in px
@@ -64,9 +71,8 @@ function makeChili(x, y, floating) {
 const rand = (a, b) => a + Math.random() * (b - a);
 // A physics body for a piece image: a capsule fitted to the image's drawn size.
 function pieceBody(name, L, x, y, a, extra) {
-  const [w, h] = render.sizeOf(name, L);
-  const r = Math.max(4, w * 0.42), hl = Math.max(0, h / 2 - r);
-  return world.add(new Body({ x, y, a, hl, r, img: name, scale: L, kind: "piece", ...extra }));
+  const { r, hl, axisX } = render.shapeOf(name, L);
+  return world.add(new Body({ x, y, a: axisX ? a - Math.PI / 2 : a, hl, r, axisX, img: name, scale: L, kind: "piece", ...extra }));
 }
 
 let litter = [];
@@ -102,8 +108,11 @@ function breakChili(b, nx, ny, px, py, speed) {
       img: sd.name, scale: L, kind: "seed", flavor: b.flavor, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 220,
       w: rand(-15, 15), roll: rand(0, 6), rollV: rand(-40, 40), restitution: 0.2, friction: 0.8 })));
   }
-  if (Math.random() < 0.6) litter.push(world.add(new Body({ x: bx, y: by, a: rand(0, 6), hl: 6, r: 6, m: 0.08, img: "chili-shred", scale: L, kind: "shred",
-    flavor: b.flavor, vx: nx * 400 + rand(-200, 200), vy: ny * 400 - 300, w: rand(-10, 10), roll: 0, rollV: rand(-20, 20), restitution: 0.1, friction: 0.9 })));
+  if (Math.random() < 0.6) {
+    const sh = render.shapeOf("chili-shred", L);
+    litter.push(world.add(new Body({ x: bx, y: by, a: rand(0, 6), hl: sh.hl, r: sh.r, axisX: sh.axisX, m: 0.08, img: "chili-shred", scale: L, kind: "shred",
+      flavor: b.flavor, vx: nx * 400 + rand(-200, 200), vy: ny * 400 - 300, w: rand(-10, 10), roll: 0, rollV: rand(-20, 20), restitution: 0.1, friction: 0.9 })));
+  }
   // keep the scene light: cap the loose bits
   litter = litter.filter(x => !x.dead);
   while (litter.length > 140) litter.shift().dead = true;
@@ -192,7 +201,10 @@ hero.addEventListener("touchstart", e => {
 // ---------- glove cursor ----------
 // Four photo poses stacked in one element; the grab amount picks the pose, motion tilts it.
 const gloveEl = document.getElementById("glove");
-const POSES = ["open", "curl", "near", "fist"];
+const POSES = ["open", "curl", "near", "fist", "pinch"];
+// Where the pointer sits on each pose, as a fraction of the image: the palm for most,
+// the meeting fingertips for the pinch.
+const ANCHOR = { default: [0.5, 0.42], pinch: [0.8, 0.35] };
 let glove = null;
 if (fine) {
   gloveEl.innerHTML = POSES.map(p => `<img src="sprites/glove-${p}.webp" alt="" data-pose="${p}">`).join("");
@@ -210,16 +222,19 @@ function frame(t) {
   for (const b of world.bodies) {
     if (b.leaving) { b.alpha = Math.max(0, (b.alpha ?? 1) - dt * 1.5); if (b.alpha <= 0 || b.y < -300) b.dead = true; }
   }
-  render.draw(world.bodies);
+  render.draw(world.bodies, floorY);
   if (glove && pointer.inside) {
     const k = 1 - Math.pow(0.0001, dt);                       // quick follow
     const ngx = gx + (pointer.x - gx) * k, vx = (ngx - gx) / dt; gx = ngx; gy += (pointer.y - gy) * k;
     gGrab += ((pointer.down ? 1 : 0) - gGrab) * (1 - Math.pow(0.00002, dt));
     gTilt += (Math.max(-0.35, Math.min(0.35, vx / 4000)) - gTilt) * (1 - Math.pow(0.02, dt));
-    const pose = Math.min(3, Math.round(gGrab * 3));
+    // holding an ingredient: pinch it. Pressing on empty space: make a fist.
+    const pose = grabbed ? (gGrab < 0.35 ? 1 : 4) : Math.min(3, Math.round(gGrab * 3));
     if (pose !== shownPose) { glove.forEach((im, i) => im.style.opacity = i === pose ? 1 : 0); shownPose = pose; }
-    // the palm center sits on the pointer
-    gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * 0.5}px, ${gy - gloveEl.offsetHeight * 0.42}px) rotate(${-12 + gTilt * 57}deg)`;
+    const [axf, ayf] = POSES[pose] === "pinch" ? ANCHOR.pinch : ANCHOR.default;
+    gloveEl.style.transformOrigin = `${axf * 100}% ${ayf * 100}%`;
+    const rot = (POSES[pose] === "pinch" ? 0 : -12) + gTilt * 57;
+    gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * axf}px, ${gy - gloveEl.offsetHeight * ayf}px) rotate(${rot}deg)`;
   }
   raf = requestAnimationFrame(frame);
 }

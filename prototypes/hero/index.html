@@ -7,29 +7,52 @@
 <style>
   @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
   @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
+  @property --bg { syntax: "<color>"; inherits: true; initial-value: #EF6E50; }
   :root { --ink: #231F20; --cream: #F6EEE3; --red: #E23200; --bg: #EF6E50; }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--cream); color: var(--ink); font-family: "Gooper", "Fraunces", Georgia, serif; }
 
-  .hero { position: relative; height: 100vh; height: 100svh; min-height: 640px; overflow: hidden;
-          background: var(--bg); transition: background-color .8s ease; touch-action: pan-y; }
+  /* The room: a back wall lit by a soft key light from the upper left, and a flat floor.
+     --floor is the floor's share of the height; physics reads it too. */
+  .hero { --floor: 24; position: relative; height: 100vh; height: 100svh; min-height: 640px; overflow: hidden; touch-action: pan-y;
+          transition: --bg .8s ease;
+          background:
+            radial-gradient(ellipse 70% 85% at 30% 8%, color-mix(in srgb, var(--bg) 72%, #fff) 0%, transparent 62%),
+            radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, color-mix(in srgb, var(--bg) 70%, #000) 100%),
+            var(--bg); }
+  .floor { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: calc(var(--floor) * 1%); pointer-events: none;
+           background:
+             radial-gradient(ellipse 60% 120% at 40% 0%, color-mix(in srgb, var(--bg) 78%, #fff) 0%, transparent 70%),
+             linear-gradient(to bottom, color-mix(in srgb, var(--bg) 86%, #000) 0%, color-mix(in srgb, var(--bg) 94%, #fff) 28%, color-mix(in srgb, var(--bg) 88%, #000) 100%); }
+  /* contact shadow where wall meets floor, and a soft darkening of the wall just above it */
+  .floor::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 10px;
+                   background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, #000), transparent); opacity: .55; }
+  .floor::after { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 22vh;
+                  background: linear-gradient(to top, color-mix(in srgb, var(--bg) 82%, #000), transparent); opacity: .35; }
   @media (pointer: fine) { .hero.glove-on, .hero.glove-on * { cursor: none !important; } }
 
   /* 3D pouch in the back */
-  .pouches { position: absolute; z-index: 1; right: 4vw; top: 6%; width: min(40vw, 540px); aspect-ratio: 4 / 5; pointer-events: none; }
+  /* Pouch stands on the floor near the back; its canvas has margin below the bag, hence the offset */
+  .pouches { --pw: min(34vw, 470px); position: absolute; z-index: 1; right: 3vw; width: var(--pw); aspect-ratio: 4 / 5; pointer-events: none;
+             bottom: calc(var(--floor) * 0.86% - var(--pw) * 0.215); }
+  .pouches::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 19%; height: 5%; z-index: -1;
+                    background: radial-gradient(closest-side, rgba(35, 31, 32, .45), transparent); }
   .pouch { position: absolute; inset: 0; opacity: 0; transform: translateY(40px) rotate(-4deg) scale(.94);
            transition: opacity .6s ease, transform .9s cubic-bezier(.2, .9, .3, 1.1); }
-  .pouch.on { opacity: 1; transform: none; animation: bob 5s ease-in-out infinite; }
+  .pouch.on { opacity: 1; transform: none; }
   .pouch canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  @keyframes bob { 50% { translate: 0 -10px; } }
 
   /* Bowl in front (placeholder art until the generated photos exist) */
-  .bowls { position: absolute; z-index: 3; right: 9vw; bottom: -7%; width: min(44vw, 600px); aspect-ratio: 1.25; pointer-events: none; }
+  /* Bowl stands on the floor, in front of the pouch */
+  .bowls { --bw: min(32vw, 460px); position: absolute; z-index: 3; right: 25vw; width: var(--bw); aspect-ratio: 1.25; pointer-events: none;
+           bottom: calc(var(--floor) * 0.5% - var(--bw) * 0.035); }
+  .bowls::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 1%; height: 7%; z-index: -1;
+                  background: radial-gradient(closest-side, rgba(35, 31, 32, .5), transparent); }
   .bowl { position: absolute; inset: 0; transform: translateX(120%) rotate(12deg); opacity: 0;
           transition: transform 1s cubic-bezier(.2, .9, .25, 1), opacity .5s; }
   .bowl.on { transform: none; opacity: 1; }
   .bowl.out { transform: translateX(-130%) rotate(-14deg); opacity: 0; }
-  .bowl svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 30px 40px rgba(35, 31, 32, .28)); }
+  .bowl svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(6px 10px 14px rgba(35, 31, 32, .22)); }
 
   /* Physics layer: above the bowl, under the copy */
   .phys { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
@@ -56,15 +79,17 @@
   .after { min-height: 60vh; display: grid; place-items: center; text-align: center; padding: 2rem; opacity: .6; }
 
   @media (max-width: 760px) {
-    .copy { top: auto; bottom: 2rem; transform: none; right: 1.25rem; }
-    .pouches { width: 62vw; right: -4vw; top: 9%; }
-    .bowls { width: 78vw; right: -10vw; bottom: 34%; }
+    .copy { top: 5.5rem; transform: none; right: 1.25rem; }
+    .hero { --floor: 30; }
+    .pouches { --pw: 52vw; right: -2vw; }
+    .bowls { --bw: 62vw; right: 30vw; }
   }
   @media (prefers-reduced-motion: reduce) { .pouch.on { animation: none; } .bowl, .pouch { transition: none; } }
 </style>
 </head>
 <body>
 <section class="hero" id="hero" aria-label="SAMABILA flavors">
+  <div class="floor" aria-hidden="true"></div>
   <div class="pouches" id="pouches"></div>
   <div class="bowls" id="bowls"></div>
   <canvas class="phys" id="phys" aria-hidden="true"></canvas>
