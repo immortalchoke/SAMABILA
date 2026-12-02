@@ -162,6 +162,7 @@ const onControls = e => e.target.closest("a, button");
 hero.addEventListener("pointerdown", e => {
   if (onControls(e)) return;
   pointer.down = true;
+  if (e.pointerType !== "mouse") touchGlove(e);
   const [x, y] = local(e);
   const b = world.pick(x, y, e.pointerType === "mouse" ? 10 : 24);
   if (b) {
@@ -213,13 +214,31 @@ const PINCH_TURN = 105;
 let mirrored = false;
 const gEase = { rot: -12, ax: 0.5, ay: 0.42 };
 let glove = null;
-if (fine) {
+{
   gloveEl.innerHTML = POSES.map(p => `<img src="sprites/glove-${p}.webp" alt="" data-pose="${p}">`).join("");
   glove = [...gloveEl.children];
   hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { pointer.inside = true; hero.classList.add("glove-on"); gloveEl.classList.add("on"); gx = e.clientX; gy = e.clientY; } });
   hero.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !grabbed) { pointer.inside = false; hero.classList.remove("glove-on"); gloveEl.classList.remove("on"); } });
 }
 let gx = 0, gy = 0, gGrab = 0, gTilt = 0, shownPose = -1;
+
+// Touch: there's no hovering pointer, so the glove zooms to wherever the screen is tapped
+// (like the game's jet) and from there works exactly like the mouse version.
+let zoom = null;
+const ZOOM_MS = 170;
+function touchGlove(e) {
+  const r = hero.getBoundingClientRect();
+  if (!pointer.inside) { gx = r.left + r.width * 0.85; gy = r.top + r.height * 0.8; }   // first tap: fly in from the lower right
+  zoom = { x: gx, y: gy, t0: performance.now() };
+  pointer.x = e.clientX; pointer.y = e.clientY;
+  pointer.inside = true; gloveEl.classList.add("on");
+}
+// After a touch, hide the glove once the hero scrolls away under it.
+let lastScroll = scrollY;
+addEventListener("scroll", () => {
+  if (!pointer.down && pointer.inside && !fine && Math.abs(scrollY - lastScroll) > 40) { pointer.inside = false; gloveEl.classList.remove("on"); }
+  if (pointer.down || !pointer.inside) lastScroll = scrollY;
+}, { passive: true });
 
 // ---------- loop ----------
 let last = 0, running = false, raf = 0;
@@ -233,7 +252,13 @@ function frame(t) {
   if (glove && pointer.inside) {
     // The glove sits exactly on the pointer every frame: no follow lag, so a pinched
     // ingredient always hangs from the fingertips even during fast moves.
-    const vx = (pointer.x - gx) / dt; gx = pointer.x; gy = pointer.y;
+    let tx = pointer.x, ty = pointer.y;
+    if (zoom) {
+      const p = Math.min(1, (performance.now() - zoom.t0) / ZOOM_MS), e3 = 1 - Math.pow(1 - p, 3);
+      tx = zoom.x + (pointer.x - zoom.x) * e3; ty = zoom.y + (pointer.y - zoom.y) * e3;
+      if (p >= 1) zoom = null;
+    }
+    const vx = (tx - gx) / dt; gx = tx; gy = ty;
     gGrab += ((pointer.down ? 1 : 0) - gGrab) * (1 - Math.pow(0.00002, dt));
     gTilt += (Math.max(-0.35, Math.min(0.35, vx / 4000)) - gTilt) * (1 - Math.pow(0.02, dt));
     // holding an ingredient: pinch it. Pressing on empty space: make a fist.
