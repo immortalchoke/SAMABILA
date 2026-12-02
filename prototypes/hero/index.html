@@ -48,9 +48,11 @@
   /* Physics layer: above the bowl, under the copy */
   .phys { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
 
-  .copy { position: absolute; z-index: 5; left: clamp(1.25rem, 10vw, 10rem); top: 50%; transform: translateY(-50%); max-width: 26rem; }
-  .copy h1 { margin: 0; font-weight: 600; line-height: 1; letter-spacing: -.01em; font-size: clamp(2.8rem, 5vw, 4.75rem); }
-  .sub { margin: 1.1rem 0 1.6rem; font-weight: 500; font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.45; }
+  /* position and type sizes are set by js/hero.js from the layout board, so they scale with the images */
+  .copy { position: absolute; z-index: 5; left: 10vw; top: 50%; transform: translateY(-50%); }
+  .copy h1 { margin: 0; font-weight: 600; line-height: 1; letter-spacing: -.01em; }
+  .sub { margin: .25em 0 0; font-weight: 500; line-height: 1.45; white-space: nowrap; }
+  .sub + .cta { margin-top: 1.4em; }
   /* the price pill is the shop link; screen readers hear "Shop Korean, $14.99" */
   .cta { display: inline-flex; align-items: center; min-height: 34px; padding: 0 .75rem; border-radius: 99px; border: 2.5px solid var(--ink);
          color: var(--ink); text-decoration: none; font-weight: 600; font-size: 1.1rem; transition: background .2s, color .2s; }
@@ -71,8 +73,6 @@
   .after { min-height: 60vh; display: grid; place-items: center; text-align: center; padding: 2rem; opacity: .6; }
 
   @media (max-width: 760px) {
-    .copy { top: 5.5rem; transform: none; right: 1.25rem; }
-    .hero { --floor: 30; }
     .glove { width: 72px; }
   }
   @media (prefers-reduced-motion: reduce) { .pouch.on { animation: none; } .bowl, .pouch { transition: none; } }

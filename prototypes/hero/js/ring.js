@@ -21,22 +21,29 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   // Everything is sized from one unit, taken from whichever side of the window is tighter,
   // so the turntable, the bags and the bowl keep their proportions at any window size.
   const SELECTED = 1.6;                                        // the selected bag vs. the blurred ones
+  // Two artboards, in design pixels. The whole composition (copy, bags, bowl, ingredients) is laid
+  // out on one of them and scaled as a unit to fit the window, like an image set to "contain", so
+  // the proportions between text and images never change. Wide windows use the desktop board;
+  // narrow ones switch to a stacked portrait board. Whichever covers more of the window wins.
+  const FRAMES = {
+    wide: { W: 1440, H: 735, copyX: 146, copyY: 362, center: true, copyW: 380, h1: 72, sub: 17, pill: 18,
+            bowlW: 504, bowlCX: 1120, rimTop: 310, bagW: 242, bagCX: 800, bagCY: 308, arcR: 720, arcA: -1.01, chili: 175, arrowY: 367 },
+    tall: { W: 390, H: 844, copyX: 26, copyY: 92, center: false, copyW: 340, h1: 46, sub: 15, pill: 16,
+            bowlW: 340, bowlCX: 210, rimTop: 520, bagW: 150, bagCX: 110, bagCY: 478, arcR: 420, arcA: -0.8, chili: 110, arrowY: 478 },
+  };
   function measure() {
-    const W = hero.clientWidth, H = hero.clientHeight, phone = W < 760;
-    // one unit from whichever side is tighter, so proportions hold at any window size
-    const u = phone ? Math.min(W * 1.1, H * 0.55) : Math.min(H, W * 0.51);
-    const bw = 0.68 * u;                                         // bowl width
-    const cx = W * (phone ? 0.6 : 0.78);                         // bowl center
-    const rimTop = phone ? H * 0.68 : H * 0.5 - 0.08 * u;
-    const pw = 0.33 * u / SELECTED;                              // width of a bag that isn't selected
-    const bagX = cx - bw / 2 + (phone ? 0.04 : -0.093) * u;      // selected bag: upper left of the bowl
-    const bagY = rimTop - (phone ? 0.12 : 0.003) * u;
-    geo = { W, H, u, bw, cx, rimTop, pw, bagX, bagY, phone };
-    geo.arcR = 0.98 * u;
-    geo.arcA = phone ? -0.8 : -1.01;                             // where the selected bag sits (radians from 12 o'clock)
+    const W = hero.clientWidth, H = hero.clientHeight;
+    const fit = f => Math.min(W / f.W, H / f.H);
+    const cover = f => fit(f) ** 2 * f.W * f.H;
+    const name = cover(FRAMES.wide) >= cover(FRAMES.tall) ? "wide" : "tall", f = FRAMES[name], k = fit(f);
+    const fx = (W - f.W * k) / 2, fy = (H - f.H * k) / 2;     // the board, centered in the window
+    const X = v => fx + v * k, Y = v => fy + v * k;
+    const pw = f.bagW * k / SELECTED;                          // width of a bag that isn't selected
+    geo = { W, H, name, k, f, X, Y, pw, bw: f.bowlW * k, cx: X(f.bowlCX), rimTop: Y(f.rimTop),
+            bagX: X(f.bagCX), bagY: Y(f.bagCY), arcR: f.arcR * k, arcA: f.arcA, chili: f.chili * k };
     geo.gap = geo.arcR * STEP;                                   // drag distance for one bag
-    geo.ox = bagX - geo.arcR * Math.sin(geo.arcA);               // circle center, lower right
-    geo.oy = bagY + geo.arcR * Math.cos(geo.arcA);
+    geo.ox = geo.bagX - geo.arcR * Math.sin(geo.arcA);          // circle center, lower right
+    geo.oy = geo.bagY + geo.arcR * Math.cos(geo.arcA);
     for (const im of imgs) im.style.width = `${pw}px`;
   }
   new ResizeObserver(measure).observe(hero); measure();

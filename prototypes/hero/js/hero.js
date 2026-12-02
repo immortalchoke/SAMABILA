@@ -56,10 +56,11 @@ function setBounds() {
   floorY = r.height - floorH * 0.32;
   world.bounds = { left: 0, top: 0, right: r.width, bottom: floorY };
 }
-new ResizeObserver(setBounds).observe(hero); setBounds();
+setBounds();
 
 const CHILI = 175;                       // whole chili length in px
-function chiliScale() { return Math.max(120, Math.min(CHILI, world.bounds.right * 0.13)); }
+let boardChili = CHILI;                  // updated from the layout board on resize
+function chiliScale() { return boardChili; }
 function makeChili(x, y, floating) {
   const s = chiliScale();
   return world.add(new Body({ x, y, a: Math.random() * Math.PI * 2, hl: 0.33 * s, r: 0.15 * s, scale: s,
@@ -283,9 +284,12 @@ addEventListener("scroll", () => {
 
 // Arrows sit at the far edges; the bowl sits in front of the selected bag.
 const prevBtn = document.getElementById("prevFlavor"), nextBtn = document.getElementById("nextFlavor");
+const copyEl = document.querySelector(".copy"), h1El = copyEl.querySelector("h1"), subEl = copyEl.querySelector(".sub"), ctaEl = document.getElementById("cta");
+let lastKey = "";
 function placeArrows() {
-  // carousel arrows at the far left and right edges, halfway down
-  const g = ring.geo(), y = g.H / 2, edge = 14;
+  const g = ring.geo(), f = g.f, k = g.k;
+  // carousel arrows at the window's left and right edges, level with the selected bag
+  const y = g.Y(f.arrowY), edge = 14;
   prevBtn.style.transform = `translate(${edge}px, ${y - 22}px)`;
   nextBtn.style.transform = `translate(${g.W - 44 - edge}px, ${y - 22}px)`;
   // Side-view bowl; its rim crosses the selected bag's lower part, so the bag reads as standing
@@ -293,6 +297,22 @@ function placeArrows() {
   const bh = g.bw / 1.25;
   bowlWrap.style.width = `${g.bw}px`;
   bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimTop - bh * 112 / 480}px)`;
+  // Only on resize: the copy is placed and sized on the same board as the images. Small print
+  // never drops below 13px so it stays readable.
+  const key = `${g.W}x${g.H}`;
+  if (key === lastKey) return;
+  lastKey = key;
+  boardChili = g.chili;
+  Object.assign(copyEl.style, { left: `${g.X(f.copyX)}px`, top: `${g.Y(f.copyY)}px`, width: `${f.copyW * k}px`,
+    transform: f.center ? "translateY(-50%)" : "none" });
+  h1El.style.fontSize = `${f.h1 * k}px`;
+  subEl.style.fontSize = `${Math.max(13, f.sub * k)}px`;
+  ctaEl.style.fontSize = `${Math.max(13, f.pill * k)}px`;
+  ctaEl.style.minHeight = `${Math.max(28, 34 * k)}px`;
+  // Floor: dropped things rest level with the bowl's foot; the backdrop's floor starts a bit above it.
+  floorY = g.rimTop - bh * 112 / 480 + bh * 0.97;
+  world.bounds = { left: 0, top: 0, right: g.W, bottom: floorY };
+  hero.style.setProperty("--floor", ((g.H - floorY) / g.H * 100 + 9).toFixed(1));
 }
 
 // ---------- loop ----------
