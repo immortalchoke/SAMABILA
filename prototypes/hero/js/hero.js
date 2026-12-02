@@ -288,8 +288,8 @@ const copyEl = document.querySelector(".copy"), h1El = copyEl.querySelector("h1"
 let lastKey = "";
 function placeArrows() {
   const g = ring.geo(), f = g.f, k = g.k;
-  // carousel arrows at the window's left and right edges, level with the selected bag
-  const y = g.Y(f.arrowY), edge = 14;
+  // carousel arrows at the window's edges: halfway down on desktop, level with the bag on phones
+  const y = f.center ? g.H / 2 : g.Y(f.arrowY), edge = 14;
   prevBtn.style.transform = `translate(${edge}px, ${y - 22}px)`;
   nextBtn.style.transform = `translate(${g.W - 44 - edge}px, ${y - 22}px)`;
   // Side-view bowl; its rim crosses the selected bag's lower part, so the bag reads as standing
@@ -297,13 +297,14 @@ function placeArrows() {
   const bh = g.bw / 1.25;
   bowlWrap.style.width = `${g.bw}px`;
   bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimTop - bh * 112 / 480}px)`;
-  // Only on resize: the copy is placed and sized on the same board as the images. Small print
+  // Only on resize: the copy is sized on the same board as the images, and on desktop it's
+  // centered vertically in the section. Small print
   // never drops below 13px so it stays readable.
   const key = `${g.W}x${g.H}`;
   if (key === lastKey) return;
   lastKey = key;
   boardChili = g.chili;
-  Object.assign(copyEl.style, { left: `${g.XC(f.copyX)}px`, top: `${g.Y(f.copyY)}px`, width: `${f.copyW * k}px`,
+  Object.assign(copyEl.style, { left: `${g.XC(f.copyX)}px`, top: `${f.center ? g.H / 2 : g.Y(f.copyY)}px`, width: `${f.copyW * k}px`,
     transform: f.center ? "translateY(-50%)" : "none" });
   h1El.style.fontSize = `${f.h1 * k}px`;
   subEl.style.fontSize = `${Math.max(13, f.sub * k)}px`;

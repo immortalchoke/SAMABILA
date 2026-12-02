@@ -25,16 +25,16 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   // out on one of them and scaled as a unit, so the proportions between text and images hold.
   // Wide windows use the desktop board; narrow ones the stacked portrait board, whichever is bigger.
   const FRAMES = {
-    wide: { W: 1440, H: 735, copyX: 146, copyY: 362, center: true, copyW: 380, h1: 72, sub: 17, pill: 18,
-            bowlW: 600, bowlCX: 1080, rimTop: 306, bagW: 242, bagCX: 752, bagCY: 300, arcR: 720, arcA: -1.01, chili: 175, arrowY: 367 },
+    wide: { W: 1440, H: 735, copyX: 120, copyY: 362, center: true, copyW: 380, h1: 72, sub: 17, pill: 18,
+            bowlW: 700, bowlCX: 1035, rimTop: 288, bagW: 280, bagCX: 660, bagCY: 278, arcR: 720, arcA: -1.01, chili: 175, arrowY: 367 },
     tall: { W: 390, H: 844, copyX: 26, copyY: 92, center: false, copyW: 340, h1: 46, sub: 15, pill: 16,
-            bowlW: 360, bowlCX: 205, rimTop: 540, bagW: 160, bagCX: 105, bagCY: 495, arcR: 420, arcA: -0.8, chili: 110, arrowY: 495 },
+            bowlW: 370, bowlCX: 200, rimTop: 540, bagW: 185, bagCX: 112, bagCY: 488, arcR: 420, arcA: -0.8, chili: 110, arrowY: 495 },
   };
   // Desktop: height sets the scale, so the bowl always fills about half the section's height.
   // Width only limits it once the copy would run into the bag. The board sits on the section's
   // bottom edge. If the window is wider than the board, the board is centered; if it's narrower,
   // the copy stays pinned left and the bag and bowl pinned right, closing the empty gap between.
-  const MIN_W = 1330;                                          // the narrowest the desktop board can squeeze to
+  const MIN_W = 1400;                                          // the narrowest the desktop board can squeeze to
   function boardFor(name, W, H) {
     const f = FRAMES[name];
     if (name === "tall") {
