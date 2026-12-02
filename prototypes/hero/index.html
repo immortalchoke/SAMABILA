@@ -29,23 +29,21 @@
               color-mix(in srgb, var(--bg) 93%, #000) 70%,
               color-mix(in srgb, var(--bg) 96%, #fff) 86%,
               color-mix(in srgb, var(--bg) 90%, #000) 100%); }
-  /* Ring of floating pouches; ring.js positions each pouch */
+  /* Top-down turntable of flat bags; ring.js places and turns them */
   .pouches { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-  .pouch { position: absolute; left: 0; top: 0; aspect-ratio: 4 / 5; transform-origin: 50% 62%; will-change: transform, filter; }
-  .pouch canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bag-slot { position: absolute; left: 0; top: 0; height: auto; transform-origin: 50% 50%; will-change: transform; user-select: none;
+              filter: drop-shadow(4px 10px 10px rgba(35, 31, 32, .3)); }
 
   /* Bowl in front (placeholder art until the generated photos exist) */
   /* Bowl stands on the floor, in front of the pouch */
-  .bowls { --bw: min(57vw, 820px); position: absolute; z-index: 3; right: 3vw; width: var(--bw); aspect-ratio: 1.25; pointer-events: none;
-           bottom: calc(var(--bw) * -0.15); }
-  .bowls::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: 1%; height: 7%; z-index: -1;
-                  background: radial-gradient(closest-side, rgba(35, 31, 32, .5), transparent); }
+  /* Bowl at the turntable's center, seen from above; hero.js sizes and places it */
+  .bowls { position: absolute; z-index: 3; left: 0; top: 0; aspect-ratio: 1; pointer-events: none; }
   /* bowls swap in place: a crossfade with a slight turn, like the ring */
   .bowl { position: absolute; inset: 0; opacity: 0; transform: rotate(-6deg) scale(.94) translateY(4%);
           transition: transform .7s cubic-bezier(.2, .9, .25, 1), opacity .45s; }
   .bowl.on { transform: none; opacity: 1; }
   .bowl.out { transform: rotate(6deg) scale(.94) translateY(4%); opacity: 0; }
-  .bowl svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(6px 10px 14px rgba(35, 31, 32, .22)); }
+  .bowl svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(8px 16px 22px rgba(35, 31, 32, .35)); }
 
   /* Physics layer: above the bowl, under the copy */
   .phys { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
@@ -81,7 +79,6 @@
     .copy { top: 5.5rem; transform: none; right: 1.25rem; }
     .hero { --floor: 30; }
     .glove { width: 72px; }
-    .bowls { --bw: 104vw; right: -2vw; }
   }
   @media (prefers-reduced-motion: reduce) { .pouch.on { animation: none; } .bowl, .pouch { transition: none; } }
 </style>

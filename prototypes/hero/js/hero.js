@@ -2,7 +2,6 @@
 // you can grab, throw, and break, using a work-glove cursor made from photos.
 import { World, Body } from "./physics.js";
 import { createSpriteRenderer } from "./sprites2d.js";
-import { mountPouch } from "./pouch3d.js";
 import { createRing } from "./ring.js";
 
 const FLAVORS = [
@@ -22,27 +21,28 @@ const fine = matchMedia("(pointer: fine)").matches;
 const pouchWrap = document.getElementById("pouches"), bowlWrap = document.getElementById("bowls");
 const pouchEls = {}, bowlEls = {};
 for (const f of FLAVORS) {
-  const p = document.createElement("div"); p.className = "pouch"; pouchWrap.append(p); pouchEls[f.id] = p;
-  mountPouch(p, { front: `packets/${f.id}-front.webp`, back: `packets/${f.id}-back.webp`, label: `${f.name} seasoning pouch` })
-    .then(st => { ring.states[FLAVORS.indexOf(f)] = st; });
   const b = document.createElement("div"); b.className = "bowl"; b.innerHTML = bowlSVG(f); bowlWrap.append(b); bowlEls[f.id] = b;
 }
 
-// Placeholder bowl drawing, until generated photos are in. Vegan: noodles, green onion, sesame, chili.
+// Placeholder bowl, seen from directly above to match the turntable, until generated photos exist.
+// Vegan: noodles, green onion, sesame, chili.
 function bowlSVG(f) {
-  const flakes = f.id === "korean" ? Array.from({ length: 26 }, (_, i) => {
-    const a = i * 2.4, r = 40 + (i * 37) % 150; return `<circle cx="${300 + Math.cos(a) * r}" cy="${205 + Math.sin(a) * r * 0.32}" r="3" fill="#8E1B0B"/>`; }).join("") : "";
-  const onions = Array.from({ length: 14 }, (_, i) => { const a = i * 1.9 + 0.5, r = 60 + (i * 53) % 140;
-    return `<ellipse cx="${300 + Math.cos(a) * r}" cy="${200 + Math.sin(a) * r * 0.3}" rx="9" ry="5" fill="#5E9E3A" stroke="#2F5E1E" stroke-width="2"/>`; }).join("");
-  const noodles = Array.from({ length: 9 }, (_, i) => `<path d="M${150 + i * 32} ${190 + (i % 2) * 8} q 14 -18 28 0 t 28 0 t 28 0" fill="none" stroke="#F3D48A" stroke-width="7" stroke-linecap="round"/>`).join("");
-  return `<svg viewBox="0 0 600 480" role="img" aria-label="Bowl of ${f.name} ramen (placeholder art)">
-    <ellipse cx="300" cy="200" rx="270" ry="88" fill="#231F20"/>
-    <ellipse cx="300" cy="204" rx="246" ry="74" fill="${f.broth}"/>
-    <g opacity=".95">${noodles}</g>${onions}${flakes}
-    <path d="M30 200 Q 40 420 300 440 Q 560 420 570 200 Q 560 290 300 292 Q 40 290 30 200 Z" fill="#231F20"/>
-    <path d="M60 240 Q 300 330 540 240" fill="none" stroke="#F6EEE3" stroke-width="6" opacity=".25"/>
-    <rect x="230" y="438" width="140" height="22" rx="8" fill="#231F20"/>
-    <text x="300" y="400" text-anchor="middle" fill="#F6EEE3" opacity=".55" font-size="16" font-family="Georgia">placeholder: bowl photo</text>
+  const rnd = (i, k) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+  const noodles = Array.from({ length: 16 }, (_, i) => {
+    const a = i / 16 * Math.PI * 2, r = 60 + rnd(i, 1) * 120, x = 300 + Math.cos(a) * r, y = 300 + Math.sin(a) * r;
+    return `<path d="M${x - 40} ${y} q 10 -14 20 0 t 20 0 t 20 0 t 20 0" transform="rotate(${(a * 57 + 90).toFixed(0)} ${x} ${y})" fill="none" stroke="#F3D48A" stroke-width="9" stroke-linecap="round"/>`; }).join("");
+  const onions = Array.from({ length: 22 }, (_, i) => { const a = rnd(i, 2) * 6.28, r = rnd(i, 3) * 220;
+    return `<circle cx="${300 + Math.cos(a) * r}" cy="${300 + Math.sin(a) * r}" r="9" fill="#5E9E3A" stroke="#2F5E1E" stroke-width="3"/><circle cx="${300 + Math.cos(a) * r}" cy="${300 + Math.sin(a) * r}" r="3.5" fill="#CFE6A8"/>`; }).join("");
+  const flakes = f.id === "korean" ? Array.from({ length: 40 }, (_, i) => { const a = rnd(i, 4) * 6.28, r = rnd(i, 5) * 230;
+    return `<circle cx="${300 + Math.cos(a) * r}" cy="${300 + Math.sin(a) * r}" r="3.5" fill="#8E1B0B"/>`; }).join("") : "";
+  return `<svg viewBox="0 0 600 600" role="img" aria-label="Bowl of ${f.name} ramen (placeholder art)">
+    <circle cx="300" cy="300" r="298" fill="#231F20"/>
+    <circle cx="300" cy="300" r="282" fill="none" stroke="#F6EEE3" stroke-width="4" opacity=".18"/>
+    <circle cx="300" cy="300" r="262" fill="${f.broth}"/>
+    <circle cx="300" cy="300" r="262" fill="url(#sheen)"/>
+    <defs><radialGradient id="sheen" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    ${noodles}${onions}${flakes}
+    <text x="300" y="560" text-anchor="middle" fill="#F6EEE3" opacity=".5" font-size="18" font-family="Georgia">placeholder: overhead bowl photo</text>
   </svg>`;
 }
 
@@ -151,7 +151,7 @@ flavorsEl.addEventListener("click", e => { const b = e.target.closest("button");
 // The ring: while it turns, the color, name and buttons follow the pouch at the front;
 // once it settles, the bowl and floating ingredients change.
 const ring = createRing({
-  hero, wrap: pouchWrap, count: FLAVORS.length,
+  hero, wrap: pouchWrap, flavors: FLAVORS.map(f => ({ front: `packets/${f.id}-front.webp` })),
   onLive: i => showFlavor(FLAVORS[i]),
   onSettle: i => setFlavor(FLAVORS[i].id),
 });
@@ -213,7 +213,7 @@ hero.addEventListener("pointerdown", e => {
     hero.setPointerCapture(e.pointerId);
     e.preventDefault();
   } else {
-    ring.start(e.clientX);
+    ring.start(e.clientX, e.clientY);
     if (e.pointerType === "mouse") hero.setPointerCapture(e.pointerId);
   }
   hist = [[performance.now(), x, y]];
@@ -221,7 +221,7 @@ hero.addEventListener("pointerdown", e => {
 hero.addEventListener("pointermove", e => {
   const [x, y] = local(e);
   pointer.x = e.clientX; pointer.y = e.clientY;
-  if (ring.dragging) ring.move(e.clientX);
+  if (ring.dragging) ring.move(e.clientX, e.clientY);
   if (grabbed) { grabbed.target = [x, y]; hist.push([performance.now(), x, y]); if (hist.length > 8) hist.shift(); }
 });
 const release = e => {
@@ -288,12 +288,15 @@ addEventListener("scroll", () => {
   if (pointer.down || !pointer.inside) lastScroll = scrollY;
 }, { passive: true });
 
-// Arrow buttons sit either side of the front pouch.
+// Arrow buttons sit under the selected bag; the bowl sits at the turntable's center.
 const prevBtn = document.getElementById("prevFlavor"), nextBtn = document.getElementById("nextFlavor");
 function placeArrows() {
-  // side by side, just under the front pouch
-  const g = ring.geo(), y = g.cy + g.pw * 0.56;
+  // side by side, just under the selected bag
+  const g = ring.geo(), y = g.cy - g.R + g.pw * 0.82;
   prevBtn.style.transform = `translate(${g.cx - 62}px, ${y - 26}px)`;
+  const rb = g.R - g.pw * 0.72;                                   // bowl radius: clear of the bags
+  bowlWrap.style.width = `${rb * 2}px`;
+  bowlWrap.style.transform = `translate(${g.cx - rb}px, ${g.cy - rb}px)`;
   nextBtn.style.transform = `translate(${g.cx + 10}px, ${y - 26}px)`;
 }
 
@@ -306,7 +309,7 @@ function frame(t) {
     if (b.leaving) { b.alpha = Math.max(0, (b.alpha ?? 1) - dt * 1.5); if (b.alpha <= 0 || b.y < -300) b.dead = true; }
   }
   render.draw(world.bodies, floorY);
-  ring.update(dt, t / 1000);
+  ring.update(dt);
   placeArrows();
   if (glove && pointer.inside) {
     // The glove sits exactly on the pointer every frame: no follow lag, so a pinched
