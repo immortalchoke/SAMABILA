@@ -1,9 +1,7 @@
-// Rotary flavor selector, seen from directly above: the bags lie flat on an invisible turntable
-// whose center sits below the bottom of the hero, so only the top arc shows. The selected flavor
-// is at 12 o'clock; neighbors peek in at the sides and the rest curve out of view.
-// The flavors repeat around the disc so it always looks full.
-// Turn it by dragging empty space (it spins around its center, like a real turntable), the arrow
-// buttons, the arrow keys, or the flavor buttons. It keeps a little momentum, then snaps.
+// Flavor carousel: the bags lie flat in one row above the bowl. The selected flavor sits large
+// and sharp; the others are smaller and blurred so they sit back behind the text. The flavors
+// repeat so the row never runs out. Move it by dragging empty space sideways, the arrow buttons
+// at the far edges, or the arrow keys. It keeps a little momentum, then snaps to a bag.
 
 export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   // about 10 bags around the disc, always a whole number of rounds of the flavors (no repeats side by side)
@@ -25,22 +23,28 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   function measure() {
     const W = hero.clientWidth, H = hero.clientHeight, phone = W < 760;
     const u = phone ? Math.min(H * 0.58, W * 1.25) : Math.min(H, W * 0.6);
-    const R = 0.68 * u;
-    geo = { cx: W * (phone ? 0.5 : 0.68), cy: H + (phone ? 0.04 : 0.08) * u, R, pw: 0.34 * R };
+    const R = 0.68 * u;                                          // bowl radius comes from this
+    const pw = 0.34 * R;
+    geo = { cx: W * (phone ? 0.5 : 0.68), cy: H + (phone ? 0.04 : 0.08) * u, R, pw, gap: pw * 1.55, W };
+    geo.lineY = geo.cy - R - (SELECTED - 1) * pw * 0.6;            // the row's center line, above the bowl
     for (const im of imgs) im.style.width = `${geo.pw}px`;
   }
   new ResizeObserver(measure).observe(hero); measure();
 
   function layout() {
     imgs.forEach((im, k) => {
-      const a = (k - rot) * STEP;                              // 0 = 12 o'clock
-      const near = Math.pow(Math.max(0, Math.cos(a)), 40);        // 1 only near the top spot
+      const d = mod(k - rot + slots / 2, slots) - slots / 2;       // slots from the center, wrapping round
+      const far = Math.min(1, Math.abs(d));
+      const near = Math.pow(1 - far, 2);
       const s = 1 + (SELECTED - 1) * near;
-      const r = geo.R + (s - 1) * geo.pw * 0.6;                    // a bigger bag sits further out, clear of the bowl
-      const x = geo.cx + Math.sin(a) * r, y = geo.cy - Math.cos(a) * r;
-      im.style.transform = `translate(${x - geo.pw / 2}px, ${y - im.offsetHeight / 2}px) rotate(${a}rad) scale(${s})`;
+      const x = geo.cx + d * geo.gap;
+      const off = x < -geo.pw * 1.5 || x > geo.W + geo.pw * 1.5;
+      im.style.visibility = off ? "hidden" : "visible";
+      if (off) return;
+      im.style.transform = `translate(${x - geo.pw / 2}px, ${geo.lineY - im.offsetHeight / 2}px) scale(${s})`;
+      im.style.filter = `blur(${(far * 5).toFixed(2)}px) drop-shadow(4px 10px 10px rgba(35, 31, 32, ${(0.3 * (1 - far * 0.6)).toFixed(2)}))`;
+      im.style.opacity = (1 - far * 0.35).toFixed(3);
       im.style.zIndex = near > 0.5 ? "2" : "1";
-      im.style.visibility = Math.cos(a) < -0.2 ? "hidden" : "visible";   // skip the ones far below the edge
     });
   }
 
@@ -63,15 +67,13 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
     layout();
   }
 
-  const angleAt = (x, y) => { const r = hero.getBoundingClientRect(); return Math.atan2(x - r.left - geo.cx, geo.cy - (y - r.top)); };
+
   return {
     get dragging() { return dragging; },
-    start(x, y) { dragging = true; dragA = angleAt(x, y); dragRot = rot; vel = 0; hist = [[performance.now(), rot]]; },
-    move(x, y) {
+    start(x) { dragging = true; dragA = x; dragRot = rot; vel = 0; hist = [[performance.now(), rot]]; },
+    move(x) {
       if (!dragging) return;
-      let d = angleAt(x, y) - dragA;
-      d = Math.atan2(Math.sin(d), Math.cos(d));
-      rot = dragRot - d / STEP;
+      rot = dragRot - (x - dragA) / geo.gap;
       hist.push([performance.now(), rot]); if (hist.length > 6) hist.shift();
     },
     end() {

@@ -284,16 +284,16 @@ addEventListener("scroll", () => {
   if (pointer.down || !pointer.inside) lastScroll = scrollY;
 }, { passive: true });
 
-// Arrow buttons sit under the selected bag; the bowl sits at the turntable's center.
+// Arrows sit at the far edges; the bowl sits centered under the selected bag.
 const prevBtn = document.getElementById("prevFlavor"), nextBtn = document.getElementById("nextFlavor");
 function placeArrows() {
-  // side by side, just under the selected bag
-  const g = ring.geo(), y = g.cy - g.R + g.pw * 0.8;
-  prevBtn.style.transform = `translate(${g.cx - 62}px, ${y - 26}px)`;
+  // carousel arrows at the far left and right edges, level with the row of bags
+  const g = ring.geo(), y = g.lineY, edge = 14;
+  prevBtn.style.transform = `translate(${edge}px, ${y - 26}px)`;
+  nextBtn.style.transform = `translate(${g.W - 52 - edge}px, ${y - 26}px)`;
   const rb = g.R - g.pw * 0.72;                                   // bowl radius: clear of the bags
   bowlWrap.style.width = `${rb * 2}px`;
   bowlWrap.style.transform = `translate(${g.cx - rb}px, ${g.cy - rb}px)`;
-  nextBtn.style.transform = `translate(${g.cx + 10}px, ${y - 26}px)`;
 }
 
 // ---------- loop ----------
