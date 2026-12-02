@@ -34,17 +34,22 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   vec3 base = vCol;
   float gloss = 1.0;
-  if (vCut > 0.5) {
+  if (vCut > 1.5) {
+    float fz = noise(vObj * 140.0);
+    base *= 0.85 + 0.3 * fz;
+    n = normalize(n + (vec3(noise(vObj * 60.0), noise(vObj * 61.0 + 3.0), noise(vObj * 62.0 + 7.0)) - 0.5) * 0.4);
+    gloss = 0.08;
+  } else if (vCut > 0.5) {
     // cut face: pale flesh, a darker wall ring, seeds clustered near the core
-    float rr = length(vObj.yz) / 0.085;
+    float rr = length(vObj.yz - vec2(0.13, 0.0)) / 0.2;
     base = mix(vec3(0.96, 0.86, 0.62), vec3(0.85, 0.18, 0.08), smoothstep(0.78, 0.9, rr));
     float seeds = smoothstep(0.62, 0.72, noise(vObj * 90.0)) * (1.0 - smoothstep(0.35, 0.55, rr));
     base = mix(base, vec3(1.0, 0.93, 0.7), seeds);
     gloss = 0.35;
   } else {
     // subtle wrinkles along the skin
-    float wr = noise(vec3(vObj.x * 18.0, vObj.y * 60.0, vObj.z * 60.0));
-    n = normalize(n + vec3(0.0, wr - 0.5, 0.0) * 0.18);
+    float wr = noise(vec3(vObj.x * 9.0, vObj.y * 22.0, vObj.z * 22.0));
+    n = normalize(n + vec3(0.0, wr - 0.5, 0.0) * 0.12);
   }
   vec3 lin = pow(base, vec3(2.2));
   vec3 L = normalize(vec3(-0.5, -0.7, 0.6));     // screen y is down, so "up" light has negative y
@@ -63,12 +68,16 @@ const RED = [0.80, 0.07, 0.03], GREEN = [0.26, 0.48, 0.12], STEM = [0.42, 0.55, 
 
 function chiliCurve(t) {                 // t 0 (stem) .. 1 (tip)
   const x = t - 0.5;
-  const y = 0.05 * Math.sin(t * Math.PI * 0.9) - 0.09 * Math.pow(t, 3.2);   // gentle bend, tip hooks
+  const y = 0.13 * Math.sin(t * Math.PI * 0.95) + 0.05 * t * t;    // plump banana curve
   return [x, y, 0];
 }
+const BODY_R = 0.285;
 function chiliRadius(t) {
-  const shoulder = Math.sqrt(Math.min(1, t / 0.045));
-  return 0.085 * shoulder * (1 - 0.88 * Math.pow(t, 1.5)) + 0.004;
+  const shoulder = Math.sqrt(Math.min(1, (t + 0.02) / 0.1));       // rounded where it meets the cap
+  const taper = 1 - 0.52 * Math.pow(t, 1.7);                       // fullest near the cap, narrower to the tip
+  const D = 0.2, u = Math.max(0, (t - (1 - D)) / D);
+  const tip = Math.sqrt(Math.max(0, 1 - u * u));                    // round dome at the tip
+  return BODY_R * shoulder * taper * tip + 0.002;
 }
 
 // Sweep a lobed circle along the curve from t0 to t1. Caps: rounded at the stem, point at the tip,
@@ -84,7 +93,7 @@ function sweep(t0, t1, out, cutStart, cutEnd) {
     const t = t0 + (t1 - t0) * i / RINGS, f = frame(t), R = chiliRadius(t);
     for (let j = 0; j <= SEG; j++) {
       const th = j / SEG * Math.PI * 2;
-      const lobe = 1 + 0.07 * Math.cos(3 * th) + 0.02 * Math.cos(5 * th + 1);
+      const lobe = 1 + 0.035 * Math.cos(3 * th) + 0.012 * Math.cos(5 * th + 1);
       const c = Math.cos(th) * R * lobe, s = Math.sin(th) * R * lobe;
       const P = [f.p[0] + f.N[0] * c + f.B[0] * s, f.p[1] + f.N[1] * c + f.B[1] * s, f.p[2] + f.N[2] * c + f.B[2] * s];
       out.pos.push(...P);
@@ -100,7 +109,7 @@ function sweep(t0, t1, out, cutStart, cutEnd) {
     const f = frame(t), R = chiliRadius(t), ci = out.pos.length / 3;
     out.pos.push(...f.p); out.nor.push(f.T[0] * sign, f.T[1] * sign, 0); out.col.push(...RED); out.cut.push(1);
     for (let j = 0; j <= SEG; j++) {
-      const th = j / SEG * Math.PI * 2, lobe = 1 + 0.07 * Math.cos(3 * th);
+      const th = j / SEG * Math.PI * 2, lobe = 1 + 0.035 * Math.cos(3 * th);
       const c = Math.cos(th) * R * lobe * 0.98, s = Math.sin(th) * R * lobe * 0.98;
       out.pos.push(f.p[0] + f.N[0] * c, f.p[1] + f.N[1] * c, s);
       out.nor.push(f.T[0] * sign, f.T[1] * sign, 0); out.col.push(...RED); out.cut.push(1);
@@ -111,36 +120,36 @@ function sweep(t0, t1, out, cutStart, cutEnd) {
   if (cutEnd) cap(t1, 1);
 }
 
-// Green cap (calyx) with lobes, and a curved stem.
+// Green cap (calyx): a cup with five pointed leaves that wrap up around the base. Thick short stem.
 function calyx(out) {
-  const start = out.pos.length / 3, RINGS = 10, SEG = 28;
+  const start = out.pos.length / 3, RINGS = 16, SEG = 60, y0 = chiliCurve(0)[1];
+  const leaf = th => Math.pow(Math.max(0, Math.cos(2.5 * th)), 1.6);    // five points around
   for (let i = 0; i <= RINGS; i++) {
-    const u = i / RINGS;                          // 0 at stem, 1 at the cap's rim
+    const u = i / RINGS;                                                 // 0 at the stem, 1 at the leaf tips
     for (let j = 0; j <= SEG; j++) {
-      const th = j / SEG * Math.PI * 2;
-      const lobes = 1 + 0.22 * Math.pow(Math.abs(Math.cos(2.5 * th)), 3) * u;
-      const r = (0.03 + 0.075 * Math.sin(u * Math.PI * 0.5)) * lobes;
-      const x = -0.5 - 0.035 + u * 0.06;
-      const y = chiliCurve(0)[1];
-      out.pos.push(x, y + Math.cos(th) * r, Math.sin(th) * r);
-      const n = [-0.6 + u * 0.5, Math.cos(th), Math.sin(th)], L = Math.hypot(...n);
-      out.nor.push(n[0] / L, n[1] / L, n[2] / L); out.col.push(...GREEN); out.cut.push(0);
+      const th = j / SEG * Math.PI * 2, lf = leaf(th);
+      const reach = 0.07 + 0.12 * lf;                                    // leaves reach further up the body
+      const x = -0.56 + u * (0.05 + reach);
+      const r = (0.08 + 0.25 * Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.5)) * (1 + 0.05 * lf) + 0.015 * u;
+      const ty = y0 + 0.02 * u;
+      out.pos.push(x, ty + Math.cos(th) * r, Math.sin(th) * r);
+      const n = [-0.7 + u * 0.6, Math.cos(th), Math.sin(th)], L = Math.hypot(...n);
+      out.nor.push(n[0] / L, n[1] / L, n[2] / L); out.col.push(...GREEN); out.cut.push(2);
     }
   }
   for (let i = 0; i < RINGS; i++) for (let j = 0; j < SEG; j++) {
     const a = start + i * (SEG + 1) + j, b = a + 1, c = a + SEG + 1, d = c + 1;
     out.idx.push(a, b, c, b, d, c);
   }
-  // stem: a short bent tube
-  const s0 = out.pos.length / 3, SR = 12, SS = 10;
+  // stem: short, thick, with a slight bend
+  const s0 = out.pos.length / 3, SR = 12, SS = 14;
   for (let i = 0; i <= SR; i++) {
-    const u = i / SR, x = -0.53 - u * 0.11, y = chiliCurve(0)[1] - 0.05 * u * u;
-    const r = 0.016 * (1 - 0.25 * u);
-    const T = [-1, -0.1 * u, 0];
+    const u = i / SR, x = -0.55 - u * 0.17, y = y0 - 0.025 * u * u;
+    const r = 0.072 * (1 - 0.15 * u) * (i === SR ? 0.6 : 1);
     for (let j = 0; j <= SS; j++) {
       const th = j / SS * Math.PI * 2;
       out.pos.push(x, y + Math.cos(th) * r, Math.sin(th) * r);
-      out.nor.push(0, Math.cos(th), Math.sin(th)); out.col.push(...STEM); out.cut.push(0);
+      out.nor.push(i === SR ? -1 : 0, Math.cos(th), Math.sin(th)); out.col.push(...STEM); out.cut.push(2);
     }
   }
   for (let i = 0; i < SR; i++) for (let j = 0; j < SS; j++) {

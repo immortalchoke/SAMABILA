@@ -52,11 +52,11 @@ const world = new World();
 function setBounds() { const r = hero.getBoundingClientRect(); world.bounds = { left: 0, top: 0, right: r.width, bottom: r.height - 14 }; }
 new ResizeObserver(setBounds).observe(hero); setBounds();
 
-const CHILI = 170;                       // chili length in px
-function chiliScale() { return Math.max(120, Math.min(CHILI, world.bounds.right * 0.13)); }
+const CHILI = 150;                       // chili length in px
+function chiliScale() { return Math.max(105, Math.min(CHILI, world.bounds.right * 0.11)); }
 function makeChili(x, y, floating) {
   const s = chiliScale();
-  return world.add(new Body({ x, y, a: Math.random() * Math.PI * 2, hl: 0.36 * s, r: 0.068 * s, mesh: "chili", scale: s,
+  return world.add(new Body({ x, y, a: Math.random() * Math.PI * 2, hl: 0.28 * s, r: 0.21 * s, mesh: "chili", scale: s,
     kind: "chili", floating, riseSpeed: 35 + Math.random() * 30, seed: Math.random(), roll: Math.random() * 6, rollV: floating ? 0.6 : 0,
     tilt: 0.35, flavor: current.id, restitution: 0.3 }));
 }
@@ -68,11 +68,11 @@ function breakChili(b, nx, ny, px, py, speed) {
   const kick = Math.min(500, speed * 0.25);
   const mk = (mesh, lo, along, sign) => {
     const [x, y] = b.toWorld(along * s, 0);
-    return world.add(new Body({ x, y, a: b.a, hl: 0.14 * s, r: 0.066 * s, mesh, lo, scale: s, kind: "half", flavor: b.flavor,
+    return world.add(new Body({ x, y, a: b.a, hl: 0.09 * s, r: 0.19 * s, mesh, lo, scale: s, kind: "half", flavor: b.flavor,
       vx: b.vx * 0.5 + ax * kick * sign + nx * 120, vy: b.vy * 0.5 + ay * kick * sign + ny * 120, w: b.w + sign * 6,
       roll: b.roll, rollV: (Math.random() - 0.5) * 14, tilt: b.tilt, restitution: 0.25 }));
   };
-  mk("half1", -0.26, -0.26, -1); mk("half2", 0.24, 0.24, 1);
+  mk("half1", -0.3, -0.3, -1); mk("half2", 0.25, 0.25, 1);
   // seeds spray out from the break
   const [bx, by] = b.toWorld(0, 0);
   for (let i = 0; i < 18; i++) {
