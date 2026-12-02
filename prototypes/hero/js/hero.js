@@ -119,7 +119,7 @@ function breakChili(b, nx, ny, px, py, speed) {
 }
 
 world.onImpact = (b, speed, nx, ny, px, py) => {
-  if (b.kind === "chili" && !b.grabbed && b.age > 0.15 && speed > 1500) breakChili(b, nx, ny, px, py, speed);
+  if (b.kind === "chili" && !b.grabbed && b.age > 0.15 && speed > 2400) breakChili(b, nx, ny, px, py, speed);
   if (speed > 300 && (b.kind === "chili" || b.kind === "piece")) b.rollV += (Math.random() - 0.5) * speed * 0.01;
 };
 
@@ -211,6 +211,7 @@ const ANCHOR = { default: [0.5, 0.42], pinch: [0.8, 0.35] };
 // turning it 105 degrees points it 35 degrees below horizontal, toward the center.
 const PINCH_TURN = 105;
 let mirrored = false;
+const gEase = { rot: -12, ax: 0.5, ay: 0.42, sx: 1 };
 let glove = null;
 if (fine) {
   gloveEl.innerHTML = POSES.map(p => `<img src="sprites/glove-${p}.webp" alt="" data-pose="${p}">`).join("");
@@ -240,11 +241,17 @@ function frame(t) {
     const half = hero.getBoundingClientRect().left + hero.offsetWidth / 2;
     if (gx > half + 30) mirrored = true; else if (gx < half - 30) mirrored = false;   // small dead zone so it doesn't flicker
     const pinch = POSES[pose] === "pinch";
-    const [axf, ayf] = pinch ? ANCHOR.pinch : ANCHOR.default;
-    gloveEl.style.transformOrigin = `${axf * 100}% ${ayf * 100}%`;
-    const tilt = (mirrored ? -1 : 1) * gTilt * 57;                  // lean with the motion
-    const rot = (pinch ? PINCH_TURN : -12) + tilt;
-    gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * axf}px, ${gy - gloveEl.offsetHeight * ayf}px) scaleX(${mirrored ? -1 : 1}) rotate(${rot}deg)`;
+    // Ease toward the target pose, so entering the pinch swings the hand into place
+    // (rotation, the point it hangs from, and the left/right flip) instead of snapping.
+    const [tax, tay] = pinch ? ANCHOR.pinch : ANCHOR.default;
+    const tRot = (pinch ? PINCH_TURN : -12) + (mirrored ? -1 : 1) * gTilt * 57;
+    const e = 1 - Math.pow(0.0008, dt);                             // about 0.2 s to settle
+    gEase.rot += (tRot - gEase.rot) * e;
+    gEase.ax += (tax - gEase.ax) * e; gEase.ay += (tay - gEase.ay) * e;
+    gEase.sx += ((mirrored ? -1 : 1) - gEase.sx) * e;
+    const sx = Math.sign(gEase.sx || 1) * Math.max(0.08, Math.abs(gEase.sx));   // flips like turning the hand over
+    gloveEl.style.transformOrigin = `${gEase.ax * 100}% ${gEase.ay * 100}%`;
+    gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * gEase.ax}px, ${gy - gloveEl.offsetHeight * gEase.ay}px) scaleX(${sx}) rotate(${gEase.rot}deg)`;
   }
   raf = requestAnimationFrame(frame);
 }

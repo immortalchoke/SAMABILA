@@ -107,8 +107,8 @@ export class World {
           const det = k11 * k22 - k12 * k12 || 1e-9;
           const jx = (k22 * cx - k12 * cy) / det, jy = (k11 * cy - k12 * cx) / det;
           b.vx += jx * b.im; b.vy += jy * b.im; b.w += (rx * jy - ry * jx) * b.iI;
-          b.w *= 1 - 3.2 * h;                                           // damping: a few swings, then it settles
-          b.w = Math.max(-6, Math.min(6, b.w));                         // never whips around in full circles
+          b.w *= 1 - 13 * h;                                            // heavy damping: a gentle sway, then still
+          b.w = Math.max(-1.5, Math.min(1.5, b.w));                     // never whips around
           b.rollV *= 1 - 8 * h;                                         // and doesn't flip through its views
         } else if (b.floating) {
           // drift upward, swaying, in the background
