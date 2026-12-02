@@ -15,6 +15,8 @@ Module scripts don't run from `file://`, so open prototypes through a local serv
 Gooper font files are not committed (see `.gitignore`) until the license confirms web embedding.
 
 
+- `prototypes/hero/`: hero playground. Flavor-colored background, the 3D pouch in back, a bowl in front (placeholder drawing until generated photos), flavor switcher (Korean, Chicken, Chicken Lite). Korean has 3D chilis (`js/ingredients3d.js`, built in code) that float up; grab them with the 3D work-glove cursor (`js/glove3d.js`, raymarched), throw them, and a hard hit breaks one into halves and seeds. Physics is a small 2D engine (`js/physics.js`). Still to come: Chicken and Lite ingredients (vegan: ginger, green onion), the black market bag rack.
+
 ## Tools
 
 - `tools/recolor-dragon-sprite.py`: rebuilds the nav dragon sprite from the eating GIF in the White + Red colorway (red cap and bowl, white S). Run: `python3 tools/recolor-dragon-sprite.py <eating-loop.gif> <out.webp> 224`
