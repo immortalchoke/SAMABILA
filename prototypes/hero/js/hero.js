@@ -292,7 +292,7 @@ addEventListener("scroll", () => {
 const prevBtn = document.getElementById("prevFlavor"), nextBtn = document.getElementById("nextFlavor");
 function placeArrows() {
   // side by side, just under the selected bag
-  const g = ring.geo(), y = g.cy - g.R + g.pw * 0.82;
+  const g = ring.geo(), y = g.cy - g.R + g.pw * 0.95;
   prevBtn.style.transform = `translate(${g.cx - 62}px, ${y - 26}px)`;
   const rb = g.R - g.pw * 0.72;                                   // bowl radius: clear of the bags
   bowlWrap.style.width = `${rb * 2}px`;

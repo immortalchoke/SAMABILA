@@ -19,11 +19,14 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
     `<img class="bag-slot" src="${flavors[flavorAt(k)].front}" alt="" draggable="false">`).join("");
   const imgs = [...wrap.children];
 
+  // Everything is sized from one unit, taken from whichever side of the window is tighter,
+  // so the turntable, the bags and the bowl keep their proportions at any window size.
+  const SELECTED = 1.25;                                       // the bag at the top is 25% larger
   function measure() {
     const W = hero.clientWidth, H = hero.clientHeight, phone = W < 760;
-    geo = phone
-      ? { cx: W * 0.5, cy: H * 1.04, R: H * 0.47, pw: W * 0.36 }
-      : { cx: W * 0.68, cy: H * 1.08, R: H * 0.68, pw: Math.min(W * 0.15, 230) };
+    const u = phone ? Math.min(H * 0.58, W * 1.25) : Math.min(H, W * 0.6);
+    const R = 0.68 * u;
+    geo = { cx: W * (phone ? 0.5 : 0.68), cy: H + (phone ? 0.04 : 0.08) * u, R, pw: 0.34 * R };
     for (const im of imgs) im.style.width = `${geo.pw}px`;
   }
   new ResizeObserver(measure).observe(hero); measure();
@@ -32,7 +35,10 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
     imgs.forEach((im, k) => {
       const a = (k - rot) * STEP;                              // 0 = 12 o'clock
       const x = geo.cx + Math.sin(a) * geo.R, y = geo.cy - Math.cos(a) * geo.R;
-      im.style.transform = `translate(${x - geo.pw / 2}px, ${y - im.offsetHeight / 2}px) rotate(${a}rad)`;
+      const near = Math.pow(Math.max(0, Math.cos(a)), 40);        // 1 only near the top spot
+      const s = 1 + (SELECTED - 1) * near;
+      im.style.transform = `translate(${x - geo.pw / 2}px, ${y - im.offsetHeight / 2}px) rotate(${a}rad) scale(${s})`;
+      im.style.zIndex = near > 0.5 ? "2" : "1";
       im.style.visibility = Math.cos(a) < -0.2 ? "hidden" : "visible";   // skip the ones far below the edge
     });
   }
