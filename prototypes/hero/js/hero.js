@@ -211,7 +211,7 @@ const ANCHOR = { default: [0.5, 0.42], pinch: [0.8, 0.35] };
 // turning it 105 degrees points it 35 degrees below horizontal, toward the center.
 const PINCH_TURN = 105;
 let mirrored = false;
-const gEase = { rot: -12, ax: 0.5, ay: 0.42, sx: 1 };
+const gEase = { rot: -12, ax: 0.5, ay: 0.42 };
 let glove = null;
 if (fine) {
   gloveEl.innerHTML = POSES.map(p => `<img src="sprites/glove-${p}.webp" alt="" data-pose="${p}">`).join("");
@@ -231,8 +231,9 @@ function frame(t) {
   }
   render.draw(world.bodies, floorY);
   if (glove && pointer.inside) {
-    const k = 1 - Math.pow(0.0001, dt);                       // quick follow
-    const ngx = gx + (pointer.x - gx) * k, vx = (ngx - gx) / dt; gx = ngx; gy += (pointer.y - gy) * k;
+    // The glove sits exactly on the pointer every frame: no follow lag, so a pinched
+    // ingredient always hangs from the fingertips even during fast moves.
+    const vx = (pointer.x - gx) / dt; gx = pointer.x; gy = pointer.y;
     gGrab += ((pointer.down ? 1 : 0) - gGrab) * (1 - Math.pow(0.00002, dt));
     gTilt += (Math.max(-0.35, Math.min(0.35, vx / 4000)) - gTilt) * (1 - Math.pow(0.02, dt));
     // holding an ingredient: pinch it. Pressing on empty space: make a fist.
@@ -248,8 +249,7 @@ function frame(t) {
     const e = 1 - Math.pow(0.0008, dt);                             // about 0.2 s to settle
     gEase.rot += (tRot - gEase.rot) * e;
     gEase.ax += (tax - gEase.ax) * e; gEase.ay += (tay - gEase.ay) * e;
-    gEase.sx += ((mirrored ? -1 : 1) - gEase.sx) * e;
-    const sx = Math.sign(gEase.sx || 1) * Math.max(0.08, Math.abs(gEase.sx));   // flips like turning the hand over
+    const sx = mirrored ? -1 : 1;                                   // left/right switch is instant
     gloveEl.style.transformOrigin = `${gEase.ax * 100}% ${gEase.ay * 100}%`;
     gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * gEase.ax}px, ${gy - gloveEl.offsetHeight * gEase.ay}px) scaleX(${sx}) rotate(${gEase.rot}deg)`;
   }
