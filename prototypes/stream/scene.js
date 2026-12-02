@@ -60,10 +60,17 @@ vec2 mapBase(vec3 p) {
 // Water: the stream from the spout, and the sheet that runs over the tablet's face.
 float mapWater(vec3 p) {
   float fall = max(0.0, SPOUT.y - p.y);
-  float wob = 0.005 * sin(p.y * 23.0 + uTime * 31.0) * min(1.0, fall * 2.0)
-            + 0.003 * sin(p.y * 47.0 - uTime * 19.0);
-  float r = 0.05 / (1.0 + 0.28 * fall) * (1.0 + 0.035 * sin(p.y * 61.0 + uTime * 40.0) + 0.02 * sin(p.y * 17.0 + uTime * 12.0));
-  float stream = length(p.xz - vec2(SPOUT.x + wob, SPOUT.z + wob * 0.6)) - r;
+  float grow = smoothstep(0.15, 2.6, fall);                       // instability grows as it falls
+  float wob = (0.0015 + 0.009 * grow) * sin(p.y * 13.0 + uTime * 21.0)
+            + 0.004 * grow * sin(p.y * 29.0 - uTime * 17.0);
+  vec2 c = vec2(SPOUT.x + wob, SPOUT.z + wob * 0.5);
+  vec2 d2 = p.xz - c;
+  float ang = atan(d2.y, d2.x);
+  float r = 0.048 / (1.0 + 0.3 * fall);
+  r *= 1.0 - 0.12 * smoothstep(0.0, 0.12, fall);                 // narrows just below the nozzle
+  r *= 1.0 + 0.07 * grow * sin(p.y * 40.0 + uTime * 40.0) + 0.025 * grow * sin(p.y * 17.0 + uTime * 22.0);
+  r += 0.0004 * sin(p.y * 90.0 + uTime * 55.0 + ang * 2.0);      // faint surface ripple
+  float stream = length(d2) - r;
   stream = max(stream, p.y - SPOUT.y + 0.005);
   if (uWet > 0.01) {
     // The tablet breaks the stream: remove it where the tablet is, let it fall again below.
@@ -74,31 +81,39 @@ float mapWater(vec3 p) {
     // Sheet over both faces: a band that fans out as it runs down from the top of the rim.
     float top = TR - 0.02, run = top - q.y;
     float w = 0.05 + 0.22 * clamp(run / 0.75, 0.0, 1.0);
-    w *= 1.0 + 0.25 * (noise(vec2(q.y * 9.0 - uTime * 6.0, q.x * 6.0)) - 0.5);
+    w *= 1.0 + 0.45 * (noise(vec2(q.y * 7.0 - uTime * 5.0, floor(q.x * 3.0))) - 0.5);
     float band = abs(q.x) - w;
     float reach = run - uFill * (2.0 * TR + 0.1);
-    float ripple = 0.006 * sin(q.y * 38.0 + uTime * 26.0 + q.x * 9.0) * clamp(run * 3.0, 0.0, 1.0);
-    float sheet = max(sdTabletLocal(q) - 0.02 * uWet + ripple, max(band, reach));
+    float ripple = (0.004 * sin(q.y * 46.0 + uTime * 24.0 + 6.0 * noise(vec2(q.x * 9.0, q.y * 4.0 - uTime * 3.0)))
+                  + 0.002 * sin(q.x * 70.0 + q.y * 20.0 - uTime * 9.0)) * clamp(run * 3.0, 0.0, 1.0);
+    float tab = sdTabletLocal(q);
+    float sheet = max(max(tab - 0.018 * uWet + ripple, -tab), max(band, reach));   // a thin shell on the surface
     sheet = max(sheet, -run - 0.02);
     stream = smin(stream, sheet, 0.035);
   }
   return stream;
 }
 
+// A rectangular light: az/el center and half-size in radians, with crisp edges.
+float softbox(vec3 d, float az0, float el0, float haz, float hel) {
+  float az = atan(d.x, -d.z), el = asin(clamp(d.y, -1.0, 1.0));
+  float da = abs(az - az0), de = abs(el - el0);
+  return smoothstep(haz, haz - 0.012, da) * smoothstep(hel, hel - 0.03, de);
+}
 vec3 env(vec3 d) {
-  // Dark studio: warm backlight behind the stream, a big softbox up front-left, a rim strip right.
-  vec3 c = vec3(0.016, 0.013, 0.012);
-  c += vec3(1.0, 0.62, 0.36) * 0.35 * exp(-8.0 * dot(d.xy - vec2(0.15, 0.1), d.xy - vec2(0.15, 0.1))) * step(d.z, 0.0);
-  vec3 key = normalize(vec3(-0.55, 0.55, 0.65));
-  c += vec3(1.0, 0.97, 0.92) * 3.2 * smoothstep(0.86, 0.93, dot(d, key));
-  vec3 rim = normalize(vec3(0.9, 0.25, -0.35));
-  c += vec3(1.0, 0.78, 0.55) * 2.2 * smoothstep(0.93, 0.97, dot(d, rim));
-  c += vec3(0.25) * smoothstep(0.6, 1.0, d.y);
+  // Dark studio lit like a beverage shoot: two tall strip lights behind at the sides (they
+  // draw the bright lines down the water's edges), a softbox overhead, a key in front-left.
+  vec3 c = vec3(0.012, 0.011, 0.011);
+  c += vec3(1.0, 0.98, 0.95) * 5.0 * softbox(d, 1.25, 0.15, 0.07, 0.75);
+  c += vec3(1.0, 0.93, 0.85) * 3.5 * softbox(d, -1.3, 0.1, 0.06, 0.7);
+  c += vec3(1.0) * 1.6 * softbox(d, 0.0, 1.25, 0.9, 0.22);
+  c += vec3(1.0, 0.96, 0.9) * 2.2 * softbox(d, -2.5, 0.5, 0.35, 0.3);
+  c += vec3(0.9, 0.55, 0.3) * 0.18 * exp(-6.0 * dot(d.xy, d.xy)) * step(d.z, 0.0);
   return c;
 }
 
 vec3 background(vec3 rd) {
-  vec3 c = vec3(0.022, 0.019, 0.02);
+  vec3 c = vec3(0.02, 0.018, 0.019) + vec3(0.012, 0.01, 0.01) * smoothstep(-0.2, 0.6, rd.y);
   vec2 g = rd.xy - vec2(0.06, 0.02);
   c += vec3(0.6, 0.34, 0.18) * 0.32 * exp(-14.0 * dot(g, g));
   return c;
@@ -120,6 +135,17 @@ vec3 lightDiffuse(vec3 n) {
        + vec3(0.55, 0.47, 0.42) * max(-n.y, 0.0) * 0.55 + vec3(0.12, 0.11, 0.11);
 }
 
+// Moving caustics: the bright web of light water throws onto what's under it.
+float caustic(vec2 p) {
+  vec2 i = p; float c = 1.0, inten = 0.005;
+  for (int k = 0; k < 4; k++) {
+    float t = uTime * 0.9 * (1.0 - 3.5 / float(k + 1));
+    i = p + vec2(cos(t - i.x) + sin(t + i.y), sin(t - i.y) + cos(t + i.x));
+    c += 1.0 / length(vec2(p.x / (sin(i.x + t) / inten), p.y / (cos(i.y + t) / inten)));
+  }
+  c = 1.17 - pow(c / 4.0, 1.4);
+  return pow(abs(c), 8.0);
+}
 vec3 shadeTablet(vec3 p, vec3 rd, vec3 n) {
   vec3 q = uTabR * (p - uTabC), nl = uTabR * n, rl = uTabR * rd;
   float fres = 0.05 + 0.95 * pow(1.0 - max(dot(-rd, n), 0.0), 5.0);
@@ -149,6 +175,12 @@ vec3 shadeTablet(vec3 p, vec3 rd, vec3 n) {
       if (m > 0.5 && uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) { col = cols[k]; hit = true; break; }
     }
     vec3 lit = pow(col, vec3(2.2)) * (lightDiffuse(n) * 0.75 + 0.18);
+    if (front && uWet > 0.01) {
+      float run = (TR - 0.02) - q.y;
+      float w = 0.05 + 0.22 * clamp(run / 0.75, 0.0, 1.0);
+      float inBand = smoothstep(w + 0.01, w - 0.03, abs(q.x)) * step(run, uFill * (2.0 * TR + 0.1)) * step(-0.02, run) * uWet;
+      lit *= 1.0 + inBand * (min(caustic(q.xy * 7.0 + vec2(0.0, uTime * 2.4)), 1.5) * 0.45 - 0.05);
+    }
     // leftover droplets on the glass after the water passes
     float dots = smoothstep(0.82, 0.9, noise(q.xy * 34.0)) * uLinger;
     return lit * (1.0 - fres) + refl * (fres + dots * 0.5) + vec3(spec * (1.0 + dots * 3.0));
@@ -179,17 +211,23 @@ void main() {
     vec3 p = uRo + rd * tw, n = normalWater(p);
     float fres = 0.03 + 0.97 * pow(1.0 - max(dot(-rd, n), 0.0), 5.0);
     // What's behind the water, seen bent through it
-    vec3 rr = refract(rd, n, 1.0 / 1.33);
-    vec2 hb2 = marchBase(p + rr * 0.02, rr);
-    vec3 behind = hb2.x < 0.0 ? background(rr) : shadeBase(p + rr * (0.02 + hb2.x), rr, hb2.y);
+    vec3 r1 = refract(rd, n, 1.0 / 1.33);
+    vec3 pe = p; vec3 rOut = r1;
+    float ti = 0.004;
+    for (int i = 0; i < 28; i++) { float h = -mapWater(p + r1 * ti); if (h < 0.0006) break; ti += max(h, 0.002); if (ti > 0.35) break; }
+    pe = p + r1 * ti;
+    vec3 ne = normalWater(pe);
+    rOut = refract(r1, -ne, 1.33);
+    if (dot(rOut, rOut) < 0.5) rOut = reflect(r1, -ne);          // total internal reflection
+    vec2 hb2 = marchBase(pe + rOut * 0.01, rOut);
+    vec3 behind = hb2.x < 0.0 ? background(rOut) : shadeBase(pe + rOut * (0.01 + hb2.x), rOut, hb2.y);
+    behind += env(rOut) * 0.25;                                   // strip lights seen through the water
     vec3 refl = env(reflect(rd, n));
-    float spec = pow(max(dot(reflect(rd, n), normalize(vec3(-0.55, 0.55, 0.65))), 0.0), 200.0) * 10.0
-               + pow(max(dot(reflect(rd, n), normalize(vec3(0.9, 0.25, -0.35))), 0.0), 80.0) * 4.0;
+    float spec = pow(max(dot(reflect(rd, n), normalize(vec3(-0.55, 0.55, 0.65))), 0.0), 300.0) * 8.0;
     vec3 hitTop = uTabC + vec3(0.0, 0.40, 0.0);
     float foam = uWet * exp(-pow(length(p - hitTop) / 0.13, 2.0)) * (0.5 + 0.5 * sin(uTime * 37.0 + p.y * 70.0));
-    float edge = pow(1.0 - max(dot(-rd, n), 0.0), 2.0);           // bright rims make the stream read as glass
-    col = behind * 0.8 * (1.0 - fres) + refl * max(fres, 0.12) + vec3(spec)
-        + vec3(0.85, 0.9, 1.0) * edge * 0.35 + vec3(0.9, 0.92, 0.95) * foam * 0.45;
+    col = behind * vec3(0.97, 0.99, 1.0) * (1.0 - fres) + refl * fres + vec3(spec) * 0.6
+        + vec3(0.92, 0.95, 1.0) * foam * 0.35;
     depth = tw;
   }
   // Blur amount from distance to the focus plane (the tablet)
@@ -202,16 +240,23 @@ void main() {
 
 const DOF_FS = FS_HEAD + `
 in vec2 vUv; out vec4 outColor;
-uniform sampler2D uTex; uniform vec2 uRes; uniform float uMaxBlur;
+uniform sampler2D uTex; uniform vec2 uRes; uniform float uMaxBlur; uniform float uTime; uniform vec2 uStream;
+float hsh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float nz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }
 void main() {
-  vec4 c0 = texture(uTex, vUv);
+  // heat shimmer: the air near the hot stream wavers
+  float near = exp(-pow((vUv.x - uStream.x) / 0.07, 2.0)) * smoothstep(0.0, 0.3, uStream.y - vUv.y + 0.3);
+  vec2 sh = (vec2(nz(vUv * vec2(26.0, 9.0) + vec2(0.0, -uTime * 1.6)), nz(vUv * vec2(9.0, 26.0) + vec2(3.1, -uTime * 1.3))) - 0.5) * 0.004 * near;
+  vec2 uv0 = vUv + sh;
+  vec4 c0 = texture(uTex, uv0);
   float r0 = c0.a * uMaxBlur;
   vec3 acc = c0.rgb; float wsum = 1.0;
   const float GA = 2.39996;
   for (int i = 1; i < 40; i++) {
     float f = sqrt(float(i) / 40.0);
     vec2 o = vec2(cos(float(i) * GA), sin(float(i) * GA)) * f * r0 / uRes;
-    vec4 s = texture(uTex, vUv + o);
+    vec4 s = texture(uTex, uv0 + o);
     float w = smoothstep(0.0, 1.0, s.a * uMaxBlur / max(f * r0, 0.001));   // sharp pixels don't smear outward
     acc += s.rgb * w; wsum += w;
   }
@@ -223,22 +268,28 @@ void main() {
 }`;
 
 const PART_VS = `#version 300 es
-in vec4 aA; in vec4 aB;      // A: xyz, size (world). B: alpha, kind (0 steam, 1 droplet), seed, age
+in vec4 aA; in vec4 aB; in vec4 aC;   // A: xyz, size (world). B: alpha, kind (0 steam, 1 droplet), seed, age. C: velocity
 uniform vec3 uRo, uFwd, uRight, uUp; uniform float uTanHalf; uniform vec2 uRes;
-out float vAlpha; out float vKind; out float vSeed; out float vAge;
+out float vAlpha; out float vKind; out float vSeed; out float vAge; out vec2 vDir; out float vLen; out float vRad;
+vec3 proj(vec3 P) { vec3 d = P - uRo; float z = dot(d, uFwd); vec2 s = vec2(dot(d, uRight), dot(d, uUp)) / (z * uTanHalf); s.x *= uRes.y / uRes.x; return vec3(s, z); }
 void main() {
-  vec3 d = aA.xyz - uRo;
-  float z = dot(d, uFwd);
-  vec2 s = vec2(dot(d, uRight), dot(d, uUp)) / (z * uTanHalf);
-  s.x *= uRes.y / uRes.x;
-  gl_Position = vec4(s, 0.0, 1.0);
-  if (z < 0.05) gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
-  gl_PointSize = clamp(aA.w / (z * uTanHalf) * uRes.y * 0.5, 1.0, 512.0);
+  vec3 a = proj(aA.xyz);
+  gl_Position = vec4(a.xy, 0.0, 1.0);
+  if (a.z < 0.05) gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
+  float sizePx = max(1.5, aA.w / (a.z * uTanHalf) * uRes.y * 0.5);
+  // Motion blur: how far it moves during a film camera's shutter (1/48 s)
+  vec3 b = proj(aA.xyz - aC.xyz / 48.0);
+  vec2 dpx = (a.xy - b.xy) * uRes * 0.5;
+  float lenPx = aB.y > 0.5 ? length(dpx) : 0.0;
+  float ps = clamp(sizePx + lenPx, 1.0, 512.0);
+  gl_PointSize = ps;
+  vDir = lenPx > 0.01 ? normalize(vec2(dpx.x, -dpx.y)) : vec2(0.0, 1.0);
+  vLen = lenPx / ps; vRad = 0.5 * sizePx / ps;
   vAlpha = aB.x; vKind = aB.y; vSeed = aB.z; vAge = aB.w;
 }`;
 
 const PART_FS = FS_HEAD + `
-in float vAlpha; in float vKind; in float vSeed; in float vAge; out vec4 outColor;
+in float vAlpha; in float vKind; in float vSeed; in float vAge; in vec2 vDir; in float vLen; in float vRad; out vec4 outColor;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -253,9 +304,12 @@ void main() {
     vec3 col = mix(vec3(0.95, 0.88, 0.8), vec3(1.0, 0.78, 0.55), 0.35);
     outColor = vec4(col * a, a);
   } else {
-    // droplet: bright core with a glint
-    float a = smoothstep(0.5, 0.15, r) * vAlpha;
-    vec3 col = vec3(0.85, 0.92, 1.0) + vec3(1.0) * smoothstep(0.22, 0.0, length(c - vec2(-0.12, 0.12)));
+    // droplet: a short streak along its motion, brighter at the leading end
+    vec2 h = vDir * vLen * 0.5;
+    float t = clamp(dot(c + h, 2.0 * h) / max(dot(2.0 * h, 2.0 * h), 1e-5), 0.0, 1.0);
+    float dist = length(c + h - 2.0 * h * t);
+    float a = smoothstep(vRad, vRad * 0.35, dist) * vAlpha * (0.45 + 0.55 * t) / (1.0 + vLen * 2.5);
+    vec3 col = vec3(0.9, 0.95, 1.0) * 1.4;
     outColor = vec4(col * a, a);
   }
 }`;
@@ -335,16 +389,24 @@ export function mountStream(canvas, { art, onProgress } = {}) {
   const ro = [target[0] + Math.sin(yaw) * 3.1, target[1] - 0.35, target[2] + Math.cos(yaw) * 3.1];
   const fwd = norm(sub(target, ro)), right = norm(cross(fwd, [0, 1, 0])), up = cross(right, fwd);
   const tanHalf = Math.tan(22 * Math.PI / 180);
+  const spoutOnScreen = () => {           // screen position (0..1) of the spout, for the heat shimmer
+    const d = sub([0.55, 1.0, 0.0], ro), z = d[0] * fwd[0] + d[1] * fwd[1] + d[2] * fwd[2];
+    const sx = (d[0] * right[0] + d[1] * right[1] + d[2] * right[2]) / (z * tanHalf) * (canvas.height / canvas.width);
+    const sy = (d[0] * up[0] + d[1] * up[1] + d[2] * up[2]) / (z * tanHalf);
+    return [sx * 0.5 + 0.5, sy * 0.5 + 0.5];
+  };
+  let spoutUv = [0.7, 0.9];
 
   // Particles
   const MAXP = 900;
   const P = [];
-  const pa = new Float32Array(MAXP * 8);
+  const pa = new Float32Array(MAXP * 12);
   const partVao = gl.createVertexArray(); gl.bindVertexArray(partVao);
   const pbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, pa.byteLength, gl.DYNAMIC_DRAW);
-  const la = gl.getAttribLocation(part.p, "aA"), lb = gl.getAttribLocation(part.p, "aB");
-  gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 4, gl.FLOAT, false, 32, 0);
-  gl.enableVertexAttribArray(lb); gl.vertexAttribPointer(lb, 4, gl.FLOAT, false, 32, 16);
+  const la = gl.getAttribLocation(part.p, "aA"), lb = gl.getAttribLocation(part.p, "aB"), lc = gl.getAttribLocation(part.p, "aC");
+  gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 4, gl.FLOAT, false, 48, 0);
+  gl.enableVertexAttribArray(lb); gl.vertexAttribPointer(lb, 4, gl.FLOAT, false, 48, 16);
+  gl.enableVertexAttribArray(lc); gl.vertexAttribPointer(lc, 4, gl.FLOAT, false, 48, 32);
   const rnd = (a, b) => a + Math.random() * (b - a);
   function emitSteam(x, y, z, spread, strength) {
     if (P.length >= MAXP) return;
@@ -353,7 +415,7 @@ export function mountStream(canvas, { art, onProgress } = {}) {
   }
   function emitDrop(x, y, z, vx, vy, vz) {
     if (P.length >= MAXP) return;
-    P.push({ k: 1, x, y, z, vx, vy, vz, s: rnd(0.010, 0.022), gs: 0, life: 2.0, age: 0, a: rnd(0.6, 1.0), seed: Math.random() });
+    P.push({ k: 1, x, y, z, vx, vy, vz, s: rnd(0.008, 0.016), gs: 0, life: 2.0, age: 0, a: rnd(0.6, 1.0), seed: Math.random() });
   }
 
   // Scroll state
@@ -417,7 +479,7 @@ export function mountStream(canvas, { art, onProgress } = {}) {
     for (const q of P) {
       const life = q.age / q.life;
       const a = q.k === 0 ? q.a * Math.sin(Math.PI * Math.min(1, life)) : q.a * (1 - life * 0.5);
-      pa.set([q.x, q.y, q.z, q.s, a, q.k, q.seed, q.age], n * 8); n++;
+      pa.set([q.x, q.y, q.z, q.s, a, q.k, q.seed, q.age, q.vx, q.vy, q.vz, 0], n * 12); n++;
     }
 
     // Pass 1: scene to texture
@@ -433,16 +495,18 @@ export function mountStream(canvas, { art, onProgress } = {}) {
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
     // Pass 2: depth of field to screen
+    spoutUv = spoutOnScreen();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
     gl.useProgram(dof.p);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.uniform1i(dof.u("uTex"), 0);
     gl.uniform2f(dof.u("uRes"), W, H); gl.uniform1f(dof.u("uMaxBlur"), H * 0.022);
+    gl.uniform1f(dof.u("uTime"), still ? 0 : t); gl.uniform2fv(dof.u("uStream"), spoutUv);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
     // Pass 3: particles
     if (n) {
       gl.useProgram(part.p); gl.bindVertexArray(partVao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pa.subarray(0, n * 8));
+      gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pa.subarray(0, n * 12));
       gl.uniform3fv(part.u("uRo"), ro); gl.uniform3fv(part.u("uFwd"), fwd); gl.uniform3fv(part.u("uRight"), right); gl.uniform3fv(part.u("uUp"), up);
       gl.uniform1f(part.u("uTanHalf"), tanHalf); gl.uniform2f(part.u("uRes"), canvas.width, canvas.height);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
