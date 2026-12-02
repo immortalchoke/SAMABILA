@@ -1,7 +1,8 @@
-// Flavor carousel: the bags lie flat in one row above the bowl. The selected flavor sits large
-// and sharp; the others are smaller and blurred so they sit back behind the text. The flavors
-// repeat so the row never runs out. Move it by dragging empty space sideways, the arrow buttons
-// at the far edges, or the arrow keys. It keeps a little momentum, then snaps to a bag.
+// Flavor selector on a big, zoomed-in rotary: the bags sit on the arc of a circle whose center is
+// off-screen to the lower right, so only the upper-left part of the arc shows. The selected bag
+// stays upright above the bowl; the next ones curve up and away to the upper right, the previous
+// ones sweep down to the left behind the text, tilting with the arc. Non-selected bags are
+// smaller and blurred. Drag empty space sideways, use the edge arrows, or the arrow keys.
 
 export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   // about 10 bags around the disc, always a whole number of rounds of the flavors (no repeats side by side)
@@ -26,7 +27,13 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
     const R = 0.68 * u;                                          // bowl radius comes from this
     const pw = 0.34 * R;
     geo = { cx: W * (phone ? 0.5 : 0.68), cy: H + (phone ? 0.04 : 0.08) * u, R, pw, gap: pw * 1.55, W };
-    geo.lineY = geo.cy - R - (SELECTED - 1) * pw * 0.6;            // the row's center line, above the bowl
+    geo.lineY = geo.cy - R - (SELECTED - 1) * pw * 0.6;            // the selected bag's center, above the bowl
+    // the rotary: radius and where the selected bag sits on it (radians left of 12 o'clock)
+    geo.arcR = phone ? W * 2.2 : H * 1.7;
+    geo.arcA = phone ? -0.45 : -0.6;
+    geo.ox = geo.cx - geo.arcR * Math.sin(geo.arcA);              // circle center, off-screen lower right
+    geo.oy = geo.lineY + geo.arcR * Math.cos(geo.arcA);
+    geo.H = H;
     for (const im of imgs) im.style.width = `${geo.pw}px`;
   }
   new ResizeObserver(measure).observe(hero); measure();
@@ -37,11 +44,13 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
       const far = Math.min(1, Math.abs(d));
       const near = Math.pow(1 - far, 2);
       const s = 1 + (SELECTED - 1) * near;
-      const x = geo.cx + d * geo.gap;
-      const off = x < -geo.pw * 1.5 || x > geo.W + geo.pw * 1.5;
+      const a = geo.arcA + d * geo.gap / geo.arcR;                  // angle on the rotary
+      const x = geo.ox + geo.arcR * Math.sin(a), y = geo.oy - geo.arcR * Math.cos(a);
+      const m = geo.pw * 1.5;
+      const off = x < -m || x > geo.W + m || y < -m || y > geo.H + m;
       im.style.visibility = off ? "hidden" : "visible";
       if (off) return;
-      im.style.transform = `translate(${x - geo.pw / 2}px, ${geo.lineY - im.offsetHeight / 2}px) scale(${s})`;
+      im.style.transform = `translate(${x - geo.pw / 2}px, ${y - im.offsetHeight / 2}px) rotate(${a - geo.arcA}rad) scale(${s})`;
       im.style.filter = `blur(${(far * 5).toFixed(2)}px) drop-shadow(4px 10px 10px rgba(35, 31, 32, ${(0.3 * (1 - far * 0.6)).toFixed(2)}))`;
       im.style.opacity = (1 - far * 0.35).toFixed(3);
       im.style.zIndex = near > 0.5 ? "2" : "1";
