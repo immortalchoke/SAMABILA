@@ -20,54 +20,65 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   // Everything is sized from one unit, taken from whichever side of the window is tighter,
   // so the turntable, the bags and the bowl keep their proportions at any window size.
   // Layout: three distinct layouts, one per reference mockup, each in its own design pixels.
-  // The window picks one (portrait: phone; 1200 and wider: desktop; otherwise laptop), then the
-  // whole layout scales as one picture to fit the window and centers in it, like an image set
-  // to "contain". Copy, type, pouch, bowl and ingredients all scale by the same factor k, so
-  // nothing can collide or squeeze at in-between sizes.
+  // The window picks one (portrait: phone; 1200 and wider: desktop; otherwise laptop) and a
+  // scale k. Within a layout everything scales by k, with these anchors:
+  //  - the bowl is big and pinned to the bottom-right corner (cropped by both edges), so it
+  //    sits on the same floor the ingredients fall to;
+  //  - desktop and laptop: copy pinned left, pouch pinned right, both centered vertically;
+  //  - phone: copy pinned to the top, pouch and bowl to the bottom.
+  // Numbers are measured from the mockups (positions are pouch centers; bowl rim = its widest row).
   //
-  // Real-world scale: the pouch holds 5 oz (145 g), so it's about 15 × 18 cm; a ramen bowl is
-  // about 20 cm across. The pouch stands a little behind the bowl, so its height is set to 0.8 ×
-  // the bowl's width. Swap in measured sizes when we have them.
-  //
-  // Bags: they sit on one circle (radius ring, in layout pixels) whose center is off to the lower
-  // right. The selected pouch sits 60° left of 12 o'clock, its neighbors 24° to either side. The
-  // neighbors stay small (nw wide), as in the mockups, and blurred.
-  const POUCH_ASPECT = 798 / 656, ARC_A = -60 * Math.PI / 180, POUCH_PER_BOWL = 0.8;
+  // Bags sit on one circle (radius ring) whose center is off to the lower right. The selected
+  // pouch sits 60° left of 12 o'clock, its neighbors 24° to either side, nw wide and blurred.
+  const POUCH_ASPECT = 798 / 656, ARC_A = -60 * Math.PI / 180;
   const LAYOUTS = {
-    desktop: { W: 1440, H: 810, copy: { x: 146, y: 405, center: true, w: 384, h1: 96, lead: 28 },
-               pouch: { x: 784, y: 356 }, bowl: { w: 610, x: 1117, rim: 340 }, ring: 894, nw: 148, arrowY: 405, chili: 175 },
-    laptop:  { W: 1024, H: 768, copy: { x: 118, y: 384, center: true, w: 296, h1: 64, lead: 16 },
-               pouch: { x: 600, y: 393 }, bowl: { w: 466, x: 785, rim: 380 }, ring: 683, nw: 118, arrowY: 384, chili: 130 },
-    phone:   { W: 390, H: 844, copy: { x: 72, y: 505, center: false, w: 246, h1: 64, lead: 16 },
-               pouch: { x: 106, y: 235 }, bowl: { w: 288, x: 242, rim: 240 }, ring: 441, nw: 72, arrowY: 611, chili: 100 },
+    desktop: { W: 1440, H: 810, maxW: 1340, copy: { x: 146, cy: 0, w: 384, h1: 96, lead: 28 },
+               pouch: { fromRight: 639, dy: -55, h: 280 }, bowl: { w: 1130, fromRight: 105, rimUp: 340 },
+               ring: 894, nw: 140, chili: 175 },
+    laptop:  { W: 1024, H: 768, maxW: 1024, copy: { x: 118, cy: 0, w: 296, h1: 64, lead: 16 },
+               pouch: { fromRight: 484, dy: -23, h: 218 }, bowl: { w: 1180, fromRight: -69, rimUp: 263 },
+               ring: 683, nw: 118, chili: 140 },
+    phone:   { W: 390, H: 844, copy: { x: 72, top: 112, w: 246, h1: 64, lead: 16 },
+               pouch: { x: 88, up: 244, h: 133 }, bowl: { w: 537, x: 371, rimUp: 154 },
+               ring: 441, nw: 72, chili: 100 },
   };
   const copyEl = hero.querySelector(".copy"), h1El = copyEl.querySelector("h1"),
         subEl = copyEl.querySelector(".sub"), ctaEl = copyEl.querySelector(".cta");
   function measure() {
     const W = hero.clientWidth, H = hero.clientHeight;
     const name = W / H < 0.85 ? "phone" : W >= 1200 ? "desktop" : "laptop", L = LAYOUTS[name];
-    const k = Math.min(W / L.W, H / L.H);
-    const fx = (W - L.W * k) / 2, fy = (H - L.H * k) / 2;
-    const X = v => fx + v * k, Y = v => fy + v * k;
-    // copy: placed and sized on the layout; small print never drops below 12px
+    let k, copyLeft, copyTop, center, bagX, bagY, cx, rimY, arrowY;
     const c = L.copy;
-    Object.assign(copyEl.style, { left: `${X(c.x)}px`, top: `${Y(c.y)}px`, width: `${c.w * k}px`,
-      transform: c.center ? "translateY(-50%)" : "none" });
+    if (name === "phone") {
+      k = Math.min(W / L.W, H / 669);                            // copy block + image block must both fit
+      const ox = (W - L.W * k) / 2;
+      copyLeft = ox + c.x * k; copyTop = c.top * k; center = false;
+      bagX = ox + L.pouch.x * k; bagY = H - L.pouch.up * k;
+      cx = ox + L.bowl.x * k; rimY = H - L.bowl.rimUp * k;
+      arrowY = copyTop + 93 * k;
+    } else {
+      k = Math.min(H / L.H, W / L.maxW);
+      const extra = Math.max(0, (W - L.W * k) / 2);              // very wide windows: center the copy and pouch
+      copyLeft = extra + c.x * k; copyTop = H / 2; center = true;
+      bagX = W - extra - L.pouch.fromRight * k; bagY = H / 2 + L.pouch.dy * k;
+      cx = W - L.bowl.fromRight * k; rimY = H - L.bowl.rimUp * k;   // the bowl always hugs the corner
+      arrowY = H / 2;
+    }
+    Object.assign(copyEl.style, { left: `${copyLeft}px`, top: `${copyTop}px`, width: `${c.w * k}px`,
+      transform: center ? "translateY(-50%)" : "none" });
     h1El.style.fontSize = `${c.h1 * k}px`;
     subEl.style.fontSize = `${Math.max(12, c.lead * k)}px`;
     subEl.style.marginTop = `${16 * k}px`;
     ctaEl.style.fontSize = `${Math.max(12, 16 * k)}px`;
     ctaEl.style.height = `${Math.max(26, 32 * k)}px`;
     ctaEl.style.marginTop = `${24 * k}px`;
-    const pouchH = L.bowl.w * POUCH_PER_BOWL * k;
-    const pw = pouchH / POUCH_ASPECT;                            // the selected pouch's width
-    const sel = pw / (L.nw * k);                                 // how much bigger it is than a neighbor
-    geo = { W, H, k, name, arrowY: Y(L.arrowY), pw, sel, bw: L.bowl.w * k, cx: X(L.bowl.x), rimTop: Y(L.bowl.rim),
-            bagX: X(L.pouch.x), bagY: Y(L.pouch.y), chili: L.chili * k };
+    const pouchH = L.pouch.h * k, pw = pouchH / POUCH_ASPECT;   // pw: the selected pouch's width
+    geo = { W, H, k, name, arrowY, pw, sel: pw / (L.nw * k), bw: L.bowl.w * k, cx, rimY,
+            bagX, bagY, chili: L.chili * k };
     geo.arcR = L.ring * k; geo.arcA = ARC_A;
     geo.gap = geo.arcR * STEP;                                   // drag distance for one bag
-    geo.ox = geo.bagX - geo.arcR * Math.sin(ARC_A);             // circle center, lower right
-    geo.oy = geo.bagY + geo.arcR * Math.cos(ARC_A);
+    geo.ox = bagX - geo.arcR * Math.sin(ARC_A);                  // circle center, lower right
+    geo.oy = bagY + geo.arcR * Math.cos(ARC_A);
     for (const im of imgs) im.style.width = `${pw}px`;
   }
   new ResizeObserver(measure).observe(hero); measure();

@@ -21,7 +21,7 @@ const FLAVORS = [
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
   // blocks are the regular golden ones until multigrain blocks are generated).
   { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles. Ready in 6 minutes.", color: "#B4A178",
-    ingredients: { ramen: 4 }, rim: 0.6, scale: 0.7, alt: "Stack of dried ramen blocks", hint: "Grab a ramen block" },
+    ingredients: { ramen: 4 }, rim: 0.6, scale: 0.5, alt: "Stack of dried ramen blocks", hint: "Grab a ramen block" },
 ];
 // Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
 // Roughly true to life against a 20 cm bowl, with the small ones (star anise, garlic) oversized
@@ -332,10 +332,10 @@ function placeArrows() {
   // round arrows at the window's left and right edges, level with the copy
   prevBtn.style.transform = `translate(${edge}px, ${g.arrowY - 22}px)`;
   nextBtn.style.transform = `translate(${g.W - 44 - edge}px, ${g.arrowY - 22}px)`;
-  // Bowl photo: lined up on its widest row (the rim). The layout's "rim" value is the old
-  // drawing's rim top; the rim's widest row sat 0.147 × the bowl width below it.
+  // Bowl photo: lined up on its widest row (the rim), pinned to the bottom-right corner.
   bowlWrap.style.width = `${g.bw}px`;
-  bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimTop + 0.147 * g.bw}px)`;
+  bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimY}px)`;
+  holeX = g.cx - 0.3 * g.bw;
   const key = `${g.W}x${g.H}`;
   if (key === lastKey) return;
   lastKey = key;
@@ -345,13 +345,26 @@ function placeArrows() {
   world.bounds = { left: 0, top: 0, right: g.W, bottom: floorY };
 }
 
+// ---------- the hole ----------
+// An invisible hole on the floor behind the bowl, in the bottom-right corner: anything resting or
+// sliding on the floor past holeX drops out of sight (a quick fade), so you can sweep the floor clean.
+let holeX = Infinity;
+function swallow(dt) {
+  for (const b of world.bodies) {
+    if (b.dead || b.floating || b.grabbed || b.sinking) continue;
+    const low = b.y + Math.abs(Math.sin(b.a)) * (b.hl || 0) + b.r;
+    if (b.x > holeX && low > floorY - 6) { b.sinking = true; b.leaving = true; }
+  }
+}
+
 // ---------- loop ----------
 let last = 0, running = false, raf = 0;
 function frame(t) {
   const dt = Math.min(0.033, last ? (t - last) / 1000 : 0.016); last = t;
   if (!still) world.step(dt);
+  swallow(dt);
   for (const b of world.bodies) {
-    if (b.leaving) { b.alpha = Math.max(0, (b.alpha ?? 1) - dt * 1.5); if (b.alpha <= 0 || b.y < -300) b.dead = true; }
+    if (b.leaving) { b.alpha = Math.max(0, (b.alpha ?? 1) - dt * (b.sinking ? 5 : 1.5)); if (b.alpha <= 0 || b.y < -300) b.dead = true; }
   }
   render.draw(world.bodies, floorY);
   ring.update(dt);
