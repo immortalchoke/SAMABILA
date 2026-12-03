@@ -1,11 +1,10 @@
 // "SAMABILA is" value props: a scroll-driven section.
 //
-// The stage sticks while you scroll through a tall section. Scroll progress picks a continuous
-// position c, from -1 (the intro) through 0..N-1 (each value prop at center stage):
+// The stage sticks while you scroll through a tall section. A position c runs from -1 (the
+// intro) through 0..N-1 (each value prop at center stage); each scroll gesture steps it once:
 //  - Intro (c = -1): the giant heart dragon slides in from the left, beside the wordmark.
 //  - Each step forward, the current prop shrinks and rolls up into its spot in the row of small
 //    icons at the top, and the next one grows and rolls out of its spot to center stage.
-//  - Each prop holds for a while before the next step, so scrolling feels like turning pages.
 // The row of small icons doubles as navigation: click one and the page scrolls to where that
 // prop is center stage. Reduced motion: no scrubbing; the intro, then every prop stacked.
 
@@ -29,7 +28,6 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (p, a, b) => clamp((p - a) / (b - a));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // in-out cubic
 const lerp = (a, b, t) => a + (b - a) * t;
-const HOLD = 0.3, MOVE_END = 0.85;   // within each step: hold until 30%, move until 85%, then rest
 
 export function initValues(root) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -64,39 +62,68 @@ export function initValues(root) {
     return;
   }
 
-  // scroll position <-> c
+  // ---------- stepping ----------
+  // Inside the section, scrolling doesn't scrub: any scroll forward (or back) commits to the next
+  // (or previous) step right away, and c then glides there on its own clock with a strong ease.
+  // The page is held at that step's resting scroll spot while it plays (invisible: the stage is
+  // sticky), and a new step needs a fresh scroll gesture, so a trackpad's momentum can't skip
+  // through several props at once. Past the first and last steps, scrolling is normal.
   const span = () => root.offsetHeight - innerHeight;
-  function cOf(p) {
-    const raw = clamp(p) * N - 1;                            // -1 .. N-1
-    const i = Math.min(N - 2, Math.floor(raw));
-    return i + ease(seg(raw - i, HOLD, MOVE_END));
-  }
-  // clicking a small icon: scroll to the middle of that prop's resting time
-  slots.forEach((s, i) => s.addEventListener("click", () => { snapping = true; scrollTo({ top: restTop(i), behavior: "smooth" }); }));
-
-  // Magnet: when scrolling stops partway through a change, glide to the nearest resting point
-  // (a prop at center stage, or the intro), so you never land mid-transition.
-  let snapping = false, settleTimer = 0;
-  function restTop(k) {                                     // scroll position where c rests at k
+  const DUR = 0.95;                                         // seconds per step
+  // ease-in-out with a long, soft landing (cubic-bezier(.7, 0, .2, 1) shape)
+  const glide = t => t < .5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2;
+  function restTop(k) {                                     // scroll spot where step k rests
     const top = root.getBoundingClientRect().top + scrollY;
-    return top + (k + 1 + (k === N - 1 ? 0 : HOLD / 2)) / N * span();
+    return top + (k + 1.5) / (N + 1) * span();
   }
-  function magnet() {
-    const r = root.getBoundingClientRect(), p = -r.top / Math.max(1, span());
-    if (snapping || p <= 0 || p >= 1) return;
-    const k = Math.round(c);
-    if (Math.abs(c - k) < 0.002) return;                    // already resting
-    snapping = true;
-    scrollTo({ top: restTop(k), behavior: "smooth" });
+  let k = -1, tween = null, lastInput = 0, holding = false;
+  let c = -1, visible = false, raf = 0;
+  function go(to) {
+    to = Math.max(-1, Math.min(N - 1, to));
+    if (to === k && !tween) return;
+    tween = { from: c, to, t0: performance.now(), g: 0 };
+    k = to;
+    holding = true;
+    scrollTo({ top: restTop(k), behavior: "instant" });
+    tick();
   }
-  const settle = () => { clearTimeout(settleTimer); settleTimer = setTimeout(magnet, 140); };
-  addEventListener("scroll", settle, { passive: true });
-  addEventListener("scrollend", () => { snapping = false; settle(); });
-  addEventListener("wheel", () => { snapping = false; }, { passive: true });
-  addEventListener("touchstart", () => { snapping = false; }, { passive: true });
+  let lastY = scrollY, wasInside = false;
+  addEventListener("scroll", () => {
+    const y = scrollY, dir = Math.sign(y - lastY);
+    lastY = y;
+    const r = root.getBoundingClientRect(), inside = r.top <= 1 && r.bottom >= innerHeight - 1;
+    if (!inside) { wasInside = false; holding = false; tween = null; k = r.top > 0 ? -1 : N - 1; c = k; return; }
+    if (!wasInside) {
+      // just arrived: rest on the first step (the intro, from above) or the last (from below),
+      // and wait for a fresh gesture before moving on
+      wasInside = true; holding = true; lastY = scrollY;
+      return;
+    }
+    if (holding) {
+      // mid-step, or the same gesture still going: stay put on this step's spot
+      if (Math.abs(y - restTop(k)) > 2) scrollTo({ top: restTop(k), behavior: "instant" });
+      lastY = scrollY;
+      return;
+    }
+    if (!dir) return;
+    // leaving through either end is allowed
+    if ((dir > 0 && k === N - 1) || (dir < 0 && k === -1)) return;
+    go(k + dir);
+  }, { passive: true });
+  // a fresh gesture is one that starts after a short pause in input, once the step has played
+  const input = () => {
+    const now = performance.now(), gap = now - lastInput;
+    lastInput = now;
+    if (holding && !tween && gap > 180) holding = false;
+  };
+  addEventListener("wheel", input, { passive: true });
+  addEventListener("touchstart", () => { lastInput = 0; input(); }, { passive: true });
+  addEventListener("keydown", e => { if (/Arrow|Page|Space| /.test(e.key)) { lastInput = 0; input(); } });
+  setInterval(() => { if (holding && !tween && performance.now() - lastInput > 220) holding = false; }, 60);
+  // clicking a small icon goes straight to that prop
+  slots.forEach((sl, i) => sl.addEventListener("click", () => go(i)));
 
   // little hearts floating off the right whisker heart while the intro shows
-  let c = -1, visible = false, raf = 0;
   setInterval(() => {
     if (!visible || c > -0.7) return;
     const h = document.createElement("span");
@@ -116,14 +143,22 @@ export function initValues(root) {
     const s = stage.getBoundingClientRect();
     const rect = el => { const r = el.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width }; };
     bigs.forEach(b => (b.style.transform = "none"));
+    const keep = slots.map(sl => sl.style.transform);         // measure the row at rest, not mid roll-in
+    slots.forEach(sl => (sl.style.transform = "none"));
     geo = { big: rect(bigs[0]), slots: slots.map(sl => rect(sl.querySelector("img"))) };
+    slots.forEach((sl, i) => (sl.style.transform = keep[i]));
   }
 
   function tick() { if (!raf) raf = requestAnimationFrame(update); }
   function update() {
     raf = 0;
-    const r = root.getBoundingClientRect();
-    c = cOf(-r.top / Math.max(1, span()));
+    if (tween) {
+      const t = clamp((performance.now() - tween.t0) / 1000 / DUR);
+      tween.g = glide(t);
+      c = tween.from + (tween.to - tween.from) * tween.g;
+      if (t >= 1) { tween = null; c = k; }
+      else tick();
+    }
     if (!geo) measure();
 
     // intro: turns away during the first step (blur, fade, the dragon slides back out left)
@@ -144,8 +179,16 @@ export function initValues(root) {
     });
 
     // each prop: d = 0 at center stage, -1 rolled up into its spot (done), +1 still in its spot
+    // A jump of several steps (clicking a far icon) plays as one step: only the current prop and
+    // the chosen one move; the ones in between stay in the row.
+    const jump = tween && Math.abs(tween.to - tween.from) > 1.01 ? tween : null;
     props.forEach((pr, i) => {
-      const d = i - c, a = Math.abs(d), t = Math.min(1, a);
+      let d = i - c;
+      if (jump) {
+        const dir = Math.sign(jump.to - jump.from), from = Math.round(jump.from);
+        d = i === from ? -dir * jump.g : i === jump.to ? dir * (1 - jump.g) : Math.sign(i - jump.to) || 1;
+      }
+      const a = Math.abs(d), t = Math.min(1, a);
       const slot = geo.slots[i], big = geo.big;
       // the big icon travels between center stage and its spot, rolling as it goes
       const x = lerp(big.x, slot.x, t), y = lerp(big.y, slot.y, t), sc = lerp(1, slot.w / big.w, t);
