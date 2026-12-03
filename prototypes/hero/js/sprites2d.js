@@ -100,9 +100,10 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
       if (hov > 0.01) {
         ctx.scale(1 + 0.08 * hov, 1 + 0.08 * hov);                     // hover: a little bigger...
         ctx.save();                                                       // ...with a soft light glow
-        ctx.shadowColor = `rgba(255, 250, 235, ${0.75 * hov})`;
-        ctx.shadowBlur = 22 * dpr * hov; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
-        ctx.drawImage(im, -w / 2, -h / 2, w, h);
+        ctx.shadowColor = `rgba(255, 250, 235, ${hov})`;
+        ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+        ctx.shadowBlur = 34 * dpr * hov; ctx.drawImage(im, -w / 2, -h / 2, w, h);    // wide halo
+        ctx.shadowBlur = 12 * dpr * hov; ctx.drawImage(im, -w / 2, -h / 2, w, h);    // bright rim
         ctx.restore();
       }
       ctx.drawImage(im, -w / 2, -h / 2, w, h);

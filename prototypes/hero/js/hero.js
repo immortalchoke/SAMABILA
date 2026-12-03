@@ -224,11 +224,6 @@ function setFlavor(id, first = false) {
   const prev = current; current = f;
   showFlavor(f);
   document.getElementById("announce").textContent = `${f.name} selected`;
-  for (const k in bowlEls) {
-    const el = bowlEls[k];
-    if (k === id) { el.classList.remove("out"); el.classList.add("on"); }
-    else if (el.classList.contains("on")) { el.classList.remove("on"); el.classList.add("out"); setTimeout(() => el.classList.remove("out"), 1000); }
-  }
   // previous flavor's ingredients fly up and out; the new flavor's float in from below
   if (!first) for (const b of world.bodies) if (b.flavor === prev.id && b.floating) { b.floating = false; b.grabbed = false; b.leaving = true; b.flyOff = true; b.vy = -1800 - Math.random() * 600; b.vx *= 0.3; }
   const list = Object.entries(f.ingredients).flatMap(([ing, n]) => Array(n).fill(ing)).sort(() => Math.random() - 0.5);
@@ -356,13 +351,28 @@ function placeArrows() {
   const copyBox = document.querySelector(".copy");
   if (g.arrowY === null) g.arrowY = copyBox.offsetTop + copyBox.offsetHeight / 2;
   // round arrows at the window's left and right edges, level with the copy
-  prevBtn.style.transform = `translate(${edge}px, ${g.arrowY - 22}px)`;
-  nextBtn.style.transform = `translate(${g.W - 44 - edge}px, ${g.arrowY - 22}px)`;
+  // positioned with "translate", not "transform": the hover scale then grows the button in place
+  prevBtn.style.translate = `${edge}px ${g.arrowY - 22}px`;
+  nextBtn.style.translate = `${g.W - 44 - edge}px ${g.arrowY - 22}px`;
   // Bowl photo: lined up on its widest row (the rim), pinned to the bottom-right corner.
   bowlWrap.style.width = `${g.bw}px`;
   bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimY}px)`;
   // phone: the bowls sit further right to leave landing room; the Multigrain stack stays put
   for (const f of FLAVORS) bowlEls[f.id].style.setProperty("--dx", g.name === "phone" && f.phoneDx ? `${f.phoneDx * g.k}px` : "0px");
+  // Bowls turn with the ring, like dishes on a lazy Susan seen from your seat at the table: the
+  // next one comes in from the right and a little up (further away, so a bit smaller), the
+  // current one leaves to the left and a little down (closer, a bit bigger), along an oval.
+  FLAVORS.forEach((f, i) => {
+    const d = Math.max(-1.6, Math.min(1.6, ring.offsetOf(i))), el = bowlEls[f.id];
+    const vis = Math.abs(d) < 1;
+    el.style.visibility = vis ? "visible" : "hidden";
+    if (!vis) return;
+    const x = d * 0.95 * g.bw, y = (-0.16 * d + 0.05 * d * d) * g.bw;
+    el.style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.1 * d}) rotate(${-4 * d}deg)`;
+    const t = Math.min(1, Math.max(0, (Math.abs(d) - 0.3) / 0.65));    // fully gone one step away
+    el.style.opacity = 1 - t * t * (3 - 2 * t);
+    el.style.zIndex = Math.round(10 - Math.abs(d) * 4);
+  });
   // the hole starts where the bowl's body meets the floor (the wall narrows from the rim to the
   // foot), so anything past it is already hidden behind the bowl
   const depth = Math.min(1, (floorY - g.rimY) / (0.49 * g.bw));

@@ -115,7 +115,18 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   }
 
 
+  // How far flavor i's nearest bag is from the front, in bags (signed; + = still to come, on the
+  // right). The bowls follow this, so they turn with the ring, drag included.
+  function offsetOf(i) {
+    let best = Infinity;
+    for (let k = i; k < slots; k += N) {
+      const d = mod(k - rot + slots / 2, slots) - slots / 2;
+      if (Math.abs(d) < Math.abs(best)) best = d;
+    }
+    return best;
+  }
   return {
+    offsetOf,
     get dragging() { return dragging; },
     start(x) { dragging = true; dragA = x; dragRot = rot; vel = 0; hist = [[performance.now(), rot]]; },
     move(x) {
