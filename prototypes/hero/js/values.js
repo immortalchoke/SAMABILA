@@ -112,7 +112,7 @@ export function initValues(root) {
     const tOut = clamp(c + 1);
     introCopy.style.opacity = 1 - tOut;
     introCopy.style.filter = `blur(${tOut * 10}px)`;
-    introCopy.style.translate = `${-tOut * 60}px 0`;
+    introCopy.style.transform = `translateX(${-tOut * 60}px)`;   // (its CSS "translate" does the centering)
     dragonMove.style.transform = `translateX(${-tOut * 70}%)`;
     root.querySelector(".v-intro").style.visibility = tOut >= 1 ? "hidden" : "visible";
     row.style.opacity = clamp(c + 1);

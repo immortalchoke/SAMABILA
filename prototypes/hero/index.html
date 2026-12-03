@@ -158,6 +158,13 @@
   /* Phones keep the same side-by-side layout, scaled down; only the row's labels drop out */
   @media (max-width: 700px) {
     .v-slot span { display: none; }
+    /* the intro copy grows and centers on the screen, over the dragon; an ink outline keeps the
+       white wordmark and text readable where they cross the dragon's white face */
+    .v-intro-copy { left: 50%; top: 50%; translate: -50% -50%; width: 84vw; text-align: center; }
+    .v-intro-copy h2 img { filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)); }
+    .v-intro-copy p { margin: var(--space-m) auto 0; font-size: max(18px, 4.8vw); max-width: none;
+                      text-shadow: 1.5px 0 0 var(--ink), -1.5px 0 0 var(--ink), 0 1.5px 0 var(--ink), 0 -1.5px 0 var(--ink),
+                                   1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); }
   }
   /* reduced motion: no scrubbing, the intro then every prop stacked */
   .values.still { height: auto; }
