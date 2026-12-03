@@ -191,14 +191,24 @@ let current = FLAVORS[0];
 // once it settles, the bowl and floating ingredients change.
 const ring = createRing({
   hero, wrap: pouchWrap, flavors: FLAVORS.map(f => ({ front: `packets/${f.id}-front.webp` })),
-  onLive: i => showFlavor(FLAVORS[i]),
-  onSettle: i => { setFlavor(FLAVORS[i].id); steam?.puff(); },
+  // ingredients and text swap as soon as a new flavor reaches the front (dragging), or right on
+  // the click (arrows and keys, see step()), without flickering through the ones passed on the way
+  onLive: i => { if (pending === null) setFlavor(FLAVORS[i].id); },
+  onSettle: () => { pending = null; steam?.puff(); },
 });
-document.getElementById("prevFlavor").addEventListener("click", () => ring.by(-1));
-document.getElementById("nextFlavor").addEventListener("click", () => ring.by(1));
+function step(d) {
+  const N = FLAVORS.length, from = pending ?? liveIndex;
+  pending = ((from + d) % N + N) % N;
+  ring.by(d);
+  forcedDir = d;
+  setFlavor(FLAVORS[pending].id);
+  forcedDir = 0;
+}
+document.getElementById("prevFlavor").addEventListener("click", () => step(-1));
+document.getElementById("nextFlavor").addEventListener("click", () => step(1));
 hero.addEventListener("keydown", e => {
-  if (e.key === "ArrowLeft") { ring.by(-1); e.preventDefault(); }
-  if (e.key === "ArrowRight") { ring.by(1); e.preventDefault(); }
+  if (e.key === "ArrowLeft") { step(-1); e.preventDefault(); }
+  if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
 });
 
 // The title uses the fluid size unless one of its words is wider than the copy column; then it
@@ -286,14 +296,15 @@ function turnCopy(f, dir) {
   });
 }
 
-let liveIndex = 0, liveDir = 1;
+let liveIndex = 0, liveDir = 1, pending = null, forcedDir = 0;
 function showFlavor(f) {
   hero.style.setProperty("--bg", f.color);
   hero.classList.toggle("dark", !!f.dark);
   // which way did the ring turn? the flavor we're leaving is now on the left (-) or right (+)
   const prev = liveIndex; liveIndex = FLAVORS.indexOf(f);
   let dir = 1;
-  try { dir = ring.offsetOf(prev) > 0 ? -1 : 1; } catch { /* ring not built yet (first paint) */ }
+  if (forcedDir) dir = forcedDir;
+  else try { dir = ring.offsetOf(prev) > 0 ? -1 : 1; } catch { /* ring not built yet (first paint) */ }
   liveDir = dir;
   turnCopy(f, dir);
 }
@@ -313,7 +324,7 @@ function setFlavor(id, first = false) {
       const size = (b.hl || 0) + b.r;
       b.exit = { x0: b.x, y0: b.y, a0: b.a, t: -k++ * 0.05,
         x1: b.x - dir * world.bounds.right * (0.15 + 0.1 * Math.random()), y1: -size * 2 - 60,
-        spin: (Math.random() - 0.5) * 3, dur: 0.75 + Math.random() * 0.2 };
+        spin: (Math.random() - 0.5) * 3, dur: 0.6 + Math.random() * 0.15 };
     }
   }
   const list = Object.entries(f.ingredients).flatMap(([ing, n]) => Array(n).fill(ing)).sort(() => Math.random() - 0.5);
