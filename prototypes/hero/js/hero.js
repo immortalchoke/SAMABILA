@@ -253,12 +253,43 @@ hero.addEventListener("pointerdown", e => {
     b.rollV = 0; b.w *= 0.2;                    // start the hold calm
     hero.setPointerCapture(e.pointerId);
     e.preventDefault();
+  } else if (onBowl(e.clientX, e.clientY)) {
+    // the bowl (or Multigrain stack) is scenery: a press on it does nothing
+    pointer.down = false;
   } else {
     ring.start(e.clientX, e.clientY);
     if (e.pointerType === "mouse") hero.setPointerCapture(e.pointerId);
   }
   hist = [[performance.now(), x, y]];
 });
+// Is a point on the visible bowl? Checks the actual pixels of the front bowl photo (its alpha),
+// so the empty space around the bowl still spins the ring.
+const bowlMasks = new Map();
+function maskOf(img) {
+  if (!img.complete || !img.naturalWidth) return null;
+  let m = bowlMasks.get(img);
+  if (!m) {
+    const w = 240, h = Math.round(240 * img.naturalHeight / img.naturalWidth);
+    const c = new OffscreenCanvas(w, h), x = c.getContext("2d", { willReadFrequently: true });
+    x.drawImage(img, 0, 0, w, h);
+    m = { w, h, a: x.getImageData(0, 0, w, h).data };
+    bowlMasks.set(img, m);
+  }
+  return m;
+}
+function onBowl(cx, cy) {
+  for (const f of FLAVORS) {
+    const el = bowlEls[f.id];
+    if (el.style.visibility === "hidden") continue;
+    const img = el.querySelector("img"), r = img.getBoundingClientRect();
+    if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) continue;
+    const m = maskOf(img); if (!m) return true;
+    const px = Math.floor((cx - r.left) / r.width * m.w), py = Math.floor((cy - r.top) / r.height * m.h);
+    if (m.a[(py * m.w + px) * 4 + 3] > 40) return true;
+  }
+  return false;
+}
+
 // No native image dragging anywhere in the hero (it would steal the grab).
 hero.addEventListener("dragstart", e => e.preventDefault());
 
