@@ -17,13 +17,19 @@
      SAMABILA banners inverted. The background follows --bg and fades between flavors. */
   .hero { position: relative; user-select: none; -webkit-user-select: none; height: 100vh; height: 100svh; min-height: 480px;
           overflow: hidden; touch-action: pan-y; background: var(--bg); transition: --bg .8s ease; }
-  .pattern { position: absolute; inset: -60%; z-index: 0; pointer-events: none; background: var(--white);
+  .pattern { position: absolute; inset: -60%; z-index: 0; pointer-events: none; background: var(--white); opacity: .16;
              --tile: 1100px; transform: rotate(-10deg);
              -webkit-mask: url("../../assets/pattern/tile.svg") 0 0 / var(--tile) var(--tile) repeat;
                      mask: url("../../assets/pattern/tile.svg") 0 0 / var(--tile) var(--tile) repeat;
              animation: drift 70s linear infinite; }
   @keyframes drift { to { -webkit-mask-position: var(--tile) calc(-1 * var(--tile)); mask-position: var(--tile) calc(-1 * var(--tile)); } }
   @media (prefers-reduced-motion: reduce) { .pattern { animation: none; } }
+  /* Cinematic vignette over the backdrop (under the pouches): the flavor color darkens toward the
+     edges and corners, and a soft pool of light sits behind the pouch and bowl. */
+  .vignette { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+              background:
+                radial-gradient(ellipse 60% 55% at 62% 48%, color-mix(in srgb, var(--white) 14%, transparent) 0%, transparent 70%),
+                radial-gradient(ellipse 110% 95% at 58% 45%, transparent 38%, color-mix(in srgb, var(--bg) 70%, #000) 72%, color-mix(in srgb, var(--bg) 40%, #000) 108%); }
   /* Top-down turntable of flat bags; ring.js places and turns them */
   .pouches { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
   .bag-slot { position: absolute; left: 0; top: 0; height: auto; transform-origin: 50% 50%; will-change: transform; user-select: none;
@@ -77,6 +83,7 @@
 <body>
 <section class="hero" id="hero" aria-label="SAMABILA flavors. Use the left and right arrow keys to change flavor." tabindex="0">
   <div class="pattern" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
   <div class="pouches" id="pouches"></div>
   <div class="bowls" id="bowls"></div>
   <canvas class="phys back" id="physBack" aria-hidden="true"></canvas>
