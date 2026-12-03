@@ -13,11 +13,11 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--white); color: var(--ink); font-family: "Gooper", "Fraunces", Georgia, serif; }
 
-  /* Backdrop: white, with big tilted line icons in the flavor color drifting slowly, like the
-     SAMABILA banners. The icon tile is a mask, so its color follows --bg and fades between flavors. */
+  /* Backdrop: the flavor color, with big tilted white line icons drifting slowly, like the
+     SAMABILA banners inverted. The background follows --bg and fades between flavors. */
   .hero { position: relative; user-select: none; -webkit-user-select: none; height: 100vh; height: 100svh; min-height: 480px;
-          overflow: hidden; touch-action: pan-y; background: var(--white); transition: --bg .8s ease; }
-  .pattern { position: absolute; inset: -60%; z-index: 0; pointer-events: none; background: var(--bg);
+          overflow: hidden; touch-action: pan-y; background: var(--bg); transition: --bg .8s ease; }
+  .pattern { position: absolute; inset: -60%; z-index: 0; pointer-events: none; background: var(--white);
              --tile: 1100px; transform: rotate(-10deg);
              -webkit-mask: url("../../assets/pattern/tile.svg") 0 0 / var(--tile) var(--tile) repeat;
                      mask: url("../../assets/pattern/tile.svg") 0 0 / var(--tile) var(--tile) repeat;
