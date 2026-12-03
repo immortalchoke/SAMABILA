@@ -200,10 +200,21 @@ hero.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") { ring.by(1); e.preventDefault(); }
 });
 
+// The title uses the fluid size unless one of its words is wider than the copy column; then it
+// shrinks just enough to fit.
+const titleEl = document.getElementById("flavorName");
+function fitTitle() {
+  titleEl.style.fontSize = "";
+  const over = titleEl.scrollWidth / titleEl.clientWidth;
+  if (over > 1.001) titleEl.style.fontSize = `${parseFloat(getComputedStyle(titleEl).fontSize) / over}px`;
+}
+new ResizeObserver(fitTitle).observe(document.querySelector(".copy"));
+
 function showFlavor(f) {
   hero.style.setProperty("--bg", f.color);
   hero.classList.toggle("dark", !!f.dark);
   document.getElementById("flavorName").textContent = f.name;
+  fitTitle();
   document.getElementById("flavorSub").textContent = f.sub;
   document.getElementById("ctaName").textContent = `Shop ${f.name}, `;
 }
@@ -339,6 +350,8 @@ const prevBtn = document.getElementById("prevFlavor"), nextBtn = document.getEle
 let lastKey = "";
 function placeArrows() {
   const g = ring.geo(), edge = 16;
+  const copyBox = document.querySelector(".copy");
+  if (g.arrowY === null) g.arrowY = copyBox.offsetTop + copyBox.offsetHeight / 2;
   // round arrows at the window's left and right edges, level with the copy
   prevBtn.style.transform = `translate(${edge}px, ${g.arrowY - 22}px)`;
   nextBtn.style.transform = `translate(${g.W - 44 - edge}px, ${g.arrowY - 22}px)`;

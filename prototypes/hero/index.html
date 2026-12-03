@@ -40,16 +40,17 @@
   .phys { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
   .phys, .phys.back { z-index: 2; }     /* every ingredient: in front of the pouches, always behind the bowl */
 
-  /* Copy: hero.js places it and sizes its type from the active layout, so it scales with the images */
+  /* Copy: hero.js places the block; type is fluid (tokens.css). A name too long for its column
+     (like "Multigrain" on a phone) is shrunk to fit by hero.js. */
   .copy { position: absolute; z-index: 5; left: 0; top: 0; }
-  /* Title: white with a black outline, like the wordmark's outlined colorways. The stroke is
-     painted behind the fill, so only its outer half shows and the letters keep their weight. */
   .copy h1 { margin: 0; font-weight: 600; line-height: var(--leading-display); letter-spacing: 0;
+             font-size: var(--hero-title);
              color: var(--white); -webkit-text-stroke: .2em var(--ink); paint-order: stroke fill; }
-  .sub { margin: 0; font-weight: 500; line-height: var(--leading-body); }
+  .sub { margin: var(--space-m) 0 0; font-weight: 500; font-size: var(--hero-lead); line-height: var(--leading-body); }
   /* the price pill is the shop link; screen readers hear "Shop Korean, $14.99" */
-  .cta { display: inline-flex; align-items: center; padding: 0 .75em; border-radius: 99px; border: var(--pill-border) solid var(--ink);
-         color: var(--ink); text-decoration: none; font-weight: 600; transition: background .2s, color .2s; position: relative; }
+  .cta { display: inline-flex; align-items: center; height: 2em; margin-top: var(--space-24); padding: 0 .75em; border-radius: 99px;
+         border: var(--pill-border) solid var(--ink); color: var(--ink); text-decoration: none; font-weight: 600; font-size: var(--hero-pill);
+         transition: background .2s, color .2s; position: relative; }
   .cta::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: var(--tap); transform: translateY(-50%); } /* 44px hit area */
   .cta:hover, .cta:focus-visible { background: var(--ink); color: var(--white); }
   /* dark flavor colors (Pho purple): white body text and pill */

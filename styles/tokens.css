@@ -31,9 +31,11 @@
   --body: 400 0.875rem/1.6 var(--font-body);      /* 14px regular */
   --small: 400 0.75rem/1.5 var(--font-body);      /* 12px regular */
 
-  /* hero only: big display sizes above H1. The hero scales these with its layout. */
-  --hero-title: 96px;    /* desktop layout; laptop and phone use 64 */
-  --hero-lead: 28px;     /* desktop layout; laptop and phone use 16 */
+  /* hero only: fluid display sizes above H1, growing with the window width.
+     Each is a straight line between its size at 390 (phone) and at 1440 (desktop). */
+  --hero-title: clamp(48px, 34px + 4.2vw, 112px);    /* 50 at 390, 77 at 1024, 94 at 1440 */
+  --hero-lead: clamp(16px, 12.3px + 0.95vw, 30px);   /* 16 at 390, 22 at 1024, 26 at 1440 */
+  --hero-pill: clamp(14px, 12.5px + 0.38vw, 18px);   /* 14 at 390, 16 at 1024, 18 at 1440 */
   --leading-display: 1;
   --leading-body: 1.5;
 
