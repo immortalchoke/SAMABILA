@@ -9,15 +9,15 @@ import { createRing } from "./ring.js";
 // as a share of its image height, so they all line up on the same rim line.
 const FLAVORS = [
   { id: "korean", name: "Korean", sub: "Medium beef flavor. Vegan and gluten free. Instant ramen seasoning.", color: "#E23200",
-    ingredients: { chili: 3, ramen: 1 }, rim: 0.3845, hint: "Grab a chili" },
+    ingredients: { chili: 3, ramen: 1 }, rim: 0.3821, hint: "Grab a chili" },
   { id: "chicken", name: "Chicken", sub: "Mild chicken flavor. Vegan and gluten free. Instant ramen seasoning.", color: "#E69000",
-    ingredients: { shiitake: 1, "green-onion": 1, ginger: 1, ramen: 1 }, rim: 0.312, hint: "Grab a mushroom" },
+    ingredients: { shiitake: 1, "green-onion": 1, ginger: 1, ramen: 1 }, rim: 0.327, hint: "Grab a mushroom" },
   { id: "lite", name: "Chicken Lite", sub: "Chicken flavor, 35% less sodium. Vegan and gluten free. Instant ramen seasoning.", color: "#B8C34C",
-    ingredients: { lime: 1, garlic: 1, ginger: 1, ramen: 1 }, rim: 0.3291, hint: "Grab a lime" },
+    ingredients: { lime: 1, garlic: 1, ginger: 1, ramen: 1 }, rim: 0.3276, hint: "Grab a lime" },
   // Placeholder pouches for these two until real photos exist. "Pho" without the Vietnamese
   // diacritic for now: Gooper has no ở glyph. Purple is dark, so this one uses white body text.
   { id: "pho", name: "Pho", sub: "Viet beef pho broth. Vegan and gluten free. Instant ramen seasoning.", color: "#814184", dark: true,
-    ingredients: { "star-anise": 2, cilantro: 1, lime: 1 }, rim: 0.353, hint: "Grab a star anise" },
+    ingredients: { "star-anise": 2, cilantro: 1, lime: 1 }, rim: 0.3516, hint: "Grab a star anise" },
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
   // blocks are the regular golden ones until multigrain blocks are generated).
   { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles. Ready in 6 minutes.", color: "#B4A178",

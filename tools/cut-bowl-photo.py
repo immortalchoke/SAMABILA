@@ -47,37 +47,45 @@ m = ndi.binary_fill_holes(m)
 lab, n = ndi.label(m)
 m = lab == (np.argmax(ndi.sum(m, lab, range(1, n + 1))) + 1)
 
-# Below the rim the bowl's black glaze (luminance under ~62) is far darker than its cast shadow
-# (65 to 110), so each row's edges come from the dark pixels alone. Rows past the glaze (the
-# light unglazed foot ring) keep the last glazed row's span.
+# Below the rim, rebuild the bowl's outline instead of trusting the cutout there: the key light
+# is upper left, so the cast shadow falls right and under the bowl, and the lit left wall is about
+# as bright as that shadow. So:
+#  - the foot's center and bottom come from its near-black glaze (under 40), far darker than the
+#    shadow beneath it (55 to 95);
+#  - the left wall comes from where the image drops below 60% of the backdrop's brightness
+#    (the backdrop on the left is shadow-free);
+#  - the right wall mirrors the left around the foot's center.
 ys, xs = np.nonzero(m)
-rim_row = ys.min() + int(np.argmax(m[ys.min():ys.max() + 1].sum(1)))
-span = None
-for y in range(rim_row + 8, ys.max() + 1):
-    d = np.nonzero((L[y] < 62) & m[y] | (L[y] < 62) & (np.arange(W) > xs.min()) & (np.arange(W) < xs.max()))[0]
-    if len(d) > 10:
-        span = (d.min(), d.max())
-    if span is None:
-        continue
-    keep = m[y].copy()
+top, bottom0 = ys.min(), ys.max()
+blk = (L < 40)
+foot_rows = [y for y in range(bottom0, top, -1) if blk[y, xs.min():xs.max()].sum() > 40]
+foot_bottom = foot_rows[0] + 5                       # + the thin unglazed ring
+fy = foot_bottom - 30
+fc = np.nonzero(blk[fy, xs.min():xs.max()])[0] + xs.min()
+cx = (fc.min() + fc.max()) / 2
+edge = L < 0.6 * BL
+lefts = np.full(H, np.nan)
+for y in range(top, foot_bottom + 1):
+    c = np.nonzero(edge[y, max(0, xs.min() - 60):int(cx)])[0]
+    if len(c):
+        lefts[y] = c.min() + max(0, xs.min() - 60)
+rim_row = int(np.nanargmin(lefts[top:foot_bottom])) + top   # widest point of the bowl = the rim
+rows_ = np.arange(rim_row, foot_bottom + 1)
+half = cx - lefts[rows_]
+half = ndi.median_filter(np.nan_to_num(half, nan=0), size=9, mode="nearest")
+half = np.minimum.accumulate(half)                   # the wall only narrows toward the foot
+for y, h in zip(rows_, half):
     m[y] = False
-    m[y, span[0]:span[1] + 1] = True
-    if len(d) <= 10:                      # foot ring: only what the cutout found, inside the span
-        m[y] &= keep
-# The contact shadow right under the foot is as dark as the glaze, but only on one side. The bowl
-# is symmetric, so trim each row to its narrower side around the rim's center.
-cols = np.nonzero(m[rim_row])[0]
-cx = (cols.min() + cols.max()) / 2
-rows_ = list(range(rim_row, ys.max() + 1))
-halves = []
-for y in rows_:
-    c = np.nonzero(m[y])[0]
-    halves.append(min(cx - c.min(), c.max() - cx) if len(c) else 0)
-halves = ndi.median_filter(np.array(halves, float), size=21, mode="nearest")   # smooth the outline
-for y, half in zip(rows_, halves):
-    m[y] = False
-    if half > 0:
-        m[y, int(np.ceil(cx - half)):int(np.floor(cx + half)) + 1] = True
+    if h > 0:
+        m[y, int(np.ceil(cx - h)):int(np.floor(cx + h)) + 1] = True
+m[foot_bottom + 1:] = False
+# Above the rim's widest row there's no cast shadow on either side: add the mirrored rim shape to
+# the cutout (filling any nibbles) and keep whatever pokes out past it (nori, herbs).
+for y in range(top, rim_row):
+    if not np.isnan(lefts[y]):
+        h = cx - lefts[y]
+        if h > 0:
+            m[y, int(np.ceil(cx - h)):int(np.floor(cx + h)) + 1] = True
 
 a = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.2)
 a = np.clip((a - 0.2) / 0.6, 0, 1)
