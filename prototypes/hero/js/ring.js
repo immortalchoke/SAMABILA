@@ -39,7 +39,7 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
                pouch: { fromRight: 424, dy: 9, h: 373 }, bowl: { w: 990, fromRight: 50, rimUp: 270 },
                ring: 683, nw: 118, chili: 140 },
     phone:   { W: 390, H: 844, copy: { x: 72, top: 112, w: 246 },
-               pouch: { x: 132, up: 290, h: 220 }, bowl: { w: 520, x: 350, rimUp: 155 },
+               pouch: { x: 132, up: 290, h: 220 }, bowl: { w: 520, x: 400, rimUp: 155 },
                ring: 441, nw: 72, chili: 100 },
   };
   const copyEl = hero.querySelector(".copy");

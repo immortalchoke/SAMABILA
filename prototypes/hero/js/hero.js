@@ -21,7 +21,7 @@ const FLAVORS = [
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
   // blocks are the regular golden ones until multigrain blocks are generated).
   { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles. Ready in 6 minutes.", color: "#B4A178",
-    ingredients: { ramen: 4 }, rim: 0.45, scale: 0.75, alt: "Stack of dried ramen blocks", hint: "Grab a ramen block" },
+    ingredients: { ramen: 4 }, rim: 0.45, scale: 0.75, phoneDx: -50, alt: "Stack of dried ramen blocks", hint: "Grab a ramen block" },
 ];
 // Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
 // Roughly true to life against a 20 cm bowl, with the small ones (star anise, garlic) oversized
@@ -358,6 +358,8 @@ function placeArrows() {
   // Bowl photo: lined up on its widest row (the rim), pinned to the bottom-right corner.
   bowlWrap.style.width = `${g.bw}px`;
   bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimY}px)`;
+  // phone: the bowls sit further right to leave landing room; the Multigrain stack stays put
+  for (const f of FLAVORS) bowlEls[f.id].style.setProperty("--dx", g.name === "phone" && f.phoneDx ? `${f.phoneDx * g.k}px` : "0px");
   // the hole starts where the bowl's body meets the floor (the wall narrows from the rim to the
   // foot), so anything past it is already hidden behind the bowl
   const depth = Math.min(1, (floorY - g.rimY) / (0.49 * g.bw));

@@ -33,7 +33,7 @@
           transition: transform .7s cubic-bezier(.2, .9, .3, 1.2), opacity .45s ease; }
   .bowl.on { transform: none; opacity: 1; }
   .bowl.out { transform: rotate(6deg) scale(.94) translateY(4%); opacity: 0; }
-  .bowl img { display: block; width: calc(100% * var(--s, 1)); margin: 0 auto; transform: translateY(calc(var(--rim) * -100%));
+  .bowl img { display: block; width: calc(100% * var(--s, 1)); margin: 0 auto; transform: translate(var(--dx, 0px), calc(var(--rim) * -100%));
               filter: drop-shadow(6px 14px 18px rgba(35, 31, 32, .3)); }
 
   /* Physics layer: above the bowl, under the copy */
