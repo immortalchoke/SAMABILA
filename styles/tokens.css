@@ -1,40 +1,55 @@
-/* SAMABILA design tokens: the one source for color, type, spacing and edges across the site.
-   Fluid sizes are pinned to the three reference frames: 390 × 844 (phone), 1024 × 768
-   (small laptop / landscape tablet) and 1440 × 810 (desktop), and keep growing past 1440. */
+/* SAMABILA design tokens: the one source for color, type and spacing across the site.
+   From the SAMABILA style sheets (Typography, Spacing, Colors), plus the hero's display sizes. */
+
+/* Body font: Aktiv Grotesk needs a web license (Adobe Fonts or Dalton Maag). Until it's set up,
+   pages fall back to the system sans. Gooper files load per page. */
+
 :root {
-  /* color */
-  --ink: #231F20;
-  --cream: #F6EEE3;
-  --red: #E23200;
+  /* ---------- color ---------- */
+  --red: #E23200;        /* primary. Korean */
+  --yellow: #E69000;     /* secondary. Chicken */
+  --green: #B8C34C;      /* secondary. Chicken Lite */
+  --purple: #814184;     /* secondary. Pho. Not on the style sheet yet: sampled from the packet, confirm */
+  /* --blue: TBD          secondary. Blank on the style sheet */
+  --ink: #231F20;        /* text black */
+  --white: #FBFBFB;      /* text white, page background */
+  --gray: #918F8F;       /* text gray. 3.2:1 on white: large text and decoration only, not body copy */
 
-  /* spacing: 4px base. Use these steps only. */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-12: 48px;
-  --space-16: 64px;
-  --space-24: 96px;
+  /* ---------- type ---------- */
+  --font-display: "Gooper", "Fraunces", Georgia, serif;
+  --font-body: "Aktiv Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
-  /* edges */
-  --edge: 24px;                                     /* controls pinned to the window edge */
-  --gutter: clamp(24px, 9.6vw - 74px, 64px);        /* page margin: 24 up to 1024, 64 at 1440 */
-  --inset: clamp(72px, 48px + 6.75vw, 200px);       /* hero copy: 74 phone, 117 at 1024, 145 at 1440 */
+  /* headings: Gooper, line height 1.5 */
+  --h1: 700 2rem/1.5 var(--font-display);         /* 32px bold */
+  --h2: 700 1.75rem/1.5 var(--font-display);      /* 28px bold */
+  --h3: 700 1.5rem/1.5 var(--font-display);       /* 24px bold */
+  --h4: 600 1.25rem/1.5 var(--font-display);      /* 20px semibold */
+  --h5: 600 1.125rem/1.5 var(--font-display);     /* 18px semibold */
+  --h6: 500 1rem/1.5 var(--font-display);         /* 16px medium */
 
-  /* type */
-  --text-display: clamp(64px, 7.69vw - 14.8px, 128px); /* 64 up to 1024, 96 at 1440 */
-  --text-lead: clamp(16px, 2.885vw - 13.5px, 36px);    /* 16 up to 1024, 28 at 1440 */
-  --text-h2: 28px;                                     /* section headings, every size */
-  --text-ui: 16px;                                     /* pills, buttons, labels */
+  /* text: Aktiv Grotesk */
+  --body: 400 0.875rem/1.6 var(--font-body);      /* 14px regular */
+  --small: 400 0.75rem/1.5 var(--font-body);      /* 12px regular */
+
+  /* hero only: big display sizes above H1. The hero scales these with its layout. */
+  --hero-title: 96px;    /* desktop layout; laptop and phone use 64 */
+  --hero-lead: 28px;     /* desktop layout; laptop and phone use 16 */
   --leading-display: 1;
   --leading-body: 1.5;
 
-  /* lines and shapes */
-  --rule: 1px solid var(--ink);
-  --pill-h: 32px;
-  --pill-border: 2px;
-  --tap: 44px;                                      /* smallest hit area for any control */
+  /* ---------- spacing: 8px base ---------- */
+  --space-xs: 4px;       /* 0.25rem */
+  --space-s: 8px;        /* 0.5rem */
+  --space-m: 16px;       /* 1rem */
+  --space-l: 32px;       /* 2rem */
+  --space-xl: 64px;      /* 4rem */
+  /* in-between steps, still multiples of 8 */
+  --space-24: 24px;
+  --space-48: 48px;
+  --space-96: 96px;
 
+  /* ---------- lines, shapes, hit areas ---------- */
+  --rule: 1px solid var(--ink);
+  --pill-border: 2px;
+  --tap: 44px;           /* smallest hit area for any control */
 }

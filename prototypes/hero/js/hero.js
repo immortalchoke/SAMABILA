@@ -5,11 +5,11 @@ import { createSpriteRenderer } from "./sprites2d.js";
 import { createRing } from "./ring.js";
 
 const FLAVORS = [
-  { id: "korean", name: "Korean", sub: "Medium beef flavor. Vegan and gluten free.", color: "#EF6E50", dot: "#DF5E42",
+  { id: "korean", name: "Korean", sub: "Medium beef flavor. Vegan and gluten free.", color: "#E23200", dot: "#DF5E42",
     broth: "#C8401F", ingredient: "chili", count: 3, hint: "Grab a chili" },
-  { id: "chicken", name: "Chicken", sub: "Mild chicken flavor. Vegan and gluten free.", color: "#F0C266", dot: "#E6B559",
+  { id: "chicken", name: "Chicken", sub: "Mild chicken flavor. Vegan and gluten free.", color: "#E69000", dot: "#E6B559",
     broth: "#E2A23A", ingredient: null, count: 0, hint: "Ginger and green onion coming soon" },
-  { id: "lite", name: "Chicken Lite", sub: "Chicken flavor, 35% less sodium. Vegan and gluten free.", color: "#CBD46A", dot: "#C5CF62",
+  { id: "lite", name: "Chicken Lite", sub: "Chicken flavor, 35% less sodium. Vegan and gluten free.", color: "#B8C34C", dot: "#C5CF62",
     broth: "#D9B04A", ingredient: null, count: 0, hint: "Ingredients coming soon" },
 ];
 
@@ -52,7 +52,7 @@ const world = new World();
 let floorY = 0;
 function setBounds() {
   const r = hero.getBoundingClientRect();
-  const floorH = r.height * parseFloat(getComputedStyle(hero).getPropertyValue("--floor")) / 100;
+  const floorH = r.height * parseFloat(getComputedStyle(hero).getPropertyValue("--floor")) / 100 || 0;
   floorY = r.height - floorH * 0.32;
   world.bounds = { left: 0, top: 0, right: r.width, bottom: floorY };
 }

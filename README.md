@@ -19,13 +19,16 @@ Gooper font files are not committed (see `.gitignore`) until the license confirm
 
 ## Design system
 
-`styles/tokens.css` holds the shared color, type, spacing and edge tokens. Every page links it; nothing hard-codes these values. They are pinned to three reference frames: 390 × 844 (phone), 1024 × 768 (small laptop or landscape tablet) and 1440 × 810 (desktop), and sizes change smoothly between them.
+`styles/tokens.css` holds the shared tokens, taken from the SAMABILA style sheets. Every page links it; nothing hard-codes these values.
 
-- **Spacing:** 4px base. Steps 4, 8, 12, 16, 24, 32, 48, 64, 96 only.
-- **Type:** display 64 to 96 (title), lead 16 to 28 (descriptions), h2 28 (section headings, every size), ui 16 (pills, buttons). Display text sits at line height 1, body text at 1.5.
-- **Edges:** controls pinned to the window edge sit 24px in. The page gutter is 24 on phones and tablets and 64 at 1440. Hero copy is inset 74 / 117 / 145.
-- **Hit areas:** every control is at least 44px, even when it looks smaller (the 18px arrows, the 32px price pill).
-- **Hero:** three fixed layouts measured from the mockups: phone (390 × 844, any portrait window), laptop (1024 × 768, landscape below 1200 wide) and desktop (1440 × 810, 1200 and wider). The window picks one, then the whole layout (copy, type, pouch, bowl, ingredients) scales as one picture to fit and centers. Within a layout nothing moves relative to anything else, so in-between sizes can't break. The hero uses the type sizes of its layout scaled by that factor, rather than the fluid tokens.
+- **Color:** primary red `#E23200`. Secondary yellow `#E69000`, green `#B8C34C`, purple and blue (still blank on the style sheet; purple is sampled from the Pho packet as `#814184` until confirmed). Text black `#231F20`, white `#FBFBFB`, gray `#918F8F`. Each flavor takes one color: Korean red, Chicken yellow, Chicken Lite green, Pho purple.
+- **Gray contrast:** `#918F8F` on white is about 3.2:1, below the 4.5:1 that small text needs. Use it for large text and decoration only.
+- **Type:** headings in Gooper at line height 1.5: H1 32 bold, H2 28 bold, H3 24 bold, H4 20 semibold, H5 18 semibold, H6 16 medium. Text in Aktiv Grotesk: body 14 at 1.6, small 12 at 1.5. Aktiv Grotesk needs a web license before launch; until then it falls back to the system sans.
+- **Hero display:** the hero title and description sit above H1 (96 and 28 on desktop, 64 and 16 on laptop and phone) and scale with the hero layout.
+- **Spacing:** 8px base. Extra small 4, small 8, medium 16, large 32, extra large 64. 24, 48 and 96 are allowed in between (all multiples of 8).
+- **Hit areas:** every control is at least 44px.
+- **Pattern backdrop:** white with large tilted line icons in the flavor color, drifting slowly (`assets/pattern/`). The icons there are stand-ins drawn to match the banners until the original artwork is found.
+- **Hero layouts:** three fixed layouts measured from the mockups: phone (390 × 844, any portrait window), laptop (1024 × 768, landscape below 1200 wide) and desktop (1440 × 810, 1200 and wider). The window picks one, and the whole layout scales as one picture to fit.
 
 ## Tools
 
