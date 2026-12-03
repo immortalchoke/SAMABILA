@@ -5,8 +5,11 @@
 
 function load(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 
-export async function createSpriteRenderer(canvas, base = "sprites/") {
-  const ctx = canvas.getContext("2d");
+// Two layers: floating ingredients (and ones flying off after a flavor switch) draw on the back
+// canvas, between the pouches and the bowl. Everything else (held, dropped, broken) draws on the
+// front canvas, in front of the bowl.
+export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas = null) {
+  let ctx;
   const meta = await (await fetch(`${base}chili.json`)).json();
   const names = [...meta.views.map(v => v.name), meta.split.a, meta.split.b, "chili-shred", ...meta.seeds.map(s => s.name)];
   for (const b of meta.breaks) names.push(b.stem.name, b.tip.name);
@@ -14,11 +17,14 @@ export async function createSpriteRenderer(canvas, base = "sprites/") {
   await Promise.all(names.map(async n => { img[n] = await load(`${base}${n}.webp`); }));
 
   let W = 1, H = 1, dpr = 1;
+  const layers = [canvas, backCanvas].filter(Boolean).map(c => ({ c, ctx: c.getContext("2d") }));
   function resize() {
     const r = canvas.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
-    W = r.width; H = r.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    W = r.width; H = r.height;
+    for (const l of layers) { l.c.width = Math.round(W * dpr); l.c.height = Math.round(H * dpr); }
   }
   new ResizeObserver(resize).observe(canvas); resize();
+  const isBack = b => b.floating || b.flyOff;
 
   // Size in px of an image drawn for a chili whose whole length is L px.
   // Pieces keep their size relative to the whole chili on the sheet; the lengthwise halves
@@ -52,6 +58,11 @@ export async function createSpriteRenderer(canvas, base = "sprites/") {
   }
 
   function draw(bodies, floorY) {
+    const front = backCanvas ? bodies.filter(b => !isBack(b)) : bodies;
+    if (backCanvas) { ctx = layers[1].ctx; drawLayer(bodies.filter(isBack), null); }
+    ctx = layers[0].ctx; drawLayer(front, floorY);
+  }
+  function drawLayer(bodies, floorY) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (floorY) for (const b of bodies) if (b.kind !== "seed" && !b.floating) contactShadow(b, floorY);

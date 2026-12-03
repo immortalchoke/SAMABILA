@@ -46,7 +46,7 @@ function bowlSVG(f) {
 // ---------- physics ----------
 const canvas = document.getElementById("phys");
 let render = { draw() {} };
-createSpriteRenderer(canvas).then(r => { render = r; });
+createSpriteRenderer(canvas, "sprites/", document.getElementById("physBack")).then(r => { render = r; });
 const world = new World();
 // Objects rest on a line inside the floor band (set in CSS as --floor, the floor's share of the height).
 let floorY = 0;
@@ -176,7 +176,7 @@ function setFlavor(id, first = false) {
     else if (el.classList.contains("on")) { el.classList.remove("on"); el.classList.add("out"); setTimeout(() => el.classList.remove("out"), 1000); }
   }
   // previous flavor's ingredients fly up and out; the new flavor's float in from below
-  if (!first) for (const b of world.bodies) if (b.flavor === prev.id && b.floating) { b.floating = false; b.grabbed = false; b.leaving = true; b.vy = -1800 - Math.random() * 600; b.vx *= 0.3; }
+  if (!first) for (const b of world.bodies) if (b.flavor === prev.id && b.floating) { b.floating = false; b.grabbed = false; b.leaving = true; b.flyOff = true; b.vy = -1800 - Math.random() * 600; b.vx *= 0.3; }
   for (let i = 0; i < f.count; i++) {
     const W = world.bounds.right, H = world.bounds.bottom;
     const c = makeChili(W * (0.42 + 0.5 * Math.random()), first ? H * (0.25 + 0.6 * i / f.count) : H + 100 + i * 160, true);
