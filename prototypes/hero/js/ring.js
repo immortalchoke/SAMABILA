@@ -30,16 +30,16 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   //
   // Bags sit on one circle (radius ring) whose center is off to the lower right. The selected
   // pouch sits 60° left of 12 o'clock, its neighbors 24° to either side, nw wide and blurred.
-  const POUCH_ASPECT = 798 / 656, ARC_A = -60 * Math.PI / 180;
+  const POUCH_ASPECT = 798 / 656, ARC_A = -60 * Math.PI / 180;   // pouch sizes as before the corner bowl
   const LAYOUTS = {
-    desktop: { W: 1440, H: 810, maxW: 1340, copy: { x: 146, cy: 0, w: 384, h1: 96, lead: 28 },
-               pouch: { fromRight: 639, dy: -55, h: 280 }, bowl: { w: 1130, fromRight: 105, rimUp: 340 },
-               ring: 894, nw: 140, chili: 175 },
-    laptop:  { W: 1024, H: 768, maxW: 1024, copy: { x: 118, cy: 0, w: 296, h1: 64, lead: 16 },
-               pouch: { fromRight: 484, dy: -23, h: 218 }, bowl: { w: 1180, fromRight: -69, rimUp: 263 },
+    desktop: { W: 1440, H: 810, maxW: 1340, copy: { x: 146, w: 384, h1: 96, lead: 28 },
+               pouch: { fromRight: 656, dy: -49, h: 488 }, bowl: { w: 980, fromRight: 260, rimUp: 330 },
+               ring: 894, nw: 148, chili: 175 },
+    laptop:  { W: 1024, H: 768, maxW: 1024, copy: { x: 118, w: 296, h1: 64, lead: 16 },
+               pouch: { fromRight: 424, dy: 9, h: 373 }, bowl: { w: 800, fromRight: 170, rimUp: 250 },
                ring: 683, nw: 118, chili: 140 },
     phone:   { W: 390, H: 844, copy: { x: 72, top: 112, w: 246, h1: 64, lead: 16 },
-               pouch: { x: 88, up: 244, h: 133 }, bowl: { w: 537, x: 371, rimUp: 154 },
+               pouch: { x: 120, up: 300, h: 288 }, bowl: { w: 500, x: 330, rimUp: 210 },
                ring: 441, nw: 72, chili: 100 },
   };
   const copyEl = hero.querySelector(".copy"), h1El = copyEl.querySelector("h1"),

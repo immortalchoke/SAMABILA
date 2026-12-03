@@ -38,7 +38,7 @@
 
   /* Physics layer: above the bowl, under the copy */
   .phys { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
-  .phys.back { z-index: 2; }            /* floating ingredients: in front of the pouches, behind the bowl */
+  .phys, .phys.back { z-index: 2; }     /* every ingredient: in front of the pouches, always behind the bowl */
 
   /* Copy: hero.js places it and sizes its type from the active layout, so it scales with the images */
   .copy { position: absolute; z-index: 5; left: 0; top: 0; }

@@ -21,7 +21,7 @@ const FLAVORS = [
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
   // blocks are the regular golden ones until multigrain blocks are generated).
   { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles. Ready in 6 minutes.", color: "#B4A178",
-    ingredients: { ramen: 4 }, rim: 0.6, scale: 0.5, alt: "Stack of dried ramen blocks", hint: "Grab a ramen block" },
+    ingredients: { ramen: 4 }, rim: 0.45, scale: 0.75, alt: "Stack of dried ramen blocks", hint: "Grab a ramen block" },
 ];
 // Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
 // Roughly true to life against a 20 cm bowl, with the small ones (star anise, garlic) oversized
@@ -302,7 +302,17 @@ let glove = null;
   gloveEl.innerHTML = POSES.map(p => `<img src="sprites/glove-${p}.webp" alt="" data-pose="${p}">`).join("");
   glove = [...gloveEl.children];
   hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { pointer.inside = true; hero.classList.add("glove-on"); gloveEl.classList.add("on"); gx = e.clientX; gy = e.clientY; } });
-  hero.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !grabbed) { pointer.inside = false; hero.classList.remove("glove-on"); gloveEl.classList.remove("on"); } });
+  const hideGlove = () => { if (grabbed) return; pointer.inside = false; hero.classList.remove("glove-on"); gloveEl.classList.remove("on"); };
+  hero.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideGlove(); });
+  // Inside an embedded frame the "left" event can get lost when the mouse exits fast, leaving the
+  // glove frozen. So also hide it when the pointer is seen outside the hero, or leaves the page.
+  document.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || !pointer.inside) return;
+    const r = hero.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) hideGlove();
+  });
+  document.documentElement.addEventListener("mouseleave", hideGlove);
+  addEventListener("blur", hideGlove);
 }
 let gx = 0, gy = 0, gGrab = 0, gTilt = 0, shownPose = -1;
 
@@ -335,7 +345,10 @@ function placeArrows() {
   // Bowl photo: lined up on its widest row (the rim), pinned to the bottom-right corner.
   bowlWrap.style.width = `${g.bw}px`;
   bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimY}px)`;
-  holeX = g.cx - 0.3 * g.bw;
+  // the hole starts where the bowl's body meets the floor (the wall narrows from the rim to the
+  // foot), so anything past it is already hidden behind the bowl
+  const depth = Math.min(1, (floorY - g.rimY) / (0.49 * g.bw));
+  holeX = g.cx - g.bw * (0.5 - 0.3 * depth) + 20;
   const key = `${g.W}x${g.H}`;
   if (key === lastKey) return;
   lastKey = key;
