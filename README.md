@@ -17,7 +17,7 @@ Gooper font files are not committed (see `.gitignore`) until the license confirm
 
 - `prototypes/hero/`: hero playground. Flavor-colored studio backdrop; the selected pouch floats at the upper left of a bowl (placeholder drawing until real photos); the other flavors sit blurred on a big circle around it. Drag the background, use the edge arrows or the arrow keys to turn it (`js/ring.js`). Korean has chilis cut from a generated character sheet (`sprites/`, drawn by `js/sprites2d.js`): four views swap as they tumble, and a hard hit breaks one, spraying seeds and a skin shred. The cursor is a work glove from a generated sheet that pinches what it holds. Physics is a small 2D engine (`js/physics.js`). Still to come: Chicken and Lite ingredients (vegan: ginger, green onion), the black market bag rack.
 
-- Value props ("SAMABILA is", in `prototypes/hero/`, below the hero): a scroll-driven section (`js/values.js`). Intro with the giant heart dragon and the wordmark, then the first value prop fills the screen, then that red panel shrinks into its card while the rest of the grid scales in around it. Hover, tap or keyboard focus opens a card with the longer text. The dragon and wordmark are vector SVGs traced from the high-res brand PNGs (`tools/trace-png-to-svg.py`).
+- Value props ("SAMABILA is", in `prototypes/hero/`, below the hero): a scroll-driven section (`js/values.js`). The giant heart dragon slides in beside the wordmark; then each value prop takes center stage in turn, and as you scroll the current one shrinks and rolls up into a row of small icons while the next rolls out to center. The row doubles as navigation. The dragon and wordmark are vector SVGs traced from the high-res brand PNGs (`tools/trace-png-to-svg.py`).
 
 ## Design system
 
