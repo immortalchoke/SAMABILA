@@ -27,7 +27,7 @@ Gooper font files are not committed (see `.gitignore`) until the license confirm
 - **Hero display:** the hero title and description sit above H1 (96 and 28 on desktop, 64 and 16 on laptop and phone) and scale with the hero layout.
 - **Spacing:** 8px base. Extra small 4, small 8, medium 16, large 32, extra large 64. 24, 48 and 96 are allowed in between (all multiples of 8).
 - **Hit areas:** every control is at least 44px.
-- **Pattern backdrop:** the flavor color with large tilted white line icons, drifting slowly (`assets/pattern/`): two bowls, the Smile and Ramen dragon logos, and sparkles. The bowls are stand-ins drawn to match the banners until the original artwork is found. Rebuild the tile with `tools/build-pattern-tile.py`.
+- **Pattern backdrop (shelved):** tried in the hero and removed as too busy; kept for other uses. The flavor color with large tilted white line icons, drifting slowly (`assets/pattern/`): two bowls, the Smile and Ramen dragon logos, and sparkles. The bowls are stand-ins drawn to match the banners until the original artwork is found. Rebuild the tile with `tools/build-pattern-tile.py`.
 - **Hero layouts:** three fixed layouts measured from the mockups: phone (390 × 844, any portrait window), laptop (1024 × 768, landscape below 1200 wide) and desktop (1440 × 810, 1200 and wider). The window picks one, and the whole layout scales as one picture to fit.
 
 ## Tools

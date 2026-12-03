@@ -13,17 +13,9 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--white); color: var(--ink); font-family: "Gooper", "Fraunces", Georgia, serif; }
 
-  /* Backdrop: the flavor color, with big tilted white line icons drifting slowly, like the
-     SAMABILA banners inverted. The background follows --bg and fades between flavors. */
+  /* Backdrop: the flavor color, fading between flavors, under a cinematic vignette. */
   .hero { position: relative; user-select: none; -webkit-user-select: none; height: 100vh; height: 100svh; min-height: 480px;
           overflow: hidden; touch-action: pan-y; background: var(--bg); transition: --bg .8s ease; }
-  .pattern { position: absolute; inset: -60%; z-index: 0; pointer-events: none; background: var(--white); opacity: .16;
-             --tile: 1100px; transform: rotate(-10deg);
-             -webkit-mask: url("../../assets/pattern/tile.svg") 0 0 / var(--tile) var(--tile) repeat;
-                     mask: url("../../assets/pattern/tile.svg") 0 0 / var(--tile) var(--tile) repeat;
-             animation: drift 70s linear infinite; }
-  @keyframes drift { to { -webkit-mask-position: var(--tile) calc(-1 * var(--tile)); mask-position: var(--tile) calc(-1 * var(--tile)); } }
-  @media (prefers-reduced-motion: reduce) { .pattern { animation: none; } }
   /* Cinematic vignette over the backdrop (under the pouches): the flavor color darkens toward the
      edges and corners, and a soft pool of light sits behind the pouch and bowl. */
   .vignette { position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -52,7 +44,10 @@
 
   /* Copy: hero.js places it and sizes its type from the active layout, so it scales with the images */
   .copy { position: absolute; z-index: 5; left: 0; top: 0; }
-  .copy h1 { margin: 0; font-weight: 600; line-height: var(--leading-display); letter-spacing: -.01em; }
+  /* Title: white with a black outline, like the wordmark's outlined colorways. The stroke is
+     painted behind the fill, so only its outer half shows and the letters keep their weight. */
+  .copy h1 { margin: 0; font-weight: 600; line-height: var(--leading-display); letter-spacing: 0;
+             color: var(--white); -webkit-text-stroke: .1em var(--ink); paint-order: stroke fill; }
   .sub { margin: 0; font-weight: 500; line-height: var(--leading-body); }
   /* the price pill is the shop link; screen readers hear "Shop Korean, $14.99" */
   .cta { display: inline-flex; align-items: center; padding: 0 .75em; border-radius: 99px; border: var(--pill-border) solid var(--ink);
@@ -82,7 +77,6 @@
 </head>
 <body>
 <section class="hero" id="hero" aria-label="SAMABILA flavors. Use the left and right arrow keys to change flavor." tabindex="0">
-  <div class="pattern" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
   <div class="pouches" id="pouches"></div>
   <div class="bowls" id="bowls"></div>
