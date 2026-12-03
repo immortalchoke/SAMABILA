@@ -65,9 +65,9 @@ export function initValues(root) {
   // ---------- stepping ----------
   // Inside the section, scrolling doesn't scrub: any scroll forward (or back) commits to the next
   // (or previous) step right away, and c then glides there on its own clock with a strong ease.
-  // The page is held at that step's resting scroll spot while it plays (invisible: the stage is
-  // sticky), and a new step needs a fresh scroll gesture, so a trackpad's momentum can't skip
-  // through several props at once. Past the first and last steps, scrolling is normal.
+  // The page is held at that step's resting scroll spot while it plays, plus a short cooldown
+  // (invisible: the stage is sticky), so a trackpad's momentum can't skip through several props.
+  // Past the first and last steps, scrolling is normal.
   const span = () => root.offsetHeight - innerHeight;
   const DUR = 0.95;                                         // seconds per step
   // ease-in-out with a long, soft landing (cubic-bezier(.7, 0, .2, 1) shape)
@@ -76,14 +76,16 @@ export function initValues(root) {
     const top = root.getBoundingClientRect().top + scrollY;
     return top + (k + 1.5) / (N + 1) * span();
   }
-  let k = -1, tween = null, lastInput = 0, holding = false;
+  const COOLDOWN = 250;                                    // ms after a step lands before the next can start
+  let k = -1, tween = null, holdUntil = 0;
+  const holding = () => tween || performance.now() < holdUntil;
   let c = -1, visible = false, raf = 0;
   function go(to) {
     to = Math.max(-1, Math.min(N - 1, to));
     if (to === k && !tween) return;
     tween = { from: c, to, t0: performance.now(), g: 0 };
     k = to;
-    holding = true;
+    holdUntil = performance.now() + DUR * 1000 + COOLDOWN;
     scrollTo({ top: restTop(k), behavior: "instant" });
     tick();
   }
@@ -92,14 +94,15 @@ export function initValues(root) {
     const y = scrollY, dir = Math.sign(y - lastY);
     lastY = y;
     const r = root.getBoundingClientRect(), inside = r.top <= 1 && r.bottom >= innerHeight - 1;
-    if (!inside) { wasInside = false; holding = false; tween = null; k = r.top > 0 ? -1 : N - 1; c = k; return; }
+    if (!inside) { wasInside = false; holdUntil = 0; tween = null; k = r.top > 0 ? -1 : N - 1; c = k; return; }
     if (!wasInside) {
       // just arrived: rest on the first step (the intro, from above) or the last (from below),
       // and wait for a fresh gesture before moving on
-      wasInside = true; holding = true; lastY = scrollY;
+      wasInside = true; holdUntil = performance.now() + 400; lastY = scrollY;
+      scrollTo({ top: restTop(k), behavior: "instant" });
       return;
     }
-    if (holding) {
+    if (holding()) {
       // mid-step, or the same gesture still going: stay put on this step's spot
       if (Math.abs(y - restTop(k)) > 2) scrollTo({ top: restTop(k), behavior: "instant" });
       lastY = scrollY;
@@ -110,16 +113,6 @@ export function initValues(root) {
     if ((dir > 0 && k === N - 1) || (dir < 0 && k === -1)) return;
     go(k + dir);
   }, { passive: true });
-  // a fresh gesture is one that starts after a short pause in input, once the step has played
-  const input = () => {
-    const now = performance.now(), gap = now - lastInput;
-    lastInput = now;
-    if (holding && !tween && gap > 180) holding = false;
-  };
-  addEventListener("wheel", input, { passive: true });
-  addEventListener("touchstart", () => { lastInput = 0; input(); }, { passive: true });
-  addEventListener("keydown", e => { if (/Arrow|Page|Space| /.test(e.key)) { lastInput = 0; input(); } });
-  setInterval(() => { if (holding && !tween && performance.now() - lastInput > 220) holding = false; }, 60);
   // clicking a small icon goes straight to that prop
   slots.forEach((sl, i) => sl.addEventListener("click", () => go(i)));
 
