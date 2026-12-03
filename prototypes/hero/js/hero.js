@@ -8,12 +8,20 @@ import { createRing } from "./ring.js";
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
 // as a share of its image height, so they all line up on the same rim line.
 const FLAVORS = [
-  { id: "korean", name: "Korean", sub: "Medium beef flavor. Vegan and gluten free.", color: "#E23200",
+  { id: "korean", name: "Korean", sub: "Medium beef flavor. Vegan and gluten free. Instant ramen seasoning.", color: "#E23200",
     ingredients: { chili: 3, ramen: 1 }, rim: 0.3845, hint: "Grab a chili" },
-  { id: "chicken", name: "Chicken", sub: "Mild chicken flavor. Vegan and gluten free.", color: "#E69000",
+  { id: "chicken", name: "Chicken", sub: "Mild chicken flavor. Vegan and gluten free. Instant ramen seasoning.", color: "#E69000",
     ingredients: { shiitake: 1, "green-onion": 1, ginger: 1, ramen: 1 }, rim: 0.312, hint: "Grab a mushroom" },
-  { id: "lite", name: "Chicken Lite", sub: "Chicken flavor, 35% less sodium. Vegan and gluten free.", color: "#B8C34C",
+  { id: "lite", name: "Chicken Lite", sub: "Chicken flavor, 35% less sodium. Vegan and gluten free. Instant ramen seasoning.", color: "#B8C34C",
     ingredients: { lime: 1, garlic: 1, ginger: 1, ramen: 1 }, rim: 0.3291, hint: "Grab a lime" },
+  // Placeholder pouches for these two until real photos exist. "Pho" without the Vietnamese
+  // diacritic for now: Gooper has no ở glyph. Purple is dark, so this one uses white body text.
+  { id: "pho", name: "Pho", sub: "Viet beef pho broth. Vegan and gluten free. Instant ramen seasoning.", color: "#814184", dark: true,
+    ingredients: { "star-anise": 2, cilantro: 1, lime: 1 }, rim: 0.353, hint: "Grab a star anise" },
+  // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
+  // blocks are the regular golden ones until multigrain blocks are generated).
+  { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles. Ready in 6 minutes.", color: "#B4A178",
+    ingredients: { ramen: 4 }, rim: 0.6, scale: 0.7, alt: "Stack of dried ramen blocks", hint: "Grab a ramen block" },
 ];
 // Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
 // Roughly true to life against a 20 cm bowl, with the small ones (star anise, garlic) oversized
@@ -29,8 +37,8 @@ const fine = matchMedia("(pointer: fine)").matches;
 const pouchWrap = document.getElementById("pouches"), bowlWrap = document.getElementById("bowls");
 const bowlEls = {};
 for (const f of FLAVORS) {
-  const b = document.createElement("div"); b.className = "bowl"; b.style.setProperty("--rim", f.rim);
-  b.innerHTML = `<img src="bowls/${f.id}.webp" alt="Bowl of ramen made with SAMABILA ${f.name} seasoning">`;
+  const b = document.createElement("div"); b.className = "bowl"; b.style.setProperty("--rim", f.rim); b.style.setProperty("--s", f.scale ?? 1);
+  b.innerHTML = `<img src="bowls/${f.id}.webp" alt="${f.alt ?? `Bowl of ramen made with SAMABILA ${f.name} seasoning`}">`;
   bowlWrap.append(b); bowlEls[f.id] = b;
 }
 
@@ -194,6 +202,7 @@ hero.addEventListener("keydown", e => {
 
 function showFlavor(f) {
   hero.style.setProperty("--bg", f.color);
+  hero.classList.toggle("dark", !!f.dark);
   document.getElementById("flavorName").textContent = f.name;
   document.getElementById("flavorSub").textContent = f.sub;
   document.getElementById("ctaName").textContent = `Shop ${f.name}, `;

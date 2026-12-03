@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 from scipy import ndimage as ndi
 
-LENGTH = 400                      # longest side of the biggest whole view, in output pixels
+LENGTH = int(__import__("os").environ.get("LENGTH", 400))                     # longest side of the biggest whole view, in output pixels
 
 
 def background(img):
