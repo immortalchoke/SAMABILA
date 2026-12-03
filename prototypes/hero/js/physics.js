@@ -173,7 +173,7 @@ export class World {
   pick(x, y, slack = 12) {
     let best = null, bestD = Infinity;
     for (let i = this.bodies.length - 1; i >= 0; i--) {
-      const b = this.bodies[i]; if (b.dead || b.kind === "seed") continue;
+      const b = this.bodies[i]; if (b.dead || b.kind === "seed" || b.exit || b.leaving) continue;
       const [p0, p1] = b.ends();
       const [, q] = segSeg([x, y], [x, y], p0, p1);
       const d = Math.hypot(x - q[0], y - q[1]) - b.r;

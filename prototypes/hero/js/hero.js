@@ -94,7 +94,7 @@ function keep(b) {
 }
 keep.trim = () => {
   pile = pile.filter(x => !x.dead && !x.leaving && !x.floating);
-  while (pile.length > PILE_MAX) { const old = pile.shift(); if (!old.grabbed) old.leaving = true; }
+  while (pile.length > PILE_MAX) { const old = pile.shift(); if (!old.grabbed) old.sweep = true; }
 };
 
 let litter = [];
@@ -136,10 +136,10 @@ function breakChili(b, nx, ny, px, py, speed) {
       flavor: b.flavor, vx: nx * 400 + rand(-200, 200), vy: ny * 400 - 300, w: rand(-10, 10), roll: 0, rollV: rand(-20, 20), restitution: 0.1, friction: 0.9 })));
   }
   // keep the scene light: cap the loose bits
-  litter = litter.filter(x => !x.dead && !x.leaving);
+  litter = litter.filter(x => !x.dead && !x.leaving && !x.sweep);
   const shreds = litter.filter(x => x.kind === "shred");          // shreds are big: keep only a few
-  for (let i = 0; i < shreds.length - 6; i++) shreds[i].leaving = true;
-  while (litter.length > 140) litter.shift().dead = true;
+  for (let i = 0; i < shreds.length - 6; i++) shreds[i].sweep = true;
+  while (litter.length > 140) litter.shift().sweep = true;
 }
 
 // Any other ingredient: one of its sheet's break patterns, laid out as on the sheet and flying
@@ -174,7 +174,7 @@ function breakWhole(b, nx, ny, speed) {
       w: rand(-12, 12), roll: rand(0, 6), rollV: rand(-30, 30), restitution: 0.2, friction: 0.8 })));
   }
   litter = litter.filter(x => !x.dead && !x.leaving);
-  while (litter.length > 140) litter.shift().dead = true;
+  while (litter.length > 140) litter.shift().sweep = true;
 }
 
 world.onImpact = (b, speed, nx, ny, px, py) => {
@@ -286,7 +286,7 @@ function turnCopy(f, dir) {
   });
 }
 
-let liveIndex = 0;
+let liveIndex = 0, liveDir = 1;
 function showFlavor(f) {
   hero.style.setProperty("--bg", f.color);
   hero.classList.toggle("dark", !!f.dark);
@@ -294,6 +294,7 @@ function showFlavor(f) {
   const prev = liveIndex; liveIndex = FLAVORS.indexOf(f);
   let dir = 1;
   try { dir = ring.offsetOf(prev) > 0 ? -1 : 1; } catch { /* ring not built yet (first paint) */ }
+  liveDir = dir;
   turnCopy(f, dir);
 }
 
@@ -303,7 +304,18 @@ function setFlavor(id, first = false) {
   showFlavor(f);
   document.getElementById("announce").textContent = `${f.name} selected`;
   // previous flavor's ingredients fly up and out; the new flavor's float in from below
-  if (!first) for (const b of world.bodies) if (b.flavor === prev.id && b.floating) { b.floating = false; b.grabbed = false; b.leaving = true; b.flyOff = true; b.vy = -1800 - Math.random() * 600; b.vx *= 0.3; }
+  if (!first) {
+    const dir = liveDir;
+    let k = 0;
+    for (const b of world.bodies) if (b.flavor === prev.id && b.floating) {
+      // a scripted exit: up and off the top, drifting the way the ring turned
+      b.flyOff = true; b.grabbed = false;
+      const size = (b.hl || 0) + b.r;
+      b.exit = { x0: b.x, y0: b.y, a0: b.a, t: -k++ * 0.05,
+        x1: b.x - dir * world.bounds.right * (0.15 + 0.1 * Math.random()), y1: -size * 2 - 60,
+        spin: (Math.random() - 0.5) * 3, dur: 0.75 + Math.random() * 0.2 };
+    }
+  }
   const list = Object.entries(f.ingredients).flatMap(([ing, n]) => Array(n).fill(ing)).sort(() => Math.random() - 0.5);
   list.forEach((ing, i) => {
     const H = world.bounds.bottom;
@@ -571,7 +583,18 @@ function frame(t) {
     if (t || b.hov) b.hov = (b.hov || 0) + (t - (b.hov || 0)) * (1 - Math.pow(1e-7, dt));   // about 0.06 s
   }
   for (const b of world.bodies) {
-    if (b.leaving) { b.alpha = Math.max(0, (b.alpha ?? 1) - dt * (b.sinking ? 5 : 1.5)); if (b.alpha <= 0 || b.y < -300) b.dead = true; }
+    // only things already hidden behind the bowl (sinking into the hole) fade; nothing in view does
+    if (b.sinking) { b.alpha = Math.max(0, (b.alpha ?? 1) - dt * 5); if (b.alpha <= 0) b.dead = true; }
+    // flavor change: eased flight off the top. Ease-in-back: it dips a touch, then speeds away.
+    if (b.exit) {
+      const e = b.exit; e.t += dt;
+      const p = Math.min(1, Math.max(0, e.t / e.dur)), c = 1.6, q = p * p * ((c + 1) * p - c);
+      b.x = e.x0 + (e.x1 - e.x0) * q; b.y = e.y0 + (e.y1 - e.y0) * q; b.a = e.a0 + e.spin * q;
+      b.vx = b.vy = b.w = 0;
+      if (p >= 1) b.dead = true;
+    }
+    // over the floor cap: the oldest pieces get swept along the floor into the hole behind the bowl
+    if (b.sweep && !b.grabbed && !b.sinking) { b.vx = Math.max(b.vx, 650); if (b.y < floorY - 200) b.vy = Math.max(b.vy, 200); }
   }
   render.draw(world.bodies, floorY);
   ring.update(dt);
