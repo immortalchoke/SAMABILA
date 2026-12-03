@@ -72,10 +72,28 @@ export function initValues(root) {
     return i + ease(seg(raw - i, HOLD, MOVE_END));
   }
   // clicking a small icon: scroll to the middle of that prop's resting time
-  slots.forEach((s, i) => s.addEventListener("click", () => {
-    const raw = i + HOLD / 2, top = root.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + (raw + 1) / N * span(), behavior: "smooth" });
-  }));
+  slots.forEach((s, i) => s.addEventListener("click", () => { snapping = true; scrollTo({ top: restTop(i), behavior: "smooth" }); }));
+
+  // Magnet: when scrolling stops partway through a change, glide to the nearest resting point
+  // (a prop at center stage, or the intro), so you never land mid-transition.
+  let snapping = false, settleTimer = 0;
+  function restTop(k) {                                     // scroll position where c rests at k
+    const top = root.getBoundingClientRect().top + scrollY;
+    return top + (k + 1 + (k === N - 1 ? 0 : HOLD / 2)) / N * span();
+  }
+  function magnet() {
+    const r = root.getBoundingClientRect(), p = -r.top / Math.max(1, span());
+    if (snapping || p <= 0 || p >= 1) return;
+    const k = Math.round(c);
+    if (Math.abs(c - k) < 0.002) return;                    // already resting
+    snapping = true;
+    scrollTo({ top: restTop(k), behavior: "smooth" });
+  }
+  const settle = () => { clearTimeout(settleTimer); settleTimer = setTimeout(magnet, 140); };
+  addEventListener("scroll", settle, { passive: true });
+  addEventListener("scrollend", () => { snapping = false; settle(); });
+  addEventListener("wheel", () => { snapping = false; }, { passive: true });
+  addEventListener("touchstart", () => { snapping = false; }, { passive: true });
 
   // little hearts floating off the right whisker heart while the intro shows
   let c = -1, visible = false, raf = 0;
@@ -115,7 +133,15 @@ export function initValues(root) {
     introCopy.style.transform = `translateX(${-tOut * 60}px)`;   // (its CSS "translate" does the centering)
     dragonMove.style.transform = `translateX(${-tOut * 70}%)`;
     root.querySelector(".v-intro").style.visibility = tOut >= 1 ? "hidden" : "visible";
-    row.style.opacity = clamp(c + 1);
+    // the row's other icons roll in from the right as the first prop arrives, one after another
+    const tRow = c + 1;
+    slots.forEach((sl, i) => {
+      if (i === 0) return;                                  // the first one grows out of center stage
+      const t = ease(seg(tRow, 0.15 + i * 0.07, 0.55 + i * 0.07));
+      sl.style.transform = `translateX(${(1 - t) * 55}vw)`;
+      sl.querySelector("img").style.rotate = `${(1 - t) * 540}deg`;
+      sl.dataset.enter = t.toFixed(3);
+    });
 
     // each prop: d = 0 at center stage, -1 rolled up into its spot (done), +1 still in its spot
     props.forEach((pr, i) => {
@@ -133,7 +159,8 @@ export function initValues(root) {
       texts[i].style.visibility = tt < 1 ? "visible" : "hidden";
       // its small spot: hidden while the big icon is in flight, "selected" while it's center stage
       const sl = slots[i];
-      sl.style.opacity = a < 0.15 ? 1 - seg(a, 0.05, 0.15) : seg(a, 0.85, 1);
+      const enter = i === 0 ? 1 : +(sl.dataset.enter ?? 1);
+      sl.style.opacity = (a < 0.15 ? 1 - seg(a, 0.05, 0.15) : seg(a, 0.85, 1)) * (i === 0 ? clamp(c + 1) : enter);
       sl.classList.toggle("on", a < 0.5);
       if (a < 0.5) sl.setAttribute("aria-current", "true"); else sl.removeAttribute("aria-current");
     });
