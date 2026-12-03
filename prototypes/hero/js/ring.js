@@ -25,16 +25,21 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   // to "contain". Copy, type, pouch, bowl and ingredients all scale by the same factor k, so
   // nothing can collide or squeeze at in-between sizes.
   //
-  // Bags: they sit on one circle whose radius is 3.2 × the pouch height. The selected pouch sits
-  // 60° left of 12 o'clock, its neighbors 24° to either side, and is 1.55 × a neighbor's size.
-  const SELECTED = 1.55, POUCH_ASPECT = 798 / 656, ARC_A = -60 * Math.PI / 180, ARC_R = 3.2;
+  // Real-world scale: the pouch holds 5 oz (145 g), so it's about 15 × 18 cm; a ramen bowl is
+  // about 20 cm across. The pouch stands a little behind the bowl, so its height is set to 0.8 ×
+  // the bowl's width. Swap in measured sizes when we have them.
+  //
+  // Bags: they sit on one circle (radius ring, in layout pixels) whose center is off to the lower
+  // right. The selected pouch sits 60° left of 12 o'clock, its neighbors 24° to either side. The
+  // neighbors stay small (nw wide), as in the mockups, and blurred.
+  const POUCH_ASPECT = 798 / 656, ARC_A = -60 * Math.PI / 180, POUCH_PER_BOWL = 0.8;
   const LAYOUTS = {
     desktop: { W: 1440, H: 810, copy: { x: 146, y: 405, center: true, w: 384, h1: 96, lead: 28 },
-               pouch: { h: 285, x: 797, y: 352 }, bowl: { w: 610, x: 1117, rim: 300 }, arrowY: 405, chili: 175 },
+               pouch: { x: 784, y: 356 }, bowl: { w: 610, x: 1117, rim: 340 }, ring: 894, nw: 148, arrowY: 405, chili: 175 },
     laptop:  { W: 1024, H: 768, copy: { x: 118, y: 384, center: true, w: 296, h1: 64, lead: 16 },
-               pouch: { h: 218, x: 536, y: 361 }, bowl: { w: 466, x: 785, rim: 320 }, arrowY: 384, chili: 130 },
+               pouch: { x: 600, y: 393 }, bowl: { w: 466, x: 785, rim: 380 }, ring: 683, nw: 118, arrowY: 384, chili: 130 },
     phone:   { W: 390, H: 844, copy: { x: 72, y: 505, center: false, w: 246, h1: 64, lead: 16 },
-               pouch: { h: 134, x: 84, y: 223 }, bowl: { w: 288, x: 242, rim: 205 }, arrowY: 611, chili: 100 },
+               pouch: { x: 106, y: 235 }, bowl: { w: 288, x: 242, rim: 240 }, ring: 441, nw: 72, arrowY: 611, chili: 100 },
   };
   const copyEl = hero.querySelector(".copy"), h1El = copyEl.querySelector("h1"),
         subEl = copyEl.querySelector(".sub"), ctaEl = copyEl.querySelector(".cta");
@@ -54,11 +59,12 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
     ctaEl.style.fontSize = `${Math.max(12, 16 * k)}px`;
     ctaEl.style.height = `${Math.max(26, 32 * k)}px`;
     ctaEl.style.marginTop = `${24 * k}px`;
-    const pouchH = L.pouch.h * k;
-    const pw = pouchH / POUCH_ASPECT / SELECTED;                 // width of a bag that isn't selected
-    geo = { W, H, k, name, arrowY: Y(L.arrowY), pw, bw: L.bowl.w * k, cx: X(L.bowl.x), rimTop: Y(L.bowl.rim),
+    const pouchH = L.bowl.w * POUCH_PER_BOWL * k;
+    const pw = pouchH / POUCH_ASPECT;                            // the selected pouch's width
+    const sel = pw / (L.nw * k);                                 // how much bigger it is than a neighbor
+    geo = { W, H, k, name, arrowY: Y(L.arrowY), pw, sel, bw: L.bowl.w * k, cx: X(L.bowl.x), rimTop: Y(L.bowl.rim),
             bagX: X(L.pouch.x), bagY: Y(L.pouch.y), chili: L.chili * k };
-    geo.arcR = ARC_R * pouchH; geo.arcA = ARC_A;
+    geo.arcR = L.ring * k; geo.arcA = ARC_A;
     geo.gap = geo.arcR * STEP;                                   // drag distance for one bag
     geo.ox = geo.bagX - geo.arcR * Math.sin(ARC_A);             // circle center, lower right
     geo.oy = geo.bagY + geo.arcR * Math.cos(ARC_A);
@@ -71,7 +77,7 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
       const d = mod(k - rot + slots / 2, slots) - slots / 2;       // slots from the center, wrapping round
       const far = Math.min(1, Math.abs(d));
       const near = Math.pow(1 - far, 2);
-      const s = 1 + (SELECTED - 1) * near;
+      const s = 1 / geo.sel + (1 - 1 / geo.sel) * near;          // full size when selected
       const a = geo.arcA + d * STEP;                                // angle on the rotary
       const x = geo.ox + geo.arcR * Math.sin(a), y = geo.oy - geo.arcR * Math.cos(a);
       const m = geo.pw * 1.5;
