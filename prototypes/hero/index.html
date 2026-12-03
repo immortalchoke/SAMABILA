@@ -37,6 +37,7 @@
 
   /* Physics layer: above the bowl, under the copy */
   .phys { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+  .steam { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }  /* over the bowls, under the copy */
   .phys, .phys.back { z-index: 2; }     /* every ingredient: in front of the pouches, always behind the bowl */
 
   /* Copy: hero.js places the block; type is fluid (tokens.css). A name too long for its column
@@ -87,6 +88,7 @@
   <div class="bowls" id="bowls"></div>
   <canvas class="phys back" id="physBack" aria-hidden="true"></canvas>
   <canvas class="phys" id="phys" aria-hidden="true"></canvas>
+  <canvas class="steam" id="steam" aria-hidden="true"></canvas>
   <button class="ring-arrow" id="prevFlavor" type="button" aria-label="Previous flavor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button class="ring-arrow" id="nextFlavor" type="button" aria-label="Next flavor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <p class="sr-only" id="announce" aria-live="polite"></p>

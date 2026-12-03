@@ -3,6 +3,7 @@
 import { World, Body } from "./physics.js";
 import { createSpriteRenderer } from "./sprites2d.js";
 import { createRing } from "./ring.js";
+import { createSteam } from "./steam.js";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -21,7 +22,7 @@ const FLAVORS = [
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
   // blocks are the regular golden ones until multigrain blocks are generated).
   { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles. Ready in 6 minutes.", color: "#B4A178",
-    ingredients: { ramen: 4 }, rim: 0.45, scale: 0.75, phoneDx: -50, alt: "Stack of dried ramen blocks" },
+    ingredients: { ramen: 4 }, rim: 0.45, scale: 0.75, phoneDx: -50, steam: false, alt: "Stack of dried ramen blocks" },
 ];
 // Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
 // Roughly true to life against a 20 cm bowl, with the small ones (star anise, garlic) oversized
@@ -191,7 +192,7 @@ let current = FLAVORS[0];
 const ring = createRing({
   hero, wrap: pouchWrap, flavors: FLAVORS.map(f => ({ front: `packets/${f.id}-front.webp` })),
   onLive: i => showFlavor(FLAVORS[i]),
-  onSettle: i => setFlavor(FLAVORS[i].id),
+  onSettle: i => { setFlavor(FLAVORS[i].id); steam?.puff(); },
 });
 document.getElementById("prevFlavor").addEventListener("click", () => ring.by(-1));
 document.getElementById("nextFlavor").addEventListener("click", () => ring.by(1));
@@ -298,6 +299,7 @@ let hovered = null;
 hero.addEventListener("pointermove", e => {
   const [x, y] = local(e);
   hovered = e.pointerType === "mouse" && !grabbed && !ring.dragging ? world.pick(x, y, 6) : null;
+  steam?.pointer(x, y, performance.now());
   if (hovered && hovered.kind === "seed") hovered = null;
   pointer.x = e.clientX; pointer.y = e.clientY;
   if (ring.dragging) ring.move(e.clientX, e.clientY);
@@ -346,7 +348,7 @@ let glove = null;
   glove = [...gloveEl.children];
   hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { pointer.inside = true; hero.classList.add("glove-on"); gloveEl.classList.add("on"); gx = e.clientX; gy = e.clientY; } });
   const hideGlove = () => { if (grabbed) return; pointer.inside = false; hero.classList.remove("glove-on"); gloveEl.classList.remove("on"); };
-  hero.addEventListener("pointerleave", e => { hovered = null; if (e.pointerType === "mouse") hideGlove(); });
+  hero.addEventListener("pointerleave", e => { hovered = null; steam?.pointerOut(); if (e.pointerType === "mouse") hideGlove(); });
   // Inside an embedded frame the "left" event can get lost when the mouse exits fast, leaving the
   // glove frozen. So also hide it when the pointer is seen outside the hero, or leaves the page.
   document.addEventListener("pointermove", e => {
@@ -397,6 +399,7 @@ function placeArrows() {
   // next one comes in from the right and a little up (further away, so a bit smaller); the
   // current one swings out to the lower left (toward you, so a bit bigger), along an oval.
   // No fading: one step away, each bowl is fully off screen.
+  const steamBowls = [];
   FLAVORS.forEach((f, i) => {
     const d = Math.max(-1.3, Math.min(1.3, ring.offsetOf(i))), el = bowlEls[f.id];
     const vis = Math.abs(d) < 1.2;
@@ -404,9 +407,13 @@ function placeArrows() {
     if (!vis) return;
     const x = d > 0 ? d * 0.95 * g.bw : d * 1.25 * g.bw;
     const y = d > 0 ? (-0.16 * d + 0.05 * d * d) * g.bw : (-0.95 * d - 0.1 * d * d) * g.bw;
-    el.style.transform = `translate(${x}px, ${y}px) scale(${1 - (d > 0 ? 0.1 : 0.15) * d}) rotate(${-4 * d}deg)`;
+    const sc = 1 - (d > 0 ? 0.1 : 0.15) * d;
+    el.style.transform = `translate(${x}px, ${y}px) scale(${sc}) rotate(${-4 * d}deg)`;
     el.style.zIndex = Math.round(10 - Math.abs(d) * 4);
+    // steam rides along with every hot bowl on screen (not the dry noodle stack)
+    if (f.steam !== false) steamBowls.push({ x: g.cx + x, y: g.rimY + y, w: g.bw * sc, a: Math.max(0, 1 - Math.abs(d) * 0.8) });
   });
+  steam?.setBowls(steamBowls);
   // the hole starts where the bowl's body meets the floor (the wall narrows from the rim to the
   // foot), so anything past it is already hidden behind the bowl
   const depth = Math.min(1, (floorY - g.rimY) / (0.49 * g.bw));
@@ -454,6 +461,10 @@ function knockouts() {
     }
   }
 }
+
+// ---------- steam ----------
+let steam = null, steamTime = 0;
+try { steam = createSteam(document.getElementById("steam")); } catch (err) { console.warn("steam off:", err); }
 
 // ---------- the hole ----------
 // An invisible hole on the floor behind the bowl, in the bottom-right corner: anything resting or
@@ -513,6 +524,7 @@ function frame(t) {
     gloveEl.style.transformOrigin = `${gEase.ax * 100}% ${gEase.ay * 100}%`;
     gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * gEase.ax}px, ${gy - gloveEl.offsetHeight * gEase.ay}px) scaleX(${sx}) rotate(${gEase.rot}deg)`;
   }
+  if (steam) { if (!still) steamTime += dt; steam.frame(steamTime + 20, still ? 0 : dt); }
   raf = requestAnimationFrame(frame);
 }
 new IntersectionObserver(([e]) => {
