@@ -136,12 +136,12 @@
                   width: min(48vw, 92vw - max(43vw, calc(var(--dw) * .44 + 2vw))); }
   .v-intro-copy h2 { margin: 0; line-height: 0; }
   .v-intro-copy h2 img { width: 100%; height: auto; }
-  .v-intro-copy p { margin: var(--space-m) 0 0; font-size: var(--hero-lead); line-height: var(--leading-body); max-width: 30em; }
+  .v-intro-copy p { margin: min(var(--space-m), 2.5vw) 0 0; font-size: min(var(--hero-lead), max(13px, 3.6vw)); line-height: var(--leading-body); max-width: 30em; }
   /* the row of small icons at the top: progress and navigation */
-  .v-row { position: absolute; z-index: 2; left: 50%; top: calc(64 * var(--u)); translate: -50% 0; display: flex; gap: calc(28 * var(--u)); }
-  .v-slot { display: flex; flex-direction: column; align-items: center; gap: var(--space-s); width: calc(110 * var(--u)); padding: 0;
+  .v-row { position: absolute; z-index: 2; left: 50%; top: max(5svh, calc(64 * var(--u))); translate: -50% 0; display: flex; gap: max(4px, calc(28 * var(--u))); }
+  .v-slot { display: flex; flex-direction: column; align-items: center; gap: var(--space-s); width: max(48px, calc(110 * var(--u))); padding: 0;
             border: 0; background: none; font: inherit; color: var(--white); cursor: pointer; }
-  .v-slot img { width: calc(64 * var(--u)); height: calc(64 * var(--u)); opacity: .4; transition: opacity .25s ease, scale .25s ease; }
+  .v-slot img { width: max(38px, calc(64 * var(--u))); height: max(38px, calc(64 * var(--u))); opacity: .4; transition: opacity .25s ease, scale .25s ease; }
   .v-slot span { font-size: var(--small, 12px); font-size: 12px; font-weight: 600; opacity: .55; transition: opacity .25s ease; white-space: nowrap; }
   .v-slot:hover img, .v-slot:focus-visible img { opacity: .75; scale: 1.08; }
   .v-slot.on img, .v-slot.on span { opacity: 1; }
@@ -149,22 +149,15 @@
   .v-slot:focus-visible img { outline: 2px solid var(--white); outline-offset: 3px; border-radius: 50%; }
   /* center stage: big icon left, title and text right */
   .v-center { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-  .v-big { position: absolute; left: calc(23vw - 17.25svh); top: calc(52svh - 17.25svh); width: 34.5svh; height: 34.5svh; will-change: transform; }
-  .v-text { position: absolute; left: 43vw; top: 52svh; transform: translateY(-50%); width: min(42vw, 640px); }
-  .v-text h3 { margin: 0; font-size: var(--hero-title); line-height: 1; font-weight: 600; }
-  .v-text p { margin: var(--space-m) 0 0; font-size: var(--hero-lead); line-height: var(--leading-body); }
-  /* phones and portrait windows: dragon on top, copy below; prop stacked; labels hidden */
-  @media (max-aspect-ratio: 1 / 1) {
-    .v-stage { --u: min(calc(100vw / 640), calc(100svh / 1240)); }
-    .v-stage { --dw: min(210vw, 82svh); }   /* phones: keeps the dragon above the copy */
-    .v-dragon { left: calc(var(--dw) * -.48); top: 4vw; translate: -60% 0; }
-    .v-dragon.in { translate: 0 0; }
-    .v-intro-copy { left: 8vw; top: auto; bottom: 14svh; translate: none; width: 84vw; }
-    .v-row { gap: calc(10 * var(--u)); top: 5svh; }
-    .v-slot { width: calc(84 * var(--u)); }
+  /* center stage: sized from the height on wide windows, from the width on narrow ones */
+  .v-center { --big: min(34.5svh, 30vw); }
+  .v-big { position: absolute; left: calc(23vw - var(--big) / 2); top: calc(52svh - var(--big) / 2); width: var(--big); height: var(--big); will-change: transform; }
+  .v-text { position: absolute; left: 43vw; top: 52svh; transform: translateY(-50%); width: min(50vw, 640px); }
+  .v-text h3 { margin: 0; font-size: min(var(--hero-title), 8.5vw); line-height: 1; font-weight: 600; }
+  .v-text p { margin: min(var(--space-m), 2.5vw) 0 0; font-size: min(var(--hero-lead), max(13px, 3.6vw)); line-height: var(--leading-body); }
+  /* Phones keep the same side-by-side layout, scaled down; only the row's labels drop out */
+  @media (max-width: 700px) {
     .v-slot span { display: none; }
-    .v-big { left: calc(50vw - 18vw); top: 22svh; width: 36vw; height: 36vw; }
-    .v-text { left: 8vw; top: calc(22svh + 46vw); transform: none; width: 84vw; }
   }
   /* reduced motion: no scrubbing, the intro then every prop stacked */
   .values.still { height: auto; }
