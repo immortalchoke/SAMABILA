@@ -2,8 +2,8 @@
 //
 // For each bowl on screen, the shader draws soft wisps rising from the broth: noise that scrolls
 // upward and curls (a noise field bent by another noise field), inside a column that starts at
-// the rim, widens and sways as it climbs, and fades out near the top. A mouse moving through the
-// steam pushes it aside for a moment, and a fresh bowl (after a flavor switch) puffs a bit more.
+// the rim, widens and sways as it climbs, and fades out near the top. Ingredients moving through
+// the steam push it aside (the glove doesn't), and a fresh bowl (after a flavor switch) puffs.
 
 const VS = `#version 300 es
 in vec2 p; out vec2 uv;
@@ -16,7 +16,8 @@ uniform vec2 res;              // canvas size in CSS px
 uniform float t, puff;
 uniform int n;
 uniform vec4 bowl[3];          // x (rim center), y (rim line), width, strength (0..1)
-uniform vec4 ptr;              // pointer x, y, velocity x, y (CSS px, px/s)
+uniform int np;
+uniform vec4 push[8];          // moving ingredients: x, y, velocity x, y (CSS px, px/s)
 
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -31,10 +32,14 @@ float fbm(vec2 p) {
 
 void main() {
   vec2 px = vec2(uv.x, 1. - uv.y) * res;           // CSS px, y down
-  // the pointer pushes steam the way it's moving, near it
-  vec2 dp = px - ptr.xy;
-  float near = exp(-dot(dp, dp) / (2. * 90. * 90.));
-  px -= ptr.zw * .08 * near;
+  // moving ingredients push the steam the way they're going, near them
+  vec2 shift = vec2(0.);
+  for (int k = 0; k < 8; k++) {
+    if (k >= np) break;
+    vec2 dp = px - push[k].xy;
+    shift += push[k].zw * .06 * exp(-dot(dp, dp) / (2. * 80. * 80.));
+  }
+  px -= clamp(shift, vec2(-120.), vec2(120.));
 
   float total = 0.;
   for (int i = 0; i < 3; i++) {
@@ -76,7 +81,7 @@ export function createSteam(canvas) {
   const loc = gl.getAttribLocation(prog, "p");
   gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = name => gl.getUniformLocation(prog, name);
-  const u = { res: U("res"), t: U("t"), puff: U("puff"), n: U("n"), bowl: U("bowl"), ptr: U("ptr") };
+  const u = { res: U("res"), t: U("t"), puff: U("puff"), n: U("n"), bowl: U("bowl"), np: U("np"), push: U("push") };
 
   // Steam is soft, so it renders at half resolution and the browser scales it up.
   const SCALE = 0.5;
@@ -88,29 +93,25 @@ export function createSteam(canvas) {
   }
   new ResizeObserver(resize).observe(canvas); resize();
 
-  let bowls = [], puff = 0, ptr = [-9999, -9999, 0, 0], lastPtr = null;
+  let bowls = [], puff = 0, pushers = new Float32Array(32), np = 0;
   return {
     setBowls(list) { bowls = list.slice(0, 3); },
     puff() { puff = 1; },
-    pointer(x, y, now) {
-      if (lastPtr) {
-        const dt = Math.max(0.008, (now - lastPtr[2]) / 1000);
-        const vx = (x - lastPtr[0]) / dt, vy = (y - lastPtr[1]) / dt;
-        ptr = [x, y, ptr[2] * .5 + vx * .5, ptr[3] * .5 + vy * .5];
-      } else ptr = [x, y, 0, 0];
-      lastPtr = [x, y, now];
+    // the fastest-moving ingredients this frame: [{x, y, vx, vy}]
+    setPushers(list) {
+      np = Math.min(8, list.length);
+      for (let k = 0; k < np; k++) pushers.set([list[k].x, list[k].y, list[k].vx, list[k].vy], k * 4);
     },
-    pointerOut() { ptr = [-9999, -9999, 0, 0]; lastPtr = null; },
     frame(time, dt) {
       puff = Math.max(0, puff - dt * 0.5);
-      ptr[2] *= Math.pow(0.02, dt); ptr[3] *= Math.pow(0.02, dt);   // the push settles quickly
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (!bowls.length) return;
       const arr = new Float32Array(12);
       bowls.forEach((b, i) => arr.set([b.x, b.y, b.w, b.a], i * 4));
       gl.uniform2f(u.res, W, H); gl.uniform1f(u.t, time); gl.uniform1f(u.puff, puff);
-      gl.uniform1i(u.n, bowls.length); gl.uniform4fv(u.bowl, arr); gl.uniform4fv(u.ptr, ptr);
+      gl.uniform1i(u.n, bowls.length); gl.uniform4fv(u.bowl, arr);
+      gl.uniform1i(u.np, np); gl.uniform4fv(u.push, pushers);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
   };

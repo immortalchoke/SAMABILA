@@ -299,7 +299,6 @@ let hovered = null;
 hero.addEventListener("pointermove", e => {
   const [x, y] = local(e);
   hovered = e.pointerType === "mouse" && !grabbed && !ring.dragging ? world.pick(x, y, 6) : null;
-  steam?.pointer(x, y, performance.now());
   if (hovered && hovered.kind === "seed") hovered = null;
   pointer.x = e.clientX; pointer.y = e.clientY;
   if (ring.dragging) ring.move(e.clientX, e.clientY);
@@ -348,7 +347,7 @@ let glove = null;
   glove = [...gloveEl.children];
   hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { pointer.inside = true; hero.classList.add("glove-on"); gloveEl.classList.add("on"); gx = e.clientX; gy = e.clientY; } });
   const hideGlove = () => { if (grabbed) return; pointer.inside = false; hero.classList.remove("glove-on"); gloveEl.classList.remove("on"); };
-  hero.addEventListener("pointerleave", e => { hovered = null; steam?.pointerOut(); if (e.pointerType === "mouse") hideGlove(); });
+  hero.addEventListener("pointerleave", e => { hovered = null; if (e.pointerType === "mouse") hideGlove(); });
   // Inside an embedded frame the "left" event can get lost when the mouse exits fast, leaving the
   // glove frozen. So also hide it when the pointer is seen outside the hero, or leaves the page.
   document.addEventListener("pointermove", e => {
@@ -524,7 +523,10 @@ function frame(t) {
     gloveEl.style.transformOrigin = `${gEase.ax * 100}% ${gEase.ay * 100}%`;
     gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * gEase.ax}px, ${gy - gloveEl.offsetHeight * gEase.ay}px) scaleX(${sx}) rotate(${gEase.rot}deg)`;
   }
-  if (steam) { if (!still) steamTime += dt; steam.frame(steamTime + 20, still ? 0 : dt); }
+  if (steam) {
+    if (!still) steamTime += dt;
+    steam.setPushers(world.bodies.filter(b => !b.dead && b.kind !== "seed" && Math.hypot(b.vx, b.vy) > 60)
+      .sort((a, c) => Math.hypot(c.vx, c.vy) - Math.hypot(a.vx, a.vy)).slice(0, 8)); steam.frame(steamTime + 20, still ? 0 : dt); }
   raf = requestAnimationFrame(frame);
 }
 new IntersectionObserver(([e]) => {
