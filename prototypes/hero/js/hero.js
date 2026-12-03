@@ -9,19 +9,19 @@ import { createRing } from "./ring.js";
 // as a share of its image height, so they all line up on the same rim line.
 const FLAVORS = [
   { id: "korean", name: "Korean", sub: "Medium beef flavor. Vegan and gluten free. Instant ramen seasoning.", color: "#E23200",
-    ingredients: { chili: 3, ramen: 1 }, rim: 0.3821, hint: "Grab a chili" },
+    ingredients: { chili: 3, ramen: 1 }, rim: 0.3821 },
   { id: "chicken", name: "Chicken", sub: "Mild chicken flavor. Vegan and gluten free. Instant ramen seasoning.", color: "#E69000",
-    ingredients: { shiitake: 1, "green-onion": 1, ginger: 1, ramen: 1 }, rim: 0.327, hint: "Grab a mushroom" },
+    ingredients: { shiitake: 1, "green-onion": 1, ginger: 1, ramen: 1 }, rim: 0.327 },
   { id: "lite", name: "Chicken Lite", sub: "Chicken flavor, 35% less sodium. Vegan and gluten free. Instant ramen seasoning.", color: "#B8C34C",
-    ingredients: { lime: 1, garlic: 1, ginger: 1, ramen: 1 }, rim: 0.3276, hint: "Grab a lime" },
+    ingredients: { lime: 1, garlic: 1, ginger: 1, ramen: 1 }, rim: 0.3276 },
   // Placeholder pouches for these two until real photos exist. "Pho" without the Vietnamese
   // diacritic for now: Gooper has no ở glyph. Purple is dark, so this one uses white body text.
   { id: "pho", name: "Pho", sub: "Viet beef pho broth. Vegan and gluten free. Instant ramen seasoning.", color: "#814184", dark: true,
-    ingredients: { "star-anise": 2, cilantro: 1, lime: 1 }, rim: 0.3516, hint: "Grab a star anise" },
+    ingredients: { "star-anise": 2, cilantro: 1, lime: 1 }, rim: 0.3516 },
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
   // blocks are the regular golden ones until multigrain blocks are generated).
   { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles. Ready in 6 minutes.", color: "#B4A178",
-    ingredients: { ramen: 4 }, rim: 0.45, scale: 0.75, phoneDx: -50, alt: "Stack of dried ramen blocks", hint: "Grab a ramen block" },
+    ingredients: { ramen: 4 }, rim: 0.45, scale: 0.75, phoneDx: -50, alt: "Stack of dried ramen blocks" },
 ];
 // Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
 // Roughly true to life against a 20 cm bowl, with the small ones (star anise, garlic) oversized
@@ -223,7 +223,6 @@ function setFlavor(id, first = false) {
   const f = FLAVORS.find(x => x.id === id); if (!f || (f === current && !first)) return;
   const prev = current; current = f;
   showFlavor(f);
-  document.getElementById("hint").textContent = f.hint;
   document.getElementById("announce").textContent = `${f.name} selected`;
   for (const k in bowlEls) {
     const el = bowlEls[k];
@@ -265,8 +264,12 @@ hero.addEventListener("pointerdown", e => {
   }
   hist = [[performance.now(), x, y]];
 });
+// Hover: the ingredient under a mouse pointer grows a little and glows, inviting a grab.
+let hovered = null;
 hero.addEventListener("pointermove", e => {
   const [x, y] = local(e);
+  hovered = e.pointerType === "mouse" && !grabbed && !ring.dragging ? world.pick(x, y, 6) : null;
+  if (hovered && hovered.kind === "seed") hovered = null;
   pointer.x = e.clientX; pointer.y = e.clientY;
   if (ring.dragging) ring.move(e.clientX, e.clientY);
   if (grabbed) { grabbed.target = [x, y]; hist.push([performance.now(), x, y]); if (hist.length > 8) hist.shift(); }
@@ -314,7 +317,7 @@ let glove = null;
   glove = [...gloveEl.children];
   hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { pointer.inside = true; hero.classList.add("glove-on"); gloveEl.classList.add("on"); gx = e.clientX; gy = e.clientY; } });
   const hideGlove = () => { if (grabbed) return; pointer.inside = false; hero.classList.remove("glove-on"); gloveEl.classList.remove("on"); };
-  hero.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideGlove(); });
+  hero.addEventListener("pointerleave", e => { hovered = null; if (e.pointerType === "mouse") hideGlove(); });
   // Inside an embedded frame the "left" event can get lost when the mouse exits fast, leaving the
   // glove frozen. So also hide it when the pointer is seen outside the hero, or leaves the page.
   document.addEventListener("pointermove", e => {
@@ -391,6 +394,10 @@ function frame(t) {
   const dt = Math.min(0.033, last ? (t - last) / 1000 : 0.016); last = t;
   if (!still) world.step(dt);
   swallow(dt);
+  for (const b of world.bodies) {
+    const t = b === hovered && !b.grabbed ? 1 : 0;
+    if (t || b.hov) b.hov = (b.hov || 0) + (t - (b.hov || 0)) * (1 - Math.pow(0.0005, dt));   // about 0.15 s
+  }
   for (const b of world.bodies) {
     if (b.leaving) { b.alpha = Math.max(0, (b.alpha ?? 1) - dt * (b.sinking ? 5 : 1.5)); if (b.alpha <= 0 || b.y < -300) b.dead = true; }
   }

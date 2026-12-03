@@ -96,6 +96,15 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
         ctx.shadowColor = "rgba(35, 31, 32, 0.2)";                      // soft key-light shadow, falling down-right
         ctx.shadowBlur = 10 * dpr; ctx.shadowOffsetX = 3 * dpr; ctx.shadowOffsetY = 6 * dpr;
       }
+      const hov = b.hov || 0;
+      if (hov > 0.01) {
+        ctx.scale(1 + 0.08 * hov, 1 + 0.08 * hov);                     // hover: a little bigger...
+        ctx.save();                                                       // ...with a soft light glow
+        ctx.shadowColor = `rgba(255, 250, 235, ${0.75 * hov})`;
+        ctx.shadowBlur = 22 * dpr * hov; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+        ctx.drawImage(im, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
       ctx.drawImage(im, -w / 2, -h / 2, w, h);
       ctx.restore();
     }

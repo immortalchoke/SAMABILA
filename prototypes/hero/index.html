@@ -56,12 +56,16 @@
   /* dark flavor colors (Pho purple): white body text and pill */
   .hero.dark .sub, .hero.dark .cta { color: var(--white); border-color: var(--white); }
   .hero.dark .cta:hover, .hero.dark .cta:focus-visible { background: var(--white); color: var(--ink); }
-  .hint { position: absolute; z-index: 5; left: var(--space-l); bottom: var(--space-m); margin: 0; font-weight: 600; font-size: .72rem;
-          letter-spacing: .1em; text-transform: uppercase; opacity: .55; }
   .ring-arrow { position: absolute; left: 0; top: 0; z-index: 6; width: var(--tap); height: var(--tap); border-radius: 50%; border: 0;
                 background: var(--ink); color: var(--white); display: grid; place-items: center; cursor: pointer;
                 box-shadow: 0 6px 14px rgba(35, 31, 32, .25); }
   .ring-arrow svg { width: 20px; height: 20px; }
+  /* translucent until hovered, then a small lift like the ingredients (touch screens: always solid) */
+  .ring-arrow { transition: opacity .2s ease, scale .2s ease; }
+  @media (hover: hover) {
+    .ring-arrow { opacity: .45; }
+    .ring-arrow:hover, .ring-arrow:focus-visible { opacity: 1; scale: 1.1; }
+  }
   .ring-arrow:focus-visible, .hero:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .glove { position: fixed; z-index: 100; left: 0; top: 0; width: 88px; aspect-ratio: 260 / 353; pointer-events: none; display: none;
@@ -92,7 +96,6 @@
     <p class="sub" id="flavorSub">Medium beef flavor. Vegan and gluten free. Instant ramen seasoning.</p>
     <a class="cta" id="cta" href="#shop"><span class="sr-only" id="ctaName">Shop Korean, </span><span id="price">$14.99</span></a>
   </div>
-  <p class="hint" id="hint">Grab a chili. Drag the background to spin flavors.</p>
 </section>
 <div class="glove" id="glove" aria-hidden="true"></div>
 <div class="after" id="shop"><p>Rest of the page</p></div>
