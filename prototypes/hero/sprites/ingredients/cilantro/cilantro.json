@@ -1,0 +1,206 @@
+{
+ "length": 400,
+ "views": [
+  {
+   "name": "cilantro-v0",
+   "size": [
+    400,
+    246
+   ]
+  },
+  {
+   "name": "cilantro-v1",
+   "size": [
+    317,
+    337
+   ]
+  },
+  {
+   "name": "cilantro-v2",
+   "size": [
+    315,
+    283
+   ]
+  },
+  {
+   "name": "cilantro-v3",
+   "size": [
+    306,
+    344
+   ]
+  }
+ ],
+ "breaks": [
+  {
+   "pieces": [
+    {
+     "name": "cilantro-b0-0",
+     "size": [
+      215,
+      254
+     ],
+     "offset": [
+      98.2,
+      -2.3
+     ]
+    },
+    {
+     "name": "cilantro-b0-1",
+     "size": [
+      195,
+      215
+     ],
+     "offset": [
+      -98.2,
+      2.3
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "cilantro-b1-0",
+     "size": [
+      180,
+      202
+     ],
+     "offset": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "cilantro-b2-0",
+     "size": [
+      160,
+      172
+     ],
+     "offset": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "cilantro-b3-0",
+     "size": [
+      335,
+      36
+     ],
+     "offset": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ ],
+ "debris": [
+  {
+   "name": "cilantro-d0",
+   "size": [
+    94,
+    74
+   ]
+  },
+  {
+   "name": "cilantro-d1",
+   "size": [
+    92,
+    100
+   ]
+  },
+  {
+   "name": "cilantro-d2",
+   "size": [
+    92,
+    87
+   ]
+  },
+  {
+   "name": "cilantro-d3",
+   "size": [
+    61,
+    63
+   ]
+  },
+  {
+   "name": "cilantro-d4",
+   "size": [
+    90,
+    91
+   ]
+  },
+  {
+   "name": "cilantro-d5",
+   "size": [
+    78,
+    82
+   ]
+  },
+  {
+   "name": "cilantro-d6",
+   "size": [
+    94,
+    92
+   ]
+  },
+  {
+   "name": "cilantro-d7",
+   "size": [
+    105,
+    85
+   ]
+  },
+  {
+   "name": "cilantro-d8",
+   "size": [
+    92,
+    89
+   ]
+  },
+  {
+   "name": "cilantro-d9",
+   "size": [
+    89,
+    76
+   ]
+  },
+  {
+   "name": "cilantro-d10",
+   "size": [
+    61,
+    67
+   ]
+  },
+  {
+   "name": "cilantro-d11",
+   "size": [
+    94,
+    70
+   ]
+  },
+  {
+   "name": "cilantro-d12",
+   "size": [
+    77,
+    65
+   ]
+  },
+  {
+   "name": "cilantro-d13",
+   "size": [
+    44,
+    58
+   ]
+  }
+ ]
+}

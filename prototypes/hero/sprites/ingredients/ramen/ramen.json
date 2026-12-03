@@ -1,0 +1,231 @@
+{
+ "length": 400,
+ "views": [
+  {
+   "name": "ramen-v0",
+   "size": [
+    318,
+    327
+   ]
+  },
+  {
+   "name": "ramen-v1",
+   "size": [
+    115,
+    330
+   ]
+  },
+  {
+   "name": "ramen-v2",
+   "size": [
+    400,
+    299
+   ]
+  },
+  {
+   "name": "ramen-v3",
+   "size": [
+    366,
+    348
+   ]
+  }
+ ],
+ "breaks": [
+  {
+   "pieces": [
+    {
+     "name": "ramen-b0-0",
+     "size": [
+      184,
+      317
+     ],
+     "offset": [
+      -93.2,
+      -1.0
+     ]
+    },
+    {
+     "name": "ramen-b0-1",
+     "size": [
+      174,
+      319
+     ],
+     "offset": [
+      93.2,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "ramen-b1-0",
+     "size": [
+      170,
+      174
+     ],
+     "offset": [
+      62.2,
+      -97.6
+     ]
+    },
+    {
+     "name": "ramen-b1-1",
+     "size": [
+      178,
+      313
+     ],
+     "offset": [
+      -118.6,
+      10.4
+     ]
+    },
+    {
+     "name": "ramen-b1-2",
+     "size": [
+      158,
+      189
+     ],
+     "offset": [
+      56.4,
+      87.2
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "ramen-b2-0",
+     "size": [
+      135,
+      133
+     ],
+     "offset": [
+      57.9,
+      -60.8
+     ]
+    },
+    {
+     "name": "ramen-b2-1",
+     "size": [
+      299,
+      315
+     ],
+     "offset": [
+      -57.9,
+      60.8
+     ]
+    }
+   ]
+  }
+ ],
+ "debris": [
+  {
+   "name": "ramen-d0",
+   "size": [
+    85,
+    92
+   ]
+  },
+  {
+   "name": "ramen-d1",
+   "size": [
+    21,
+    41
+   ]
+  },
+  {
+   "name": "ramen-d2",
+   "size": [
+    92,
+    98
+   ]
+  },
+  {
+   "name": "ramen-d3",
+   "size": [
+    25,
+    18
+   ]
+  },
+  {
+   "name": "ramen-d4",
+   "size": [
+    59,
+    69
+   ]
+  },
+  {
+   "name": "ramen-d5",
+   "size": [
+    18,
+    20
+   ]
+  },
+  {
+   "name": "ramen-d6",
+   "size": [
+    34,
+    37
+   ]
+  },
+  {
+   "name": "ramen-d7",
+   "size": [
+    17,
+    20
+   ]
+  },
+  {
+   "name": "ramen-d8",
+   "size": [
+    36,
+    45
+   ]
+  },
+  {
+   "name": "ramen-d9",
+   "size": [
+    29,
+    29
+   ]
+  },
+  {
+   "name": "ramen-d10",
+   "size": [
+    102,
+    90
+   ]
+  },
+  {
+   "name": "ramen-d11",
+   "size": [
+    60,
+    40
+   ]
+  },
+  {
+   "name": "ramen-d12",
+   "size": [
+    82,
+    79
+   ]
+  },
+  {
+   "name": "ramen-d13",
+   "size": [
+    18,
+    27
+   ]
+  },
+  {
+   "name": "ramen-d14",
+   "size": [
+    36,
+    40
+   ]
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "length": 400,
+ "views": [
+  {
+   "name": "lime-v0",
+   "size": [
+    400,
+    312
+   ]
+  },
+  {
+   "name": "lime-v1",
+   "size": [
+    311,
+    314
+   ]
+  },
+  {
+   "name": "lime-v2",
+   "size": [
+    347,
+    314
+   ]
+  },
+  {
+   "name": "lime-v3",
+   "size": [
+    326,
+    331
+   ]
+  }
+ ],
+ "breaks": [
+  {
+   "pieces": [
+    {
+     "name": "lime-b0-0",
+     "size": [
+      333,
+      309
+     ],
+     "offset": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "lime-b1-0",
+     "size": [
+      310,
+      273
+     ],
+     "offset": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "lime-b2-0",
+     "size": [
+      308,
+      302
+     ],
+     "offset": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ ],
+ "debris": [
+  {
+   "name": "lime-d0",
+   "size": [
+    60,
+    50
+   ]
+  },
+  {
+   "name": "lime-d1",
+   "size": [
+    69,
+    44
+   ]
+  }
+ ]
+}

@@ -1,20 +1,28 @@
 // 2D renderer for the hero's physics objects, using cut-out photos from the ingredient sheets.
-// A chili has four views around its long axis; as it tumbles, its "roll" picks the view so it
-// reads as turning in 3D. Pieces (from break patterns), seeds and shreds are their own images.
-// Every image is drawn tip-up, rotated so the tip points along the body's +x axis.
+// Each whole ingredient has four views; as it tumbles, its "roll" picks the view so it reads as
+// turning in 3D. Pieces (from break patterns), debris (seeds, slices, skins) are their own images.
+// Every image is drawn as cut, rotated with its body.
 
 function load(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 
 // Two layers: floating ingredients (and ones flying off after a flavor switch) draw on the back
 // canvas, between the pouches and the bowl. Everything else (held, dropped, broken) draws on the
 // front canvas, in front of the bowl.
-export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas = null) {
+export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas = null, ingredients = []) {
   let ctx;
   const meta = await (await fetch(`${base}chili.json`)).json();
   const names = [...meta.views.map(v => v.name), meta.split.a, meta.split.b, "chili-shred", ...meta.seeds.map(s => s.name)];
   for (const b of meta.breaks) names.push(b.stem.name, b.tip.name);
-  const img = {};
-  await Promise.all(names.map(async n => { img[n] = await load(`${base}${n}.webp`); }));
+  const img = {}, src = {}, ingOf = {};
+  for (const n of names) { src[n] = `${base}${n}.webp`; ingOf[n] = "chili"; }
+  // Other ingredients: one folder each, cut by tools/cut-ingredient-sheet.py
+  const metas = { chili: meta };
+  await Promise.all(ingredients.map(async id => {
+    const m = metas[id] = await (await fetch(`${base}ingredients/${id}/${id}.json`)).json();
+    const all = [...m.views, ...m.debris, ...m.breaks.flatMap(b => b.pieces)];
+    for (const x of all) { src[x.name] = `${base}ingredients/${id}/${x.name}.webp`; ingOf[x.name] = id; }
+  }));
+  await Promise.all(Object.keys(src).map(async n => { img[n] = await load(src[n]); }));
 
   let W = 1, H = 1, dpr = 1;
   const layers = [canvas, backCanvas].filter(Boolean).map(c => ({ c, ctx: c.getContext("2d") }));
@@ -31,7 +39,7 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
   // were shot larger, so they're scaled to the whole length.
   function sizeOf(name, L) {
     const im = img[name];
-    const k = name.startsWith("chili-split") ? L / im.height : L / meta.length;
+    const k = name.startsWith("chili-split") ? L / im.height : L / metas[ingOf[name]].length;
     return [im.width * k, im.height * k];
   }
 
@@ -70,9 +78,9 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
     const order = [...bodies].sort((a, b) => rank(a) - rank(b));
     for (const b of order) {
       let name = b.img;
-      if (b.kind === "chili") {
-        const turns = (((b.roll || 0) / (Math.PI / 2)) % 4 + 4) % 4;
-        name = meta.views[Math.round(turns) % 4].name;
+      if (b.kind === "whole") {
+        const views = metas[b.ing].views, turns = (((b.roll || 0) / (Math.PI / 2)) % 4 + 4) % 4;
+        name = views[Math.round(turns) % views.length].name;
       }
       const im = img[name]; if (!im) continue;
       const [w, h] = sizeOf(name, b.scale);
@@ -84,7 +92,7 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
         ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(b.roll || 0)));   // flips as it spins
       } else {
         const turns = (((b.roll || 0) / (Math.PI / 2)) % 1 + 1) % 1;
-        if (b.kind === "chili") ctx.scale(1 - Math.min(turns, 1 - turns) * 0.2, 1);   // narrows between views, like a turn
+        if (b.ing === "chili") ctx.scale(1 - Math.min(turns, 1 - turns) * 0.2, 1);   // narrows between views, like a turn
         ctx.shadowColor = "rgba(35, 31, 32, 0.2)";                      // soft key-light shadow, falling down-right
         ctx.shadowBlur = 10 * dpr; ctx.shadowOffsetX = 3 * dpr; ctx.shadowOffsetY = 6 * dpr;
       }
@@ -92,5 +100,5 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
       ctx.restore();
     }
   }
-  return { draw, meta, sizeOf, shapeOf };
+  return { draw, meta, metas, sizeOf, shapeOf };
 }

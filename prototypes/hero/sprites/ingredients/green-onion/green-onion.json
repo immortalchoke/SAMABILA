@@ -1,0 +1,200 @@
+{
+ "length": 400,
+ "views": [
+  {
+   "name": "green-onion-v0",
+   "size": [
+    400,
+    88
+   ]
+  },
+  {
+   "name": "green-onion-v1",
+   "size": [
+    88,
+    248
+   ]
+  },
+  {
+   "name": "green-onion-v2",
+   "size": [
+    297,
+    202
+   ]
+  },
+  {
+   "name": "green-onion-v3",
+   "size": [
+    270,
+    250
+   ]
+  }
+ ],
+ "breaks": [
+  {
+   "pieces": [
+    {
+     "name": "green-onion-b0-0",
+     "size": [
+      176,
+      87
+     ],
+     "offset": [
+      93.8,
+      -1.1
+     ]
+    },
+    {
+     "name": "green-onion-b0-1",
+     "size": [
+      180,
+      73
+     ],
+     "offset": [
+      -93.8,
+      1.1
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "green-onion-b1-0",
+     "size": [
+      151,
+      76
+     ],
+     "offset": [
+      124.9,
+      -3.0
+     ]
+    },
+    {
+     "name": "green-onion-b1-1",
+     "size": [
+      107,
+      55
+     ],
+     "offset": [
+      -118.2,
+      2.4
+     ]
+    },
+    {
+     "name": "green-onion-b1-2",
+     "size": [
+      91,
+      40
+     ],
+     "offset": [
+      -6.7,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "green-onion-b2-0",
+     "size": [
+      145,
+      134
+     ],
+     "offset": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "green-onion-b3-0",
+     "size": [
+      249,
+      140
+     ],
+     "offset": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ ],
+ "debris": [
+  {
+   "name": "green-onion-d0",
+   "size": [
+    73,
+    81
+   ]
+  },
+  {
+   "name": "green-onion-d1",
+   "size": [
+    65,
+    71
+   ]
+  },
+  {
+   "name": "green-onion-d2",
+   "size": [
+    73,
+    80
+   ]
+  },
+  {
+   "name": "green-onion-d3",
+   "size": [
+    63,
+    71
+   ]
+  },
+  {
+   "name": "green-onion-d4",
+   "size": [
+    110,
+    95
+   ]
+  },
+  {
+   "name": "green-onion-d5",
+   "size": [
+    74,
+    75
+   ]
+  },
+  {
+   "name": "green-onion-d6",
+   "size": [
+    73,
+    67
+   ]
+  },
+  {
+   "name": "green-onion-d7",
+   "size": [
+    76,
+    74
+   ]
+  },
+  {
+   "name": "green-onion-d8",
+   "size": [
+    73,
+    75
+   ]
+  },
+  {
+   "name": "green-onion-d9",
+   "size": [
+    67,
+    73
+   ]
+  }
+ ]
+}

@@ -4,49 +4,45 @@ import { World, Body } from "./physics.js";
 import { createSpriteRenderer } from "./sprites2d.js";
 import { createRing } from "./ring.js";
 
+// Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
+// dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
+// as a share of its image height, so they all line up on the same rim line.
 const FLAVORS = [
-  { id: "korean", name: "Korean", sub: "Medium beef flavor. Vegan and gluten free.", color: "#E23200", dot: "#DF5E42",
-    broth: "#C8401F", ingredient: "chili", count: 3, hint: "Grab a chili" },
-  { id: "chicken", name: "Chicken", sub: "Mild chicken flavor. Vegan and gluten free.", color: "#E69000", dot: "#E6B559",
-    broth: "#E2A23A", ingredient: null, count: 0, hint: "Ginger and green onion coming soon" },
-  { id: "lite", name: "Chicken Lite", sub: "Chicken flavor, 35% less sodium. Vegan and gluten free.", color: "#B8C34C", dot: "#C5CF62",
-    broth: "#D9B04A", ingredient: null, count: 0, hint: "Ingredients coming soon" },
+  { id: "korean", name: "Korean", sub: "Medium beef flavor. Vegan and gluten free.", color: "#E23200",
+    ingredients: { chili: 3, ramen: 1 }, rim: 0.3845, hint: "Grab a chili" },
+  { id: "chicken", name: "Chicken", sub: "Mild chicken flavor. Vegan and gluten free.", color: "#E69000",
+    ingredients: { shiitake: 1, "green-onion": 1, ginger: 1, ramen: 1 }, rim: 0.312, hint: "Grab a mushroom" },
+  { id: "lite", name: "Chicken Lite", sub: "Chicken flavor, 35% less sodium. Vegan and gluten free.", color: "#B8C34C",
+    ingredients: { lime: 1, garlic: 1, ginger: 1, ramen: 1 }, rim: 0.3291, hint: "Grab a lime" },
 ];
+// Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
+// Roughly true to life against a 20 cm bowl, with the small ones (star anise, garlic) oversized
+// so they stay grabbable.
+const SIZE = { chili: 175, ramen: 165, shiitake: 135, "green-onion": 260, ginger: 165, lime: 125, garlic: 120, "star-anise": 115, cilantro: 150 };
+const SHEET_INGREDIENTS = ["ramen", "shiitake", "green-onion", "ginger", "lime", "garlic", "star-anise", "cilantro"];
 
 const hero = document.getElementById("hero");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(pointer: fine)").matches;
 
-// ---------- pouches and bowls ----------
+// ---------- bowls ----------
 const pouchWrap = document.getElementById("pouches"), bowlWrap = document.getElementById("bowls");
-const pouchEls = {}, bowlEls = {};
+const bowlEls = {};
 for (const f of FLAVORS) {
-  const b = document.createElement("div"); b.className = "bowl"; b.innerHTML = bowlSVG(f); bowlWrap.append(b); bowlEls[f.id] = b;
+  const b = document.createElement("div"); b.className = "bowl"; b.style.setProperty("--rim", f.rim);
+  b.innerHTML = `<img src="bowls/${f.id}.webp" alt="Bowl of ramen made with SAMABILA ${f.name} seasoning">`;
+  bowlWrap.append(b); bowlEls[f.id] = b;
 }
-
-// Placeholder bowl drawing, until generated photos are in. Vegan: noodles, green onion, sesame, chili.
-function bowlSVG(f) {
-  const flakes = f.id === "korean" ? Array.from({ length: 26 }, (_, i) => {
-    const a = i * 2.4, r = 40 + (i * 37) % 150; return `<circle cx="${300 + Math.cos(a) * r}" cy="${205 + Math.sin(a) * r * 0.32}" r="3" fill="#8E1B0B"/>`; }).join("") : "";
-  const onions = Array.from({ length: 14 }, (_, i) => { const a = i * 1.9 + 0.5, r = 60 + (i * 53) % 140;
-    return `<ellipse cx="${300 + Math.cos(a) * r}" cy="${200 + Math.sin(a) * r * 0.3}" rx="9" ry="5" fill="#5E9E3A" stroke="#2F5E1E" stroke-width="2"/>`; }).join("");
-  const noodles = Array.from({ length: 9 }, (_, i) => `<path d="M${150 + i * 32} ${190 + (i % 2) * 8} q 14 -18 28 0 t 28 0 t 28 0" fill="none" stroke="#F3D48A" stroke-width="7" stroke-linecap="round"/>`).join("");
-  return `<svg viewBox="0 0 600 480" role="img" aria-label="Bowl of ${f.name} ramen (placeholder art)">
-    <ellipse cx="300" cy="200" rx="270" ry="88" fill="#231F20"/>
-    <ellipse cx="300" cy="204" rx="246" ry="74" fill="${f.broth}"/>
-    <g opacity=".95">${noodles}</g>${onions}${flakes}
-    <path d="M30 200 Q 40 420 300 440 Q 560 420 570 200 Q 560 290 300 292 Q 40 290 30 200 Z" fill="#231F20"/>
-    <path d="M60 240 Q 300 330 540 240" fill="none" stroke="#F6EEE3" stroke-width="6" opacity=".25"/>
-    <rect x="230" y="438" width="140" height="22" rx="8" fill="#231F20"/>
-    <text x="300" y="400" text-anchor="middle" fill="#F6EEE3" opacity=".55" font-size="16" font-family="Georgia">placeholder: bowl photo</text>
-  </svg>`;
-}
-
 
 // ---------- physics ----------
 const canvas = document.getElementById("phys");
 let render = { draw() {} };
-createSpriteRenderer(canvas, "sprites/", document.getElementById("physBack")).then(r => { render = r; });
+createSpriteRenderer(canvas, "sprites/", document.getElementById("physBack"), SHEET_INGREDIENTS).then(r => {
+  render = r;
+  // ingredients spawned before the sprites loaded get their real collision shape now
+  for (const b of world.bodies) if (b.kind === "whole" && b.ing !== "chili")
+    Object.assign(b, r.shapeOf(r.metas[b.ing].views[0].name, b.scale));
+});
 const world = new World();
 // Objects rest on a line inside the floor band (set in CSS as --floor, the floor's share of the height).
 let floorY = 0;
@@ -58,15 +54,17 @@ function setBounds() {
 }
 setBounds();
 
-const CHILI = 175;                       // whole chili length in px
-let boardChili = CHILI;                  // updated from the layout board on resize
-function chiliScale() { return boardChili; }
-function makeChili(x, y, floating) {
-  const s = chiliScale();
-  return world.add(new Body({ x, y, a: Math.random() * Math.PI * 2, hl: 0.33 * s, r: 0.15 * s, scale: s,
-    kind: "chili", floating, riseSpeed: 35 + Math.random() * 30, seed: Math.random(), roll: Math.random() * 6, rollV: floating ? 0.6 : 0,
+let boardK = 1;                          // layout scale (1 on the desktop layout), updated on resize
+// A whole ingredient: a capsule fitted to its first view.
+function makeWhole(ing, x, y, floating) {
+  const L = SIZE[ing] * boardK;
+  let hl = 0.33 * L, r = 0.15 * L, axisX = false;
+  if (ing !== "chili" && render.metas) ({ hl, r, axisX } = render.shapeOf(render.metas[ing].views[0].name, L));
+  return world.add(new Body({ x, y, a: Math.random() * Math.PI * 2, hl, r, axisX, scale: L,
+    kind: "whole", ing, floating, riseSpeed: 35 + Math.random() * 30, seed: Math.random(), roll: Math.random() * 6, rollV: floating ? 0.6 : 0,
     flavor: current.id, restitution: 0.3 }));
 }
+const spawnX = () => world.bounds.right * (0.42 + 0.5 * Math.random());
 
 const rand = (a, b) => a + Math.random() * (b - a);
 // A physics body for a piece image: a capsule fitted to the image's drawn size.
@@ -96,7 +94,7 @@ function breakChili(b, nx, ny, px, py, speed) {
   b.dead = true;
   const L = b.scale, ax = Math.cos(b.a), ay = Math.sin(b.a), px2 = -ay, py2 = ax;
   const kick = Math.min(520, speed * 0.25);
-  const common = { flavor: b.flavor, restitution: 0.25, roll: b.roll };
+  const common = { flavor: b.flavor, ing: "chili", restitution: 0.25, roll: b.roll };
   const fly = (sign, side) => ({ vx: b.vx * 0.45 + ax * kick * sign + px2 * kick * side + nx * 140, vy: b.vy * 0.45 + ay * kick * sign + py2 * kick * side + ny * 140,
                                  w: b.w + (sign + side) * rand(3, 8), rollV: rand(-14, 14) });
   const m = render.meta;
@@ -135,9 +133,46 @@ function breakChili(b, nx, ny, px, py, speed) {
   while (litter.length > 140) litter.shift().dead = true;
 }
 
+// Any other ingredient: one of its sheet's break patterns, laid out as on the sheet and flying
+// apart, plus debris (seeds, slices, skins, crumbs). A pattern with a single piece (a lime half,
+// a peeled clove) spawns it twice, the second turned around.
+function breakWhole(b, nx, ny, speed) {
+  const m = render.metas?.[b.ing]; if (!m || !m.breaks.length) return;
+  b.dead = true;
+  const L = b.scale, k = L / m.length;
+  const imgA = b.a + (b.axisX ? 0 : Math.PI / 2);                // the whole image's on-screen angle
+  const c = Math.cos(imgA), sn = Math.sin(imgA);
+  const kick = Math.min(520, speed * 0.25);
+  const pat = m.breaks[Math.floor(Math.random() * m.breaks.length)];
+  const pieces = pat.pieces.length > 1 ? pat.pieces.map(p => [p, 0]) : [[pat.pieces[0], 0], [pat.pieces[0], Math.PI]];
+  pieces.forEach(([p, turn], i) => {
+    let [ox, oy] = p.offset.map(v => v * k);
+    if (turn) { ox = -ox + L * 0.12; oy = -oy; }
+    if (pieces.length === 2 && !ox && !oy) ox = (i ? 1 : -1) * L * 0.12;
+    const wx = b.x + ox * c - oy * sn, wy = b.y + ox * sn + oy * c;
+    const d = Math.hypot(wx - b.x, wy - b.y) || 1;
+    const ang = imgA + turn, wide = render.shapeOf(p.name, L).axisX;
+    pieceBody(p.name, L, wx, wy, wide ? ang + Math.PI / 2 : ang - Math.PI / 2, { flavor: b.flavor, ing: b.ing, restitution: 0.25, roll: 0,
+      vx: b.vx * 0.45 + (wx - b.x) / d * kick + nx * 140, vy: b.vy * 0.45 + (wy - b.y) / d * kick + ny * 140,
+      w: b.w + rand(-8, 8), rollV: rand(-6, 6) });
+  });
+  const n = Math.min(12, m.debris.length ? 10 : 0);
+  for (let i = 0; i < n; i++) {
+    const dbr = m.debris[Math.floor(Math.random() * m.debris.length)];
+    const ang = Math.atan2(ny, nx) + rand(-1.3, 1.3), sp = rand(250, 800);
+    litter.push(world.add(new Body({ x: b.x + rand(-15, 15), y: b.y + rand(-6, 6), a: rand(0, 6), hl: 0, r: Math.max(3, Math.min(dbr.size[0], dbr.size[1]) * k * 0.4), m: 0.05,
+      img: dbr.name, scale: L, kind: "seed", flavor: b.flavor, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 220,
+      w: rand(-12, 12), roll: rand(0, 6), rollV: rand(-30, 30), restitution: 0.2, friction: 0.8 })));
+  }
+  litter = litter.filter(x => !x.dead && !x.leaving);
+  while (litter.length > 140) litter.shift().dead = true;
+}
+
 world.onImpact = (b, speed, nx, ny, px, py) => {
-  if (b.kind === "chili" && !b.grabbed && b.age > 0.15 && speed > 2400) breakChili(b, nx, ny, px, py, speed);
-  if (speed > 300 && (b.kind === "chili" || b.kind === "piece")) b.rollV += (Math.random() - 0.5) * speed * 0.01;
+  if (b.kind === "whole" && !b.grabbed && b.age > 0.15 && speed > 2400) {
+    if (b.ing === "chili") breakChili(b, nx, ny, px, py, speed); else breakWhole(b, nx, ny, speed);
+  }
+  if (speed > 300 && (b.kind === "whole" || b.kind === "piece")) b.rollV += (Math.random() - 0.5) * speed * 0.01;
 };
 
 // ---------- flavors ----------
@@ -177,11 +212,12 @@ function setFlavor(id, first = false) {
   }
   // previous flavor's ingredients fly up and out; the new flavor's float in from below
   if (!first) for (const b of world.bodies) if (b.flavor === prev.id && b.floating) { b.floating = false; b.grabbed = false; b.leaving = true; b.flyOff = true; b.vy = -1800 - Math.random() * 600; b.vx *= 0.3; }
-  for (let i = 0; i < f.count; i++) {
-    const W = world.bounds.right, H = world.bounds.bottom;
-    const c = makeChili(W * (0.42 + 0.5 * Math.random()), first ? H * (0.25 + 0.6 * i / f.count) : H + 100 + i * 160, true);
+  const list = Object.entries(f.ingredients).flatMap(([ing, n]) => Array(n).fill(ing)).sort(() => Math.random() - 0.5);
+  list.forEach((ing, i) => {
+    const H = world.bounds.bottom;
+    const c = makeWhole(ing, spawnX(), first ? H * (0.2 + 0.65 * i / list.length) : H + 100 + i * 160, true);
     if (!first) c.vy = -400;
-  }
+  });
 }
 setFlavor("korean", true);
 
@@ -197,10 +233,7 @@ hero.addEventListener("pointerdown", e => {
   const [x, y] = local(e);
   const b = world.pick(x, y, e.pointerType === "mouse" ? 10 : 24);
   if (b) {
-    if (b.floating && b.flavor === current.id) {
-      const W = world.bounds.right, H = world.bounds.bottom;
-      makeChili(W * (0.42 + 0.5 * Math.random()), H + 140, true);
-    }
+    if (b.floating && b.flavor === current.id) makeWhole(b.ing, spawnX(), world.bounds.bottom + 140, true);   // a replacement floats up
     grabbed = b; b.grabbed = true; b.floating = false; b.leaving = false; b.alpha = 1;
     b.grabLocal = b.toLocal(x, y); b.target = [x, y];
     b.rollV = 0; b.w *= 0.2;                    // start the hold calm
@@ -290,15 +323,14 @@ function placeArrows() {
   // round arrows at the window's left and right edges, level with the copy
   prevBtn.style.transform = `translate(${edge}px, ${g.arrowY - 22}px)`;
   nextBtn.style.transform = `translate(${g.W - 44 - edge}px, ${g.arrowY - 22}px)`;
-  // Side-view bowl; its rim crosses the selected pouch's lower part, so the pouch reads as
-  // standing behind it. (Rim top sits 112/480 of the way down the drawing.)
-  const bh = g.bw / 1.25;
+  // Bowl photo: lined up on its widest row (the rim). The layout's "rim" value is the old
+  // drawing's rim top; the rim's widest row sat 0.147 × the bowl width below it.
   bowlWrap.style.width = `${g.bw}px`;
-  bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimTop - bh * 112 / 480}px)`;
+  bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimTop + 0.147 * g.bw}px)`;
   const key = `${g.W}x${g.H}`;
   if (key === lastKey) return;
   lastKey = key;
-  boardChili = g.chili;
+  boardK = g.chili / 175;
   // Floor: dropped things rest along the bottom of the hero.
   floorY = g.H - Math.max(8, g.H * 0.02);
   world.bounds = { left: 0, top: 0, right: g.W, bottom: floorY };

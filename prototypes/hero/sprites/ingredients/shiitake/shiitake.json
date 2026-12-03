@@ -1,0 +1,266 @@
+{
+ "length": 400,
+ "views": [
+  {
+   "name": "shiitake-v0",
+   "size": [
+    389,
+    338
+   ]
+  },
+  {
+   "name": "shiitake-v1",
+   "size": [
+    391,
+    382
+   ]
+  },
+  {
+   "name": "shiitake-v2",
+   "size": [
+    400,
+    342
+   ]
+  },
+  {
+   "name": "shiitake-v3",
+   "size": [
+    353,
+    355
+   ]
+  }
+ ],
+ "breaks": [
+  {
+   "pieces": [
+    {
+     "name": "shiitake-b0-0",
+     "size": [
+      272,
+      305
+     ],
+     "offset": [
+      -146.2,
+      2.9
+     ]
+    },
+    {
+     "name": "shiitake-b0-1",
+     "size": [
+      276,
+      290
+     ],
+     "offset": [
+      146.2,
+      -2.9
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "shiitake-b1-0",
+     "size": [
+      321,
+      305
+     ],
+     "offset": [
+      -137.2,
+      -8.6
+     ]
+    },
+    {
+     "name": "shiitake-b1-1",
+     "size": [
+      195,
+      218
+     ],
+     "offset": [
+      137.2,
+      8.6
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "shiitake-b2-0",
+     "size": [
+      253,
+      216
+     ],
+     "offset": [
+      10.9,
+      -64.3
+     ]
+    },
+    {
+     "name": "shiitake-b2-1",
+     "size": [
+      253,
+      285
+     ],
+     "offset": [
+      -149.4,
+      15.4
+     ]
+    },
+    {
+     "name": "shiitake-b2-2",
+     "size": [
+      191,
+      240
+     ],
+     "offset": [
+      138.5,
+      48.9
+     ]
+    }
+   ]
+  }
+ ],
+ "debris": [
+  {
+   "name": "shiitake-d0",
+   "size": [
+    55,
+    75
+   ]
+  },
+  {
+   "name": "shiitake-d1",
+   "size": [
+    74,
+    79
+   ]
+  },
+  {
+   "name": "shiitake-d2",
+   "size": [
+    181,
+    182
+   ]
+  },
+  {
+   "name": "shiitake-d3",
+   "size": [
+    202,
+    196
+   ]
+  },
+  {
+   "name": "shiitake-d4",
+   "size": [
+    101,
+    101
+   ]
+  },
+  {
+   "name": "shiitake-d5",
+   "size": [
+    211,
+    209
+   ]
+  },
+  {
+   "name": "shiitake-d6",
+   "size": [
+    83,
+    89
+   ]
+  },
+  {
+   "name": "shiitake-d7",
+   "size": [
+    204,
+    213
+   ]
+  },
+  {
+   "name": "shiitake-d8",
+   "size": [
+    51,
+    55
+   ]
+  },
+  {
+   "name": "shiitake-d9",
+   "size": [
+    57,
+    50
+   ]
+  },
+  {
+   "name": "shiitake-d10",
+   "size": [
+    184,
+    186
+   ]
+  },
+  {
+   "name": "shiitake-d11",
+   "size": [
+    32,
+    37
+   ]
+  },
+  {
+   "name": "shiitake-d12",
+   "size": [
+    115,
+    113
+   ]
+  },
+  {
+   "name": "shiitake-d13",
+   "size": [
+    38,
+    34
+   ]
+  },
+  {
+   "name": "shiitake-d14",
+   "size": [
+    35,
+    25
+   ]
+  },
+  {
+   "name": "shiitake-d15",
+   "size": [
+    58,
+    56
+   ]
+  },
+  {
+   "name": "shiitake-d16",
+   "size": [
+    103,
+    92
+   ]
+  },
+  {
+   "name": "shiitake-d17",
+   "size": [
+    98,
+    94
+   ]
+  },
+  {
+   "name": "shiitake-d18",
+   "size": [
+    60,
+    79
+   ]
+  },
+  {
+   "name": "shiitake-d19",
+   "size": [
+    35,
+    27
+   ]
+  }
+ ]
+}

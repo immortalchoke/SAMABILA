@@ -1,0 +1,132 @@
+{
+ "length": 400,
+ "views": [
+  {
+   "name": "ginger-v0",
+   "size": [
+    400,
+    177
+   ]
+  },
+  {
+   "name": "ginger-v1",
+   "size": [
+    388,
+    256
+   ]
+  },
+  {
+   "name": "ginger-v2",
+   "size": [
+    343,
+    276
+   ]
+  },
+  {
+   "name": "ginger-v3",
+   "size": [
+    334,
+    302
+   ]
+  }
+ ],
+ "breaks": [
+  {
+   "pieces": [
+    {
+     "name": "ginger-b0-0",
+     "size": [
+      289,
+      259
+     ],
+     "offset": [
+      135.1,
+      -8.6
+     ]
+    },
+    {
+     "name": "ginger-b0-1",
+     "size": [
+      231,
+      213
+     ],
+     "offset": [
+      -135.1,
+      8.6
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "ginger-b1-0",
+     "size": [
+      297,
+      282
+     ],
+     "offset": [
+      -137.6,
+      0.2
+     ]
+    },
+    {
+     "name": "ginger-b1-1",
+     "size": [
+      267,
+      265
+     ],
+     "offset": [
+      137.6,
+      -0.2
+     ]
+    }
+   ]
+  },
+  {
+   "pieces": [
+    {
+     "name": "ginger-b2-0",
+     "size": [
+      284,
+      240
+     ],
+     "offset": [
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  }
+ ],
+ "debris": [
+  {
+   "name": "ginger-d0",
+   "size": [
+    455,
+    261
+   ]
+  },
+  {
+   "name": "ginger-d1",
+   "size": [
+    226,
+    252
+   ]
+  },
+  {
+   "name": "ginger-d2",
+   "size": [
+    118,
+    86
+   ]
+  },
+  {
+   "name": "ginger-d3",
+   "size": [
+    91,
+    59
+   ]
+  }
+ ]
+}
