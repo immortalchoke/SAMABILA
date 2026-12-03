@@ -248,14 +248,53 @@ badgeRow.addEventListener("focusin", e => { const b = e.target.closest(".badge")
 badgeRow.addEventListener("focusout", e => { if (!badgeRow.contains(e.relatedTarget)) openBadge(null, false); });
 document.addEventListener("pointerdown", e => { if (!badgeRow.contains(e.target)) openBadge(null, false); });
 
-function showFlavor(f) {
-  hero.style.setProperty("--bg", f.color);
-  hero.classList.toggle("dark", !!f.dark);
+function applyCopy(f) {
   document.getElementById("flavorName").textContent = f.name;
   fitTitle();
   document.getElementById("flavorSub").textContent = f.sub;
   document.getElementById("ctaName").textContent = ` ${f.name}`;
-  renderBadges(f.badges);
+  shownBadges = null; renderBadges(f.badges);
+}
+
+// The copy turns on its own little lazy Susan: on a flavor change each line blurs and fades out
+// toward the side the ring turned to, the new one blurs in from the other side, one line after
+// another. The badges roll as they go. (Reduced motion: the text just swaps.)
+const copyParts = () => [document.getElementById("flavorName"), badgeRow, document.getElementById("flavorSub"), document.getElementById("cta")];
+let copyTurn = 0, shownCopy = null;
+function turnCopy(f, dir) {
+  if (shownCopy === f) return;
+  shownCopy = f;
+  if (still || !copyParts()[0].isConnected) { applyCopy(f); return; }
+  const turn = ++copyTurn, DX = 36, OUT = 170, IN = 320, STAGGER = 45;
+  const roll = deg => [...badgeRow.querySelectorAll(".badge img")].map(im => im.animate(
+    [{ rotate: "0deg" }, { rotate: `${deg}deg` }], { duration: OUT, easing: "ease-in" }));
+  const outs = copyParts().map((el, i) => el.animate(
+    [{ opacity: 1, filter: "blur(0)", translate: "0 0" }, { opacity: 0, filter: "blur(8px)", translate: `${-dir * DX}px 0` }],
+    { duration: OUT, delay: i * STAGGER * 0.5, easing: "ease-in", fill: "forwards" }));
+  roll(-dir * 140);
+  Promise.all(outs.map(a => a.finished.catch(() => {}))).then(() => {
+    if (turn !== copyTurn) return;                       // a newer turn took over
+    applyCopy(shownCopy);
+    copyParts().forEach((el, i) => {
+      el.getAnimations().forEach(a => a.cancel());
+      el.animate([{ opacity: 0, filter: "blur(8px)", translate: `${dir * DX}px 0` }, { opacity: 1, filter: "blur(0)", translate: "0 0" }],
+        { duration: IN, delay: i * STAGGER, easing: "cubic-bezier(.2, .8, .3, 1)", fill: "backwards" });
+    });
+    badgeRow.querySelectorAll(".badge img").forEach((im, k) => im.animate(
+      [{ rotate: `${dir * 160}deg` }, { rotate: "0deg" }],
+      { duration: IN + 80, delay: STAGGER + k * 40, easing: "cubic-bezier(.2, .8, .3, 1)", fill: "backwards" }));
+  });
+}
+
+let liveIndex = 0;
+function showFlavor(f) {
+  hero.style.setProperty("--bg", f.color);
+  hero.classList.toggle("dark", !!f.dark);
+  // which way did the ring turn? the flavor we're leaving is now on the left (-) or right (+)
+  const prev = liveIndex; liveIndex = FLAVORS.indexOf(f);
+  let dir = 1;
+  try { dir = ring.offsetOf(prev) > 0 ? -1 : 1; } catch { /* ring not built yet (first paint) */ }
+  turnCopy(f, dir);
 }
 
 function setFlavor(id, first = false) {
@@ -336,6 +375,9 @@ hero.addEventListener("dragstart", e => e.preventDefault());
 let hovered = null;
 hero.addEventListener("pointermove", e => {
   const [x, y] = local(e);
+  // the frame can miss "pointerenter" (page loaded under the mouse, or a fast re-entry), which
+  // used to leave the glove stuck in the corner: any mouse move inside the hero shows it here
+  if (e.pointerType === "mouse" && !pointer.inside) showGlove(e);
   gloveEl.classList.toggle("away", !!onControls(e) && !grabbed);
   hovered = e.pointerType === "mouse" && !grabbed && !ring.dragging ? world.pick(x, y, 6) : null;
   if (hovered && hovered.kind === "seed") hovered = null;
@@ -380,11 +422,12 @@ const ANCHOR = { default: [0.5, 0.42], pinch: [0.8, 0.35] };
 const PINCH_TURN = 105;
 let mirrored = false;
 const gEase = { rot: -12, ax: 0.5, ay: 0.42 };
-let glove = null;
+let glove = null, showGlove = () => {};
 {
   gloveEl.innerHTML = POSES.map(p => `<img src="sprites/glove-${p}.webp" alt="" data-pose="${p}">`).join("");
   glove = [...gloveEl.children];
-  hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { pointer.inside = true; hero.classList.add("glove-on"); gloveEl.classList.add("on"); gx = e.clientX; gy = e.clientY; } });
+  showGlove = e => { pointer.x = e.clientX; pointer.y = e.clientY; gx = e.clientX; gy = e.clientY; pointer.inside = true; hero.classList.add("glove-on"); gloveEl.classList.add("on"); };
+  hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") showGlove(e); });
   const hideGlove = () => { if (grabbed) return; pointer.inside = false; hero.classList.remove("glove-on"); gloveEl.classList.remove("on"); };
   hero.addEventListener("pointerleave", e => { hovered = null; if (e.pointerType === "mouse") hideGlove(); });
   // Inside an embedded frame the "left" event can get lost when the mouse exits fast, leaving the
