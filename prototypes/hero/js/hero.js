@@ -215,8 +215,8 @@ new ResizeObserver(fitTitle).observe(document.querySelector(".copy"));
 // Each badge is a button. Hover, focus or tap it and a rounded card grows out of it to the right
 // (the icon stays put), showing a short title and description; it shrinks back when you leave.
 const BADGES = {
-  vegan: { title: "Vegan.", text: "Plant-based all the way: no meat, fish, egg or dairy." },
-  "gluten-free": { title: "Gluten free.", text: "Made without wheat or other gluten ingredients." },
+  vegan: { title: "Vegan", text: "Plant-based all the way: no meat, fish, egg or dairy." },
+  "gluten-free": { title: "Gluten free", text: "Made without wheat or other gluten ingredients." },
 };
 const badgeRow = document.getElementById("badges");
 let shownBadges = null;
@@ -224,8 +224,8 @@ function renderBadges(list) {
   if (shownBadges === list.join()) return;          // same badges: keep any open card as it is
   shownBadges = list.join();
   badgeRow.innerHTML = list.map(id => `
-    <button class="badge" type="button" aria-expanded="false" aria-label="${BADGES[id].title.replace(".", "")}">
-      <span class="badge-card"><span class="badge-text"><b>${BADGES[id].title}</b> ${BADGES[id].text}</span></span>
+    <button class="badge" type="button" aria-expanded="false" aria-label="${BADGES[id].title}">
+      <span class="badge-card"><span class="badge-text"><b>${BADGES[id].title}</b>${BADGES[id].text}</span></span>
       <img src="icons/${id}.svg" alt="">
     </button>`).join("");
 }
@@ -336,6 +336,7 @@ hero.addEventListener("dragstart", e => e.preventDefault());
 let hovered = null;
 hero.addEventListener("pointermove", e => {
   const [x, y] = local(e);
+  gloveEl.classList.toggle("away", !!onControls(e) && !grabbed);
   hovered = e.pointerType === "mouse" && !grabbed && !ring.dragging ? world.pick(x, y, 6) : null;
   if (hovered && hovered.kind === "seed") hovered = null;
   pointer.x = e.clientX; pointer.y = e.clientY;
