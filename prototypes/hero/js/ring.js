@@ -1,12 +1,11 @@
-// Flavor selector on a big rotary seen up close: the bags sit on a circle whose center is near the
-// lower right corner, behind the bowl, so only its upper-left part shows. The selected bag floats
-// at the bowl's upper left; the next flavor sits above, the previous one below-left. Bags stay
-// upright; the ones not selected are smaller and blurred. Drag empty space sideways, use the edge
-// arrows, or the arrow keys.
+// Flavor selector: the bags sit on a big circle whose center is off to the lower right, behind
+// the bowl, so only its upper-left part shows. The selected pouch floats at the bowl's upper left;
+// the next flavor sits above, the previous one below-left. Bags stay upright; the ones not
+// selected are smaller and blurred. Drag empty space sideways, use the edge arrows, or arrow keys.
 
 export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   // about 10 bags around the disc, always a whole number of rounds of the flavors (no repeats side by side)
-  const N = flavors.length, slots = N * Math.max(2, Math.round(12 / N)), STEP = Math.PI * 2 / slots;
+  const N = flavors.length, slots = N * Math.max(2, Math.round(15 / N)), STEP = Math.PI * 2 / slots;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let rot = 0, vel = 0, target = 0, dragging = false, dragA = 0, dragRot = 0, hist = [];
   let live = 0, settled = 0, geo = null;
@@ -20,44 +19,58 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
 
   // Everything is sized from one unit, taken from whichever side of the window is tighter,
   // so the turntable, the bags and the bowl keep their proportions at any window size.
-  const SELECTED = 1.6;                                        // the selected bag vs. the blurred ones
-  // Two artboards, in design pixels. The whole composition (copy, bags, bowl, ingredients) is laid
-  // out on one of them and scaled as a unit, so the proportions between text and images hold.
-  // Wide windows use the desktop board; narrow ones the stacked portrait board, whichever is bigger.
-  const FRAMES = {
-    wide: { W: 1440, H: 735, copyX: 120, copyY: 362, center: true, copyW: 380, h1: 72, sub: 17, pill: 18,
-            bowlW: 700, bowlCX: 1035, rimTop: 288, bagW: 280, bagCX: 660, bagCY: 278, arcR: 720, arcA: -1.01, chili: 175, arrowY: 367 },
-    tall: { W: 390, H: 844, copyX: 26, copyY: 92, center: false, copyW: 340, h1: 46, sub: 15, pill: 16,
-            bowlW: 370, bowlCX: 200, rimTop: 540, bagW: 185, bagCX: 112, bagCY: 488, arcR: 420, arcA: -0.8, chili: 110, arrowY: 495 },
-  };
-  // Desktop: height sets the scale, so the bowl always fills about half the section's height.
-  // Width only limits it once the copy would run into the bag. The board sits on the section's
-  // bottom edge. If the window is wider than the board, the board is centered; if it's narrower,
-  // the copy stays pinned left and the bag and bowl pinned right, closing the empty gap between.
-  const MIN_W = 1400;                                          // the narrowest the desktop board can squeeze to
-  function boardFor(name, W, H) {
-    const f = FRAMES[name];
-    if (name === "tall") {
-      const k = Math.min(W / f.W, H / f.H), fx = (W - f.W * k) / 2, fy = H - f.H * k;
-      const X = v => fx + v * k;
-      return { f, k, X, XC: X, Y: v => fy + v * k, area: k * k * f.W * f.H };
-    }
-    const k = Math.min(H / f.H, W / MIN_W), fy = H - f.H * k;
-    let X, XC;
-    if (W >= f.W * k) { const fx = (W - f.W * k) / 2; X = XC = v => fx + v * k; }
-    else { XC = v => v * k; X = v => W - (f.W - v) * k; }
-    return { f, k, X, XC, Y: v => fy + v * k, area: k * k * MIN_W * f.H };
-  }
+  // Layout rules, measured from the three reference mockups (390 × 844, 1024 × 768, 1440 × 810).
+  //
+  // Desktop and laptop: one composition in design pixels at 1440 × 810. The bag and bowl are
+  // pinned to the right edge and to the window's vertical center (the copy shares that center).
+  // Scale k follows the window height, until the width runs short; then the images shrink so the
+  // copy keeps at least 240px beside the pouch. The copy wraps rather than run under the pouch.
+  // On windows wider than the composition, the whole thing centers.
+  //
+  // Phones and portrait screens: images on top, sized from the width, copy pinned to the bottom.
+  // If the phone is short, the images shrink so they never meet the copy.
+  //
+  // Both: the bags sit on one circle. Its radius is 3.2 × the pouch height; the selected pouch
+  // sits 60° left of 12 o'clock, its neighbors 24° to either side. The pouch is 1.55 × a neighbor.
+  const SELECTED = 1.55, POUCH_ASPECT = 798 / 656, ARC_A = -60 * Math.PI / 180, ARC_R = 3.2;
+  const DESK = { W: 1440, H: 810, pouchH: 285, pouchFromRight: 643, pouchDY: -53, bowlW: 610, bowlFromRight: 323, rimDY: -105, chili: 175 };
+  const PHONE = { W: 390, pouchH: 134, pouchX: 84, pouchY: 223, bowlW: 288, bowlX: 242, rimY: 205, bottom: 365, chili: 100 };
+  const MIN_COPY = 240, GAP = 32, COPY_BOTTOM = 48, COPY_GAP = 32;
+  const copyEl = hero.querySelector(".copy");
   function measure() {
     const W = hero.clientWidth, H = hero.clientHeight;
-    const wide = boardFor("wide", W, H), tall = boardFor("tall", W, H);
-    const name = wide.area >= tall.area ? "wide" : "tall", { f, k, X, XC, Y } = name === "wide" ? wide : tall;
-    const pw = f.bagW * k / SELECTED;                          // width of a bag that isn't selected
-    geo = { W, H, name, k, f, X, XC, Y, pw, bw: f.bowlW * k, cx: X(f.bowlCX), rimTop: Y(f.rimTop),
-            bagX: X(f.bagCX), bagY: Y(f.bagCY), arcR: f.arcR * k, arcA: f.arcA, chili: f.chili * k };
+    const peek = parseFloat(getComputedStyle(hero).getPropertyValue("--peek")) || 0;
+    const V = H + peek;                                          // the window height
+    const stacked = W < 600 || W / V < 0.85;
+    hero.classList.toggle("stacked", stacked);
+    const inset = copyEl.offsetLeft;
+    let k, pouchH, bagX, bagY, bw, cx, rimTop, chili, yc, copyW = null, arrowY;
+    if (!stacked) {
+      const pouchLeft = DESK.pouchFromRight + DESK.pouchH / POUCH_ASPECT / 2;   // pouch's left edge, from the right
+      k = Math.min(V / DESK.H, W / 1340, (W - inset - MIN_COPY - GAP) / pouchLeft);
+      const extra = Math.max(0, (W - DESK.W * k) / 2);           // centering on very wide windows
+      const R = v => W - extra - v * k;
+      yc = V / 2;
+      pouchH = DESK.pouchH * k; bagX = R(DESK.pouchFromRight); bagY = yc + DESK.pouchDY * k;
+      bw = DESK.bowlW * k; cx = R(DESK.bowlFromRight); rimTop = yc + DESK.rimDY * k; chili = DESK.chili * k;
+      copyW = R(pouchLeft) - GAP - inset - extra;
+      copyEl.style.marginLeft = `${extra}px`;
+      arrowY = yc;
+    } else {
+      copyEl.style.marginLeft = "0px";
+      const copyTop = H - COPY_BOTTOM - copyEl.offsetHeight;
+      k = Math.min(W / PHONE.W, (copyTop - COPY_GAP) / PHONE.bottom);
+      const ox = (W - PHONE.W * k) / 2;
+      pouchH = PHONE.pouchH * k; bagX = ox + PHONE.pouchX * k; bagY = PHONE.pouchY * k;
+      bw = PHONE.bowlW * k; cx = ox + PHONE.bowlX * k; rimTop = PHONE.rimY * k; chili = PHONE.chili * k;
+      arrowY = copyTop + copyEl.offsetHeight / 2;
+    }
+    const pw = pouchH / POUCH_ASPECT / SELECTED;                 // width of a bag that isn't selected
+    geo = { W, H, k, stacked, yc, copyW, arrowY, pw, bw, cx, rimTop, bagX, bagY, chili };
+    geo.arcR = ARC_R * pouchH; geo.arcA = ARC_A;
     geo.gap = geo.arcR * STEP;                                   // drag distance for one bag
-    geo.ox = geo.bagX - geo.arcR * Math.sin(geo.arcA);          // circle center, lower right
-    geo.oy = geo.bagY + geo.arcR * Math.cos(geo.arcA);
+    geo.ox = bagX - geo.arcR * Math.sin(ARC_A);                  // circle center, lower right
+    geo.oy = bagY + geo.arcR * Math.cos(ARC_A);
     for (const im of imgs) im.style.width = `${pw}px`;
   }
   new ResizeObserver(measure).observe(hero); measure();

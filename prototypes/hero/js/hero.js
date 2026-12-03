@@ -284,33 +284,29 @@ addEventListener("scroll", () => {
 
 // Arrows sit at the far edges; the bowl sits in front of the selected bag.
 const prevBtn = document.getElementById("prevFlavor"), nextBtn = document.getElementById("nextFlavor");
-const copyEl = document.querySelector(".copy"), h1El = copyEl.querySelector("h1"), subEl = copyEl.querySelector(".sub"), ctaEl = document.getElementById("cta");
+const copyEl = document.querySelector(".copy");
 let lastKey = "";
 function placeArrows() {
-  const g = ring.geo(), f = g.f, k = g.k;
-  // carousel arrows at the window's edges: halfway down on desktop, level with the bag on phones
-  const y = f.center ? g.H / 2 : g.Y(f.arrowY), edge = 14;
-  prevBtn.style.transform = `translate(${edge}px, ${y - 22}px)`;
-  nextBtn.style.transform = `translate(${g.W - 44 - edge}px, ${y - 22}px)`;
-  // Side-view bowl; its rim crosses the selected bag's lower part, so the bag reads as standing
-  // behind it. (Rim top sits 112/480 of the way down the drawing.)
+  const g = ring.geo();
+  // Arrows: the triangle's outer edge sits --edge (24px) from the window edge, level with the
+  // copy's vertical center. The button is 44px; the triangle 18px, centered in it.
+  const edge = 24 - (44 - 18) / 2;
+  prevBtn.style.transform = `translate(${edge}px, ${g.arrowY - 22}px)`;
+  nextBtn.style.transform = `translate(${g.W - 44 - edge}px, ${g.arrowY - 22}px)`;
+  // Side-view bowl; its rim crosses the selected pouch's lower part, so the pouch reads as
+  // standing behind it. (Rim top sits 112/480 of the way down the drawing.)
   const bh = g.bw / 1.25;
   bowlWrap.style.width = `${g.bw}px`;
   bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimTop - bh * 112 / 480}px)`;
-  // Only on resize: the copy is sized on the same board as the images, and on desktop it's
-  // centered vertically in the section. Small print
-  // never drops below 13px so it stays readable.
-  const key = `${g.W}x${g.H}`;
+  const key = `${g.W}x${g.H}x${g.stacked}`;
   if (key === lastKey) return;
   lastKey = key;
   boardChili = g.chili;
-  Object.assign(copyEl.style, { left: `${g.XC(f.copyX)}px`, top: `${f.center ? g.H / 2 : g.Y(f.copyY)}px`, width: `${f.copyW * k}px`,
-    transform: f.center ? "translateY(-50%)" : "none" });
-  h1El.style.fontSize = `${f.h1 * k}px`;
-  subEl.style.fontSize = `${Math.max(13, f.sub * k)}px`;
-  ctaEl.style.fontSize = `${Math.max(13, f.pill * k)}px`;
-  ctaEl.style.minHeight = `${Math.max(28, 34 * k)}px`;
-  // Floor: dropped things rest along the bottom of the section.
+  // desktop: copy centered on the window (not the hero, which stops above the fold), and never
+  // wider than the room beside the pouch
+  copyEl.style.top = g.stacked ? "" : `${g.yc}px`;
+  copyEl.style.width = g.stacked ? "" : `${g.copyW}px`;
+  // Floor: dropped things rest along the bottom of the hero, just above the next section's heading.
   floorY = g.H - Math.max(8, g.H * 0.02);
   world.bounds = { left: 0, top: 0, right: g.W, bottom: floorY };
 }

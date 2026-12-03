@@ -1,0 +1,43 @@
+/* SAMABILA design tokens: the one source for color, type, spacing and edges across the site.
+   Fluid sizes are pinned to the three reference frames: 390 × 844 (phone), 1024 × 768
+   (small laptop / landscape tablet) and 1440 × 810 (desktop), and keep growing past 1440. */
+:root {
+  /* color */
+  --ink: #231F20;
+  --cream: #F6EEE3;
+  --red: #E23200;
+
+  /* spacing: 4px base. Use these steps only. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* edges */
+  --edge: 24px;                                     /* controls pinned to the window edge */
+  --gutter: clamp(24px, 9.6vw - 74px, 64px);        /* page margin: 24 up to 1024, 64 at 1440 */
+  --inset: clamp(72px, 48px + 6.75vw, 200px);       /* hero copy: 74 phone, 117 at 1024, 145 at 1440 */
+
+  /* type */
+  --text-display: clamp(64px, 7.69vw - 14.8px, 128px); /* 64 up to 1024, 96 at 1440 */
+  --text-lead: clamp(16px, 2.885vw - 13.5px, 36px);    /* 16 up to 1024, 28 at 1440 */
+  --text-h2: 28px;                                     /* section headings, every size */
+  --text-ui: 16px;                                     /* pills, buttons, labels */
+  --leading-display: 1;
+  --leading-body: 1.5;
+
+  /* lines and shapes */
+  --rule: 1px solid var(--ink);
+  --pill-h: 32px;
+  --pill-border: 2px;
+  --tap: 44px;                                      /* smallest hit area for any control */
+
+  /* A full-height hero stops this far above the fold, so the next section's heading shows:
+     16 above the heading + 28 heading + 8 + 1px rule + 19 of the section below. */
+  --peek: 72px;
+}

@@ -15,7 +15,19 @@ Module scripts don't run from `file://`, so open prototypes through a local serv
 Gooper font files are not committed (see `.gitignore`) until the license confirms web embedding.
 
 
-- `prototypes/hero/`: hero playground. Flavor-colored background, the 3D pouch in back, a bowl in front (placeholder drawing until generated photos), flavor switcher (Korean, Chicken, Chicken Lite). Korean has chilis cut from a generated character sheet (`sprites/`, drawn by `js/sprites2d.js`): four views swap as they tumble so they read as turning, and a hard hit breaks one using one of four torn patterns or a lengthwise split, spraying seeds and a skin shred. The cursor is a work glove from a generated sheet, stepping open, curl, near, fist as you grab. Physics is a small 2D engine (`js/physics.js`). Still to come: Chicken and Lite ingredients (vegan: ginger, green onion), the black market bag rack.
+- `prototypes/hero/`: hero playground. Flavor-colored studio backdrop; the selected pouch floats at the upper left of a bowl (placeholder drawing until real photos); the other flavors sit blurred on a big circle around it. Drag the background, use the edge arrows or the arrow keys to turn it (`js/ring.js`). Korean has chilis cut from a generated character sheet (`sprites/`, drawn by `js/sprites2d.js`): four views swap as they tumble, and a hard hit breaks one, spraying seeds and a skin shred. The cursor is a work glove from a generated sheet that pinches what it holds. Physics is a small 2D engine (`js/physics.js`). Still to come: Chicken and Lite ingredients (vegan: ginger, green onion), the black market bag rack.
+
+## Design system
+
+`styles/tokens.css` holds the shared color, type, spacing and edge tokens. Every page links it; nothing hard-codes these values. They are pinned to three reference frames: 390 × 844 (phone), 1024 × 768 (small laptop or landscape tablet) and 1440 × 810 (desktop), and sizes change smoothly between them.
+
+- **Spacing:** 4px base. Steps 4, 8, 12, 16, 24, 32, 48, 64, 96 only.
+- **Type:** display 64 to 96 (title), lead 16 to 28 (descriptions), h2 28 (section headings, every size), ui 16 (pills, buttons). Display text sits at line height 1, body text at 1.5.
+- **Edges:** controls pinned to the window edge sit 24px in. The page gutter is 24 on phones and tablets and 64 at 1440. Hero copy is inset 74 / 117 / 145.
+- **Hit areas:** every control is at least 44px, even when it looks smaller (the 18px arrows, the 32px price pill).
+- **Section heading:** uppercase h2 with a 1px ink rule below it. 16 above, 8 between text and rule.
+- **Full-height hero:** stops 72px above the fold (`--peek`), so the next section's heading shows and invites a scroll.
+- **Hero copy stack:** title, 16, description, 24, price pill. Centered on the window on desktop; pinned 48px above the hero's bottom on phones. On desktop the copy wraps rather than run under the pouch.
 
 ## Tools
 
