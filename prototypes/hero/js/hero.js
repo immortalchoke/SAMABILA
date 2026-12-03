@@ -4,6 +4,7 @@ import { World, Body } from "./physics.js";
 import { createSpriteRenderer } from "./sprites2d.js";
 import { createRing } from "./ring.js";
 import { createSteam } from "./steam.js";
+import { initValues } from "./values.js";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -650,3 +651,5 @@ new IntersectionObserver(([e]) => {
   else if (!e.isIntersecting && running) { running = false; cancelAnimationFrame(raf); }
 }).observe(hero);
 window.__hero = { world, setFlavor };     // for testing
+
+initValues(document.getElementById("values"));

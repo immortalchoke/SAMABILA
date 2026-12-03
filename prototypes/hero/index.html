@@ -108,6 +108,72 @@
     .hero.glove-on :is(a, button), .hero.glove-on :is(a, button) * { cursor: pointer !important; }
   }
 
+  /* ---------- "SAMABILA is" value props ---------- */
+  .values { position: relative; height: 600svh; }
+  /* --u: one design pixel of the 1440 × 810 mockups, capped so the grid fits narrow windows */
+  .v-stage { --reveal: 0; --u: min(calc(100svh / 810), calc(100vw / 1100));
+             position: sticky; top: 0; height: 100svh; overflow: hidden;
+             background: color-mix(in srgb, var(--red) calc((1 - var(--reveal)) * 100%), var(--white)); color: var(--white); }
+  .v-intro { position: absolute; inset: 0; z-index: 3; }
+  /* the giant dragon, cropped by the left edge (sized from the height, like the mockup) */
+  .v-dragon { --dw: 175.5svh; position: absolute; left: -88svh; top: -10svh; width: var(--dw); aspect-ratio: 1800 / 1228.5; }
+  .v-dragon img { display: block; width: 100%; height: 100%; transform-origin: 50% 70%;
+                  animation: v-bob 3.2s ease-in-out infinite alternate; }
+  @keyframes v-bob { from { transform: rotate(-1deg) translateY(0); } to { transform: rotate(1.2deg) translateY(-1%); } }
+  /* little hearts floating off the right whisker heart */
+  .v-heart { position: absolute; left: 91%; top: 22%; width: calc(var(--dw) * .035); aspect-ratio: 1; pointer-events: none;
+             background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 30'%3E%3Cpath d='M16 27C6 20 2 14 2 9.5 2 5.4 5.2 2.5 9 2.5c3 0 5.4 1.7 7 4.2 1.6-2.5 4-4.2 7-4.2 3.8 0 7 2.9 7 7 0 4.5-4 10.5-14 17.5z' fill='%23FBFBFB' stroke='%23231F20' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+             animation: v-heart 2.6s ease-out forwards; }
+  @keyframes v-heart {
+    0% { opacity: 0; transform: translate(0, 0) scale(calc(var(--s) * .4)) rotate(-10deg); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dx), -22svh) scale(var(--s)) rotate(12deg); } }
+  .v-intro-copy { position: absolute; left: max(43vw, 76.5svh); top: 41svh; width: min(48vw, 92vw - max(43vw, 76.5svh)); }
+  .v-intro-copy h2 { margin: 0; line-height: 0; }
+  .v-intro-copy h2 img { width: 100%; height: auto; }
+  .v-intro-copy p { margin: var(--space-m) 0 0; font-size: var(--hero-lead); line-height: var(--leading-body); max-width: 30em; }
+  /* the red panel that fills the screen, then shrinks into the first card */
+  .v-panel { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--red); overflow: hidden; z-index: 2; }
+  .v-full { position: absolute; inset: 0; width: 100vw; height: 100svh; }
+  .v-full-icon { position: absolute; left: calc(23vw - 17.25svh); top: calc(50.6svh - 17.25svh); width: 34.5svh; height: 34.5svh; }
+  .v-full-text { position: absolute; left: 43vw; top: 50svh; transform: translateY(-50%); width: min(42vw, 640px); }
+  .v-full-text h3 { margin: 0; font-size: var(--hero-title); line-height: 1; font-weight: 600; }
+  .v-full-text p { margin: var(--space-m) 0 0; font-size: var(--hero-lead); line-height: var(--leading-body); }
+  /* the grid: 3 × 2, in mockup pixels */
+  .v-grid { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; display: grid;
+            grid-template-columns: repeat(3, calc(289 * var(--u))); grid-auto-rows: calc(387 * var(--u)); color: var(--ink); }
+  .v-cell { position: relative; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left;
+            width: calc(190 * var(--u)); height: calc(320 * var(--u)); cursor: pointer; justify-self: center; }
+  .v-face img, .v-card img { display: block; width: calc(190 * var(--u)); height: calc(190 * var(--u)); }
+  .v-face b, .v-card b { display: block; margin-top: calc(38 * var(--u)); font-size: calc(34 * var(--u)); line-height: 1; font-weight: 700; }
+  .v-face b { width: calc(230 * var(--u)); }
+  /* the open card: red, grows around the icon (which stays put) and shows the longer text */
+  .v-card { position: absolute; z-index: 2; left: calc(-30 * var(--u)); top: calc(-24 * var(--u)); width: calc(250 * var(--u));
+            padding: calc(24 * var(--u)) calc(30 * var(--u)) calc(34 * var(--u)); border-radius: calc(24 * var(--u));
+            background: var(--red); color: var(--white); box-shadow: 0 16px 40px rgb(35 31 32 / .22);
+            opacity: 0; transform: scale(.92); transform-origin: calc(125 * var(--u)) calc(119 * var(--u));
+            transition: opacity .2s ease, transform .35s cubic-bezier(.3, 1.25, .4, 1); pointer-events: none; }
+  .v-card span { display: block; margin-top: calc(18 * var(--u)); font-size: max(13px, calc(17 * var(--u))); line-height: 1.45; }
+  .v-cell[aria-expanded="true"] { z-index: 3; }
+  .v-cell[aria-expanded="true"] .v-card { opacity: 1; transform: none; }
+  .v-cell:focus-visible { outline: none; }
+  .v-cell:focus-visible .v-face img { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 50%; }
+  /* phones and portrait windows: 2 × 3 grid, dragon on top, copy below, prop stacked */
+  @media (max-aspect-ratio: 1 / 1) {
+    .v-stage { --u: min(calc(100vw / 640), calc(100svh / 1240)); }
+    .v-grid { grid-template-columns: repeat(2, calc(300 * var(--u))); }
+    .v-dragon { --dw: 210vw; left: -101vw; top: -10vw; }
+    .v-intro-copy { left: 8vw; top: auto; bottom: 14svh; width: 84vw; }
+    .v-full-icon { left: calc(50vw - 18vw); top: 18svh; width: 36vw; height: 36vw; }
+    .v-full-text { left: 8vw; top: calc(18svh + 46vw); transform: none; width: 84vw; }
+  }
+  /* reduced motion: no scrubbing, the intro then the grid */
+  .values.still { height: auto; }
+  .values.still .v-stage { position: relative; height: auto; background: var(--white); }
+  .values.still .v-intro { position: relative; height: 100svh; background: var(--red); }
+  .values.still .v-panel { display: none; }
+  .values.still .v-grid { position: relative; left: auto; top: auto; translate: none; margin: var(--space-96) auto; width: max-content; }
+  .values.still .v-dragon img { animation: none; }
   .after { min-height: 60vh; display: grid; place-items: center; text-align: center; padding: var(--space-l); opacity: .6; }
 
   @media (max-width: 760px) {
@@ -135,6 +201,20 @@
   </div>
 </section>
 <div class="glove" id="glove" aria-hidden="true"></div>
+<!-- "SAMABILA is": scroll-driven value props (js/values.js) -->
+<section class="values" id="values" aria-label="What SAMABILA is">
+  <div class="v-stage">
+    <div class="v-intro">
+      <div class="v-dragon" aria-hidden="true"><img src="values/dragon-love.svg" alt=""></div>
+      <div class="v-intro-copy">
+        <h2><img src="values/wordmark-solid.svg" alt="SAMABILA"></h2>
+        <p>Is vegan Korean ramen seasoning, from an Asian American, woman-owned company.</p>
+      </div>
+    </div>
+    <div class="v-grid" role="list"></div>
+    <div class="v-panel" aria-hidden="true"><div class="v-full"></div></div>
+  </div>
+</section>
 <div class="after" id="shop"><p>Rest of the page</p></div>
 
 <script type="module" src="js/hero.js"></script>
