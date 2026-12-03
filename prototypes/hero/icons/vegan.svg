@@ -1,0 +1,13 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Vegan badge, drawn to match the SAMABILA value-prop icons: white disc, ink ring, a two-leaf sprout -->
+<rect width="64" height="64" rx="32" fill="#FBFBFB"/>
+<circle cx="31.5" cy="32" r="24.6" stroke="#231F20" stroke-width="2.6"/>
+<g stroke="#231F20" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M31.5 46V30.5"/>
+<path d="M31.2 33C30.6 25.4 25.2 20.6 17.6 20.6C17.4 28.4 22.6 33.4 31.2 33Z" fill="white"/>
+<path d="M31.8 37.6C32.2 29.8 37.4 24.6 45.4 24.4C45.8 32.6 40.6 37.8 31.8 37.6Z" fill="white"/>
+<path d="M21.6 24.8C24.8 26.6 27.6 29.4 29.8 31.6"/>
+<path d="M41.6 28.2C38.6 30.4 35.8 33.2 33.4 35.8"/>
+<path d="M25 46H38"/>
+</g>
+</svg>

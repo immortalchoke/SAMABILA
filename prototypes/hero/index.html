@@ -48,7 +48,11 @@
              color: var(--white); -webkit-text-stroke: .2em var(--ink); paint-order: stroke fill; }
   .sub { margin: var(--space-m) 0 0; font-weight: 500; font-size: var(--hero-lead); line-height: var(--leading-body); }
   /* the price pill is the shop link; screen readers hear "Shop Korean, $14.99" */
-  .cta { display: inline-flex; align-items: center; height: 2em; margin-top: var(--space-24); padding: 0 .75em; border-radius: 99px;
+  /* Shop pill with the diet badges beside it; the badges are the pill's height */
+  .buy { display: flex; align-items: center; gap: var(--space-s); margin-top: var(--space-24); font-size: var(--hero-pill); }
+  .badges { display: flex; gap: var(--space-xs); }
+  .badges img { display: block; width: 2.25em; height: 2.25em; }
+  .cta { display: inline-flex; align-items: center; gap: .35em; height: 2em; padding: 0 .85em; border-radius: 99px;
          border: var(--pill-border) solid var(--ink); color: var(--ink); text-decoration: none; font-weight: 600; font-size: var(--hero-pill);
          transition: background .2s, color .2s; position: relative; }
   .cta::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: var(--tap); transform: translateY(-50%); } /* 44px hit area */
@@ -95,7 +99,10 @@
   <div class="copy">
     <h1 id="flavorName">Korean</h1>
     <p class="sub" id="flavorSub">Medium beef flavor. Vegan and gluten free. Instant ramen seasoning.</p>
-    <a class="cta" id="cta" href="#shop"><span class="sr-only" id="ctaName">Shop Korean, </span><span id="price">$14.99</span></a>
+    <div class="buy">
+      <a class="cta" id="cta" href="#shop">Shop<span class="sr-only" id="ctaName"> Korean,</span> <span id="price">$14.99</span></a>
+      <span class="badges" id="badges"><img src="icons/vegan.svg" alt="Vegan" title="Vegan"><img src="icons/gluten-free.svg" alt="Gluten free" title="Gluten free"></span>
+    </div>
   </div>
 </section>
 <div class="glove" id="glove" aria-hidden="true"></div>
