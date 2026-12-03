@@ -52,7 +52,24 @@
   /* Diet badges on their own line under the title (hidden when a flavor has none) */
   .badges { display: flex; gap: var(--space-s); margin-top: var(--space-m); font-size: var(--hero-pill); }
   .badges:empty { display: none; }
-  .badges img { display: block; width: 2.4em; height: 2.4em; }
+  /* A badge is an icon button. Opening one widens it (the icon stays put, the next badge slides
+     over) and its card grows down over the description, so nothing below it moves. */
+  .badges { height: 2.4em; align-items: flex-start; }
+  .badge { position: relative; flex: none; width: 2.4em; height: 2.4em; padding: 0; border: 0; background: none; cursor: pointer;
+           font: inherit; color: var(--ink); --open: cubic-bezier(.3, 1.2, .4, 1); transition: width .45s var(--open); }
+  .badge img { position: relative; z-index: 2; display: block; width: 2.4em; height: 2.4em; }
+  .badge-card { position: absolute; z-index: 1; left: 0; top: 0; width: 100%; height: 2.4em; border-radius: 1.2em;
+                background: rgb(251 251 251 / .95); box-shadow: 0 8px 24px rgb(35 31 32 / .18); overflow: hidden; opacity: 0;
+                transition: height .45s var(--open), opacity .15s ease .3s; }
+  .badge-text { display: block; width: 15em; padding: .55em 1em .7em 3.05em; text-align: left; font-size: .82em; line-height: 1.4;
+                font-weight: 400; opacity: 0; transform: translateX(-.5em); transition: opacity .12s ease, transform .12s ease; }
+  .badge-text b { font-weight: 700; }
+  .badge[aria-expanded="true"] { z-index: 3; width: 12.8em; }
+  .badge[aria-expanded="true"] .badge-card { opacity: 1; transition: height .45s var(--open), opacity .1s ease; }
+  .badge[aria-expanded="true"] .badge-text { opacity: 1; transform: none; transition: opacity .25s ease .2s, transform .3s ease .2s; }
+  .badge:focus-visible { outline: none; }
+  .badge:focus-visible img { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
+  .hero.dark .badge-text { color: var(--ink); }
   .cta { display: inline-flex; align-items: center; height: 2em; margin-top: var(--space-24); padding: 0 1.1em; border-radius: 99px;
          border: var(--pill-border) solid var(--ink); color: var(--ink); text-decoration: none; font-weight: 600; font-size: var(--hero-pill);
          transition: background .2s, color .2s; position: relative; }
@@ -99,7 +116,7 @@
   <p class="sr-only" id="announce" aria-live="polite"></p>
   <div class="copy">
     <h1 id="flavorName">Korean</h1>
-    <div class="badges" id="badges"><img src="icons/vegan.svg" alt="Vegan" title="Vegan"><img src="icons/gluten-free.svg" alt="Gluten free" title="Gluten free"></div>
+    <div class="badges" id="badges"></div>
     <p class="sub" id="flavorSub">Medium beef flavor. Vegan and gluten free. Instant ramen seasoning.</p>
     <a class="cta" id="cta" href="#shop">Shop<span class="sr-only" id="ctaName"> Korean</span></a>
   </div>

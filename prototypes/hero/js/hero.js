@@ -211,6 +211,43 @@ function fitTitle() {
 }
 new ResizeObserver(fitTitle).observe(document.querySelector(".copy"));
 
+// ---------- diet badges ----------
+// Each badge is a button. Hover, focus or tap it and a rounded card grows out of it to the right
+// (the icon stays put), showing a short title and description; it shrinks back when you leave.
+const BADGES = {
+  vegan: { title: "Vegan.", text: "Plant-based all the way: no meat, fish, egg or dairy." },
+  "gluten-free": { title: "Gluten free.", text: "Made without wheat or other gluten ingredients." },
+};
+const badgeRow = document.getElementById("badges");
+let shownBadges = null;
+function renderBadges(list) {
+  if (shownBadges === list.join()) return;          // same badges: keep any open card as it is
+  shownBadges = list.join();
+  badgeRow.innerHTML = list.map(id => `
+    <button class="badge" type="button" aria-expanded="false" aria-label="${BADGES[id].title.replace(".", "")}">
+      <span class="badge-card"><span class="badge-text"><b>${BADGES[id].title}</b> ${BADGES[id].text}</span></span>
+      <img src="icons/${id}.svg" alt="">
+    </button>`).join("");
+}
+function openBadge(btn, open) {
+  for (const b of badgeRow.querySelectorAll(".badge")) {
+    const on = b === btn && open, card = b.querySelector(".badge-card");
+    if (on === (b.getAttribute("aria-expanded") === "true")) continue;
+    b.setAttribute("aria-expanded", on);
+    card.style.height = on ? `${b.querySelector(".badge-text").scrollHeight}px` : "";
+  }
+}
+badgeRow.addEventListener("pointerover", e => { const b = e.target.closest(".badge"); if (b && e.pointerType === "mouse") openBadge(b, true); });
+badgeRow.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") openBadge(null, false); });
+badgeRow.addEventListener("click", e => {
+  const b = e.target.closest(".badge"); if (!b) return;
+  openBadge(b, b.getAttribute("aria-expanded") !== "true");
+});
+// keyboard focus opens it; a tap's focus doesn't (the tap's click toggles it instead)
+badgeRow.addEventListener("focusin", e => { const b = e.target.closest(".badge"); if (b && b.matches(":focus-visible")) openBadge(b, true); });
+badgeRow.addEventListener("focusout", e => { if (!badgeRow.contains(e.relatedTarget)) openBadge(null, false); });
+document.addEventListener("pointerdown", e => { if (!badgeRow.contains(e.target)) openBadge(null, false); });
+
 function showFlavor(f) {
   hero.style.setProperty("--bg", f.color);
   hero.classList.toggle("dark", !!f.dark);
@@ -218,8 +255,7 @@ function showFlavor(f) {
   fitTitle();
   document.getElementById("flavorSub").textContent = f.sub;
   document.getElementById("ctaName").textContent = ` ${f.name}`;
-  document.getElementById("badges").innerHTML = f.badges.map(b =>
-    `<img src="icons/${b}.svg" alt="${b === "vegan" ? "Vegan" : "Gluten free"}" title="${b === "vegan" ? "Vegan" : "Gluten free"}">`).join("");
+  renderBadges(f.badges);
 }
 
 function setFlavor(id, first = false) {
