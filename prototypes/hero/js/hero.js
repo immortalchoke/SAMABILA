@@ -259,6 +259,9 @@ hero.addEventListener("pointerdown", e => {
   }
   hist = [[performance.now(), x, y]];
 });
+// No native image dragging anywhere in the hero (it would steal the grab).
+hero.addEventListener("dragstart", e => e.preventDefault());
+
 // Hover: the ingredient under a mouse pointer grows a little and glows, inviting a grab.
 let hovered = null;
 hero.addEventListener("pointermove", e => {
@@ -360,17 +363,17 @@ function placeArrows() {
   // phone: the bowls sit further right to leave landing room; the Multigrain stack stays put
   for (const f of FLAVORS) bowlEls[f.id].style.setProperty("--dx", g.name === "phone" && f.phoneDx ? `${f.phoneDx * g.k}px` : "0px");
   // Bowls turn with the ring, like dishes on a lazy Susan seen from your seat at the table: the
-  // next one comes in from the right and a little up (further away, so a bit smaller), the
-  // current one leaves to the left and a little down (closer, a bit bigger), along an oval.
+  // next one comes in from the right and a little up (further away, so a bit smaller); the
+  // current one swings out to the lower left (toward you, so a bit bigger), along an oval.
+  // No fading: one step away, each bowl is fully off screen.
   FLAVORS.forEach((f, i) => {
-    const d = Math.max(-1.6, Math.min(1.6, ring.offsetOf(i))), el = bowlEls[f.id];
-    const vis = Math.abs(d) < 1;
+    const d = Math.max(-1.3, Math.min(1.3, ring.offsetOf(i))), el = bowlEls[f.id];
+    const vis = Math.abs(d) < 1.2;
     el.style.visibility = vis ? "visible" : "hidden";
     if (!vis) return;
-    const x = d * 0.95 * g.bw, y = (-0.16 * d + 0.05 * d * d) * g.bw;
-    el.style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.1 * d}) rotate(${-4 * d}deg)`;
-    const t = Math.min(1, Math.max(0, (Math.abs(d) - 0.3) / 0.65));    // fully gone one step away
-    el.style.opacity = 1 - t * t * (3 - 2 * t);
+    const x = d > 0 ? d * 0.95 * g.bw : d * 1.25 * g.bw;
+    const y = d > 0 ? (-0.16 * d + 0.05 * d * d) * g.bw : (-0.95 * d - 0.1 * d * d) * g.bw;
+    el.style.transform = `translate(${x}px, ${y}px) scale(${1 - (d > 0 ? 0.1 : 0.15) * d}) rotate(${-4 * d}deg)`;
     el.style.zIndex = Math.round(10 - Math.abs(d) * 4);
   });
   // the hole starts where the bowl's body meets the floor (the wall narrows from the rim to the
@@ -384,6 +387,41 @@ function placeArrows() {
   // Floor: dropped things rest along the bottom of the hero.
   floorY = g.H - Math.max(8, g.H * 0.02);
   world.bounds = { left: 0, top: 0, right: g.W, bottom: floorY };
+}
+
+// ---------- knockouts ----------
+// Floating ingredients don't collide with anything, so they're checked here: a thrown (or
+// swung) ingredient that hits one knocks it out of the air. It takes some of the hit's speed and
+// spin, starts falling, and a replacement floats up from below.
+function segDist(p, [a, b]) {
+  const vx = b[0] - a[0], vy = b[1] - a[1], L = vx * vx + vy * vy || 1;
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / L));
+  return Math.hypot(p[0] - a[0] - vx * t, p[1] - a[1] - vy * t);
+}
+function knockouts() {
+  const movers = world.bodies.filter(b => !b.dead && !b.floating && b.kind !== "seed" && Math.hypot(b.vx, b.vy) > 500);
+  if (!movers.length) return;
+  const floaters = world.bodies.filter(b => !b.dead && b.floating && !b.flyOff);
+  for (const m of movers) {
+    const [ma, mb] = m.ends();
+    for (const f of floaters) {
+      if (!f.floating) continue;
+      const seg = f.ends(), reach = m.r + f.r;
+      let hit = false;
+      for (let i = 0; i <= 4 && !hit; i++) {
+        const p = [ma[0] + (mb[0] - ma[0]) * i / 4, ma[1] + (mb[1] - ma[1]) * i / 4];
+        hit = segDist(p, seg) < reach;
+      }
+      if (!hit) continue;
+      f.floating = false; f.age = 0;
+      const nx = f.x - m.x, ny = f.y - m.y, n = Math.hypot(nx, ny) || 1;
+      f.vx = m.vx * 0.6 + nx / n * 250; f.vy = m.vy * 0.6 + ny / n * 250 - 150;
+      f.w = (m.w || 0) * 0.5 + (Math.random() - 0.5) * 14; f.rollV = (Math.random() - 0.5) * 20;
+      m.vx *= 0.7; m.vy *= 0.7;
+      if (!pile.includes(f)) { pile.push(f); keep.trim(); }
+      if (f.flavor === current.id && f.kind === "whole") makeWhole(f.ing, spawnX(), world.bounds.bottom + 140, true);
+    }
+  }
 }
 
 // ---------- the hole ----------
@@ -404,9 +442,10 @@ function frame(t) {
   const dt = Math.min(0.033, last ? (t - last) / 1000 : 0.016); last = t;
   if (!still) world.step(dt);
   swallow(dt);
+  knockouts();
   for (const b of world.bodies) {
     const t = b === hovered && !b.grabbed ? 1 : 0;
-    if (t || b.hov) b.hov = (b.hov || 0) + (t - (b.hov || 0)) * (1 - Math.pow(0.0005, dt));   // about 0.15 s
+    if (t || b.hov) b.hov = (b.hov || 0) + (t - (b.hov || 0)) * (1 - Math.pow(1e-7, dt));   // about 0.06 s
   }
   for (const b of world.bodies) {
     if (b.leaving) { b.alpha = Math.max(0, (b.alpha ?? 1) - dt * (b.sinking ? 5 : 1.5)); if (b.alpha <= 0 || b.y < -300) b.dead = true; }
