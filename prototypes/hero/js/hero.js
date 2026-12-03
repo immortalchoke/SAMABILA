@@ -9,19 +9,19 @@ import { createSteam } from "./steam.js";
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
 // as a share of its image height, so they all line up on the same rim line.
 const FLAVORS = [
-  { id: "korean", name: "Korean", sub: "Instant ramen seasoning.", badges: ["vegan", "gluten-free"], color: "#E23200",
+  { id: "korean", name: "Korean", sub: "A medium-spicy Korean ramen seasoning with a beefy flavor.", badges: ["vegan", "gluten-free"], color: "#E23200",
     ingredients: { chili: 3, ramen: 1 }, rim: 0.3821 },
-  { id: "chicken", name: "Chicken", sub: "Instant ramen seasoning.", badges: ["vegan", "gluten-free"], color: "#E69000",
+  { id: "chicken", name: "Chicken", sub: "A mild, chicken-flavored ramen seasoning.", badges: ["vegan", "gluten-free"], color: "#E69000",
     ingredients: { shiitake: 1, "green-onion": 1, ginger: 1, ramen: 1 }, rim: 0.327 },
-  { id: "lite", name: "Chicken Lite", sub: "Instant ramen seasoning.", badges: ["vegan", "gluten-free"], color: "#B8C34C",
+  { id: "lite", name: "Chicken Lite", sub: "Our chicken-flavored ramen seasoning, with 35% less sodium.", badges: ["vegan", "gluten-free"], color: "#B8C34C",
     ingredients: { lime: 1, garlic: 1, ginger: 1, ramen: 1 }, rim: 0.3276 },
   // Placeholder pouches for these two until real photos exist. "Pho" without the Vietnamese
   // diacritic for now: Gooper has no ở glyph. Purple is dark, so this one uses white body text.
-  { id: "pho", name: "Pho", sub: "Instant ramen seasoning.", badges: ["vegan", "gluten-free"], color: "#814184", dark: true,
+  { id: "pho", name: "Pho", sub: "A ramen seasoning with the flavor of Vietnamese beef pho broth.", badges: ["vegan", "gluten-free"], color: "#814184", dark: true,
     ingredients: { "star-anise": 2, cilantro: 1, lime: 1 }, rim: 0.3516 },
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
   // blocks are the regular golden ones until multigrain blocks are generated).
-  { id: "multigrain", name: "Multigrain", sub: "Instant ramen noodles. Ready in 6 minutes.", badges: [],   // vegan / gluten free unconfirmed for this one color: "#B4A178",
+  { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles, ready in 6 minutes.", badges: [], color: "#B4A178",   // no badges: vegan / gluten free unconfirmed for this one
     ingredients: { ramen: 4 }, rim: 0.45, scale: 0.75, phoneDx: -50, steam: false, alt: "Stack of dried ramen blocks" },
 ];
 // Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
@@ -217,7 +217,7 @@ function showFlavor(f) {
   document.getElementById("flavorName").textContent = f.name;
   fitTitle();
   document.getElementById("flavorSub").textContent = f.sub;
-  document.getElementById("ctaName").textContent = ` ${f.name},`;
+  document.getElementById("ctaName").textContent = ` ${f.name}`;
   document.getElementById("badges").innerHTML = f.badges.map(b =>
     `<img src="icons/${b}.svg" alt="${b === "vegan" ? "Vegan" : "Gluten free"}" title="${b === "vegan" ? "Vegan" : "Gluten free"}">`).join("");
 }
