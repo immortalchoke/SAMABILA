@@ -25,9 +25,7 @@ Gooper font files are not committed (see `.gitignore`) until the license confirm
 - **Type:** display 64 to 96 (title), lead 16 to 28 (descriptions), h2 28 (section headings, every size), ui 16 (pills, buttons). Display text sits at line height 1, body text at 1.5.
 - **Edges:** controls pinned to the window edge sit 24px in. The page gutter is 24 on phones and tablets and 64 at 1440. Hero copy is inset 74 / 117 / 145.
 - **Hit areas:** every control is at least 44px, even when it looks smaller (the 18px arrows, the 32px price pill).
-- **Section heading:** uppercase h2 with a 1px ink rule below it. 16 above, 8 between text and rule.
-- **Full-height hero:** stops 72px above the fold (`--peek`), so the next section's heading shows and invites a scroll.
-- **Hero copy stack:** title, 16, description, 24, price pill. Centered on the window on desktop; pinned 48px above the hero's bottom on phones. On desktop the copy wraps rather than run under the pouch.
+- **Hero:** three fixed layouts measured from the mockups: phone (390 × 844, any portrait window), laptop (1024 × 768, landscape below 1200 wide) and desktop (1440 × 810, 1200 and wider). The window picks one, then the whole layout (copy, type, pouch, bowl, ingredients) scales as one picture to fit and centers. Within a layout nothing moves relative to anything else, so in-between sizes can't break. The hero uses the type sizes of its layout scaled by that factor, rather than the fluid tokens.
 
 ## Tools
 

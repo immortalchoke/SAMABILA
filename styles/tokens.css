@@ -37,7 +37,4 @@
   --pill-border: 2px;
   --tap: 44px;                                      /* smallest hit area for any control */
 
-  /* A full-height hero stops this far above the fold, so the next section's heading shows:
-     16 above the heading + 28 heading + 8 + 1px rule + 19 of the section below. */
-  --peek: 72px;
 }

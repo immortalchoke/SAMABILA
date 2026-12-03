@@ -18,7 +18,7 @@
   /* Studio backdrop: a seamless colored paper sweep. No edges: the wall darkens a touch where it
      curves into the floor, and the floor catches the light in front. --floor is the floor's share
      of the height; physics reads it to know where things rest. */
-  .hero { --floor: 14; position: relative; user-select: none; -webkit-user-select: none; height: calc(100vh - var(--peek)); height: calc(100svh - var(--peek)); min-height: 560px; overflow: hidden; touch-action: pan-y;
+  .hero { --floor: 14; position: relative; user-select: none; -webkit-user-select: none; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; touch-action: pan-y;
           transition: --bg .8s ease;
           background:
             radial-gradient(ellipse 55% 60% at 62% 38%, color-mix(in srgb, var(--bg) 78%, #fff) 0%, transparent 70%),
@@ -49,25 +49,21 @@
   /* Physics layer: above the bowl, under the copy */
   .phys { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
 
-  /* Copy: type and spacing come from tokens.css. hero.js only sets the vertical position (centered
-     on the window on desktop) and, on desktop, a width that stops short of the pouch. */
-  .copy { position: absolute; z-index: 5; left: var(--inset); top: 50%; transform: translateY(-50%); max-width: max(300px, 13.75 * var(--text-lead)); }
-  .copy h1 { margin: 0; font-weight: 600; font-size: var(--text-display); line-height: var(--leading-display); letter-spacing: -.01em; }
-  .sub { margin: var(--space-4) 0 0; font-weight: 500; font-size: var(--text-lead); line-height: var(--leading-body); }
+  /* Copy: hero.js places it and sizes its type from the active layout, so it scales with the images */
+  .copy { position: absolute; z-index: 5; left: 0; top: 0; }
+  .copy h1 { margin: 0; font-weight: 600; line-height: var(--leading-display); letter-spacing: -.01em; }
+  .sub { margin: 0; font-weight: 500; line-height: var(--leading-body); }
   /* the price pill is the shop link; screen readers hear "Shop Korean, $14.99" */
-  .cta { display: inline-flex; align-items: center; height: var(--pill-h); margin-top: var(--space-6); padding: 0 var(--space-3);
-         border-radius: 99px; border: var(--pill-border) solid var(--ink); color: var(--ink); text-decoration: none;
-         font-weight: 600; font-size: var(--text-ui); transition: background .2s, color .2s; position: relative; }
-  .cta::after { content: ""; position: absolute; inset: calc((var(--pill-h) - var(--tap)) / 2) -4px; } /* 44px tall hit area */
+  .cta { display: inline-flex; align-items: center; padding: 0 .75em; border-radius: 99px; border: var(--pill-border) solid var(--ink);
+         color: var(--ink); text-decoration: none; font-weight: 600; transition: background .2s, color .2s; position: relative; }
+  .cta::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: var(--tap); transform: translateY(-50%); } /* 44px hit area */
   .cta:hover, .cta:focus-visible { background: var(--ink); color: var(--cream); }
-  /* Phones and portrait screens: images on top, copy pinned to the bottom of the hero. */
-  .hero.stacked .copy { top: auto; bottom: var(--space-12); transform: none; width: auto; right: var(--inset); max-width: none; }
   .hint { position: absolute; z-index: 5; right: var(--gutter); bottom: var(--space-4); margin: 0; font-weight: 600; font-size: .72rem;
           letter-spacing: .1em; text-transform: uppercase; opacity: .55; }
-  /* Carousel arrows: solid triangles whose outer edge sits --edge from the window edge, with a 44px hit area */
-  .ring-arrow { position: absolute; left: 0; top: 0; z-index: 6; width: var(--tap); height: var(--tap); padding: 0; border: 0;
-                background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
-  .ring-arrow svg { width: 18px; height: 22px; }
+  .ring-arrow { position: absolute; left: 0; top: 0; z-index: 6; width: var(--tap); height: var(--tap); border-radius: 50%; border: 0;
+                background: var(--ink); color: var(--cream); display: grid; place-items: center; cursor: pointer;
+                box-shadow: 0 6px 14px rgba(35, 31, 32, .25); }
+  .ring-arrow svg { width: 20px; height: 20px; }
   .ring-arrow:focus-visible, .hero:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .glove { position: fixed; z-index: 100; left: 0; top: 0; width: 88px; aspect-ratio: 260 / 353; pointer-events: none; display: none;
@@ -75,11 +71,7 @@
   .glove img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
   .glove.on { display: block; }
 
-  /* Section heading pattern, shared by every section on the site */
-  .section { padding: 0 var(--gutter) var(--space-24); }
-  .section-head { padding: var(--space-4) 0 var(--space-2); border-bottom: var(--rule); }
-  .section-head h2 { margin: 0; font-weight: 500; font-size: var(--text-h2); line-height: 1; text-transform: uppercase; }
-  .section .placeholder { min-height: 50vh; display: grid; place-items: center; opacity: .5; }
+  .after { min-height: 60vh; display: grid; place-items: center; text-align: center; padding: var(--space-8); opacity: .6; }
 
   @media (max-width: 760px) {
     .glove { width: 72px; }
@@ -92,8 +84,8 @@
   <div class="pouches" id="pouches"></div>
   <div class="bowls" id="bowls"></div>
   <canvas class="phys" id="phys" aria-hidden="true"></canvas>
-  <button class="ring-arrow" id="prevFlavor" type="button" aria-label="Previous flavor"><svg viewBox="0 0 18 22" aria-hidden="true"><path d="M0 11 18 0v22z" fill="currentColor"/></svg></button>
-  <button class="ring-arrow" id="nextFlavor" type="button" aria-label="Next flavor"><svg viewBox="0 0 18 22" aria-hidden="true"><path d="M18 11 0 0v22z" fill="currentColor"/></svg></button>
+  <button class="ring-arrow" id="prevFlavor" type="button" aria-label="Previous flavor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="ring-arrow" id="nextFlavor" type="button" aria-label="Next flavor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <p class="sr-only" id="announce" aria-live="polite"></p>
   <div class="copy">
     <h1 id="flavorName">Korean</h1>
@@ -103,10 +95,7 @@
   <p class="hint" id="hint">Grab a chili. Drag the background to spin flavors.</p>
 </section>
 <div class="glove" id="glove" aria-hidden="true"></div>
-<section class="section" id="shop" aria-labelledby="chiliLine">
-  <header class="section-head"><h2 id="chiliLine">Chili Line</h2></header>
-  <div class="placeholder"><p>Rest of the page</p></div>
-</section>
+<div class="after" id="shop"><p>Rest of the page</p></div>
 
 <script type="module" src="js/hero.js"></script>
 </body>
