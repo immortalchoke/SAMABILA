@@ -10,7 +10,7 @@ import { streak } from "./motionblur.js";
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
 // as a share of its image height, so they all line up on the same rim line.
-const FLAVORS = [
+export const FLAVORS = [
   { id: "korean", name: "Korean", sub: "A medium-spicy Korean ramen seasoning with a beefy flavor.", badges: ["vegan", "gluten-free"], color: "#E23200",
     ingredients: { chili: 3, ramen: 1 }, rim: 0.3821 },
   { id: "chicken", name: "Chicken", sub: "A mild, chicken-flavored ramen seasoning.", badges: ["vegan", "gluten-free"], color: "#E69000",
@@ -266,6 +266,7 @@ function applyCopy(f) {
   fitTitle();
   document.getElementById("flavorSub").textContent = f.sub;
   document.getElementById("ctaName").textContent = ` ${f.name}`;
+  document.getElementById("cta").dataset.flavor = f.id;            // the shop highlights this flavor
   shownBadges = null; renderBadges(f.badges);
 }
 

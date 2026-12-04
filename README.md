@@ -36,3 +36,20 @@ Gooper font files are not committed (see `.gitignore`) until the license confirm
 ## Tools
 
 - `tools/recolor-dragon-sprite.py`: rebuilds the nav dragon sprite from the eating GIF in the White + Red colorway (red cap and bowl, white S). Run: `python3 tools/recolor-dragon-sprite.py <eating-loop.gif> <out.webp> 224`
+
+## Shop (connecting Shopify)
+
+The shop section (`prototypes/hero/js/shop.js`) is a shelf of flavor cards with a bag that checks
+out through Shopify. Until it's connected it runs in demo mode: everything works, prices read
+"Price soon", and checkout explains that the store isn't linked yet.
+
+To connect it, fill in `SHOPIFY` at the top of `js/shop.js`:
+
+1. `domain`: the store's `something.myshopify.com` address (in Shopify admin, Settings > Domains).
+2. `handles`: each flavor's product handle, the last part of the product's web address in
+   Shopify (for example `korean-ramen-seasoning`).
+3. `token`: usually not needed. Shopify's Storefront API reads products and builds carts without
+   one. If the store asks for one, install Shopify's Headless channel, create a storefront and
+   paste its **public** access token here (never the private one).
+
+Checkout itself happens on Shopify's own checkout page.
