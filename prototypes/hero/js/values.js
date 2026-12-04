@@ -80,12 +80,18 @@ export function initValues(root) {
   let k = -1, tween = null, holdUntil = 0;
   const holding = () => tween || performance.now() < holdUntil;
   let c = -1, visible = false, raf = 0;
-  function go(to) {
+  // Fast scrolling: keep pushing while a step plays and, once you've pushed about a screen's worth,
+  // the next step starts right away from wherever this one is, and plays quicker. So a quick
+  // flick through the section still lands on every prop, just faster.
+  const PUSH = 1.0, FAST = 0.45;                           // screens of push to chain; seconds per chained step
+  let push = 0;
+  function go(to, fast = false) {
     to = Math.max(-1, Math.min(N - 1, to));
     if (to === k && !tween) return;
-    tween = { from: c, to, t0: performance.now(), g: 0 };
-    k = to;
-    holdUntil = performance.now() + DUR * 1000 + COOLDOWN;
+    const dur = fast ? FAST : DUR;
+    tween = { from: c, to, t0: performance.now(), g: 0, dur, chain: fast };
+    k = to; push = 0;
+    holdUntil = performance.now() + dur * 1000 + (fast ? 80 : COOLDOWN);
     scrollTo({ top: restTop(k), behavior: "instant" });
     tick();
   }
@@ -103,7 +109,7 @@ export function initValues(root) {
       return;
     }
     if (holding()) {
-      // mid-step, or the same gesture still going: stay put on this step's spot
+      // mid-step: stay on this step's spot (the push is counted from the wheel and touch input)
       if (Math.abs(y - restTop(k)) > 2) scrollTo({ top: restTop(k), behavior: "instant" });
       lastY = scrollY;
       return;
@@ -113,6 +119,24 @@ export function initValues(root) {
     if ((dir > 0 && k === N - 1) || (dir < 0 && k === -1)) return;
     go(k + dir);
   }, { passive: true });
+  // Count the push from the input itself (the page is held still, so scrolling can't show it)
+  function pushBy(dy) {
+    if (!wasInside || !holding()) return;
+    if (Math.sign(dy) !== Math.sign(push)) push = 0;
+    push += dy;
+    const d = Math.sign(push);
+    if (Math.abs(push) < PUSH * innerHeight || !d) return;
+    push = 0;
+    // pushing out through either end just lets go, so the page scrolls on
+    if ((d > 0 && k === N - 1) || (d < 0 && k === -1)) { holdUntil = 0; tween = null; c = k; tick(); return; }
+    go(k + d, true);
+  }
+  addEventListener("wheel", e => pushBy(e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1)), { passive: true });
+  let touchY = null;
+  addEventListener("touchstart", e => { touchY = e.touches[0].clientY; }, { passive: true });
+  addEventListener("touchmove", e => { if (touchY === null) return; const y = e.touches[0].clientY; pushBy((touchY - y) * 1.5); touchY = y; }, { passive: true });
+  addEventListener("touchend", () => { touchY = null; }, { passive: true });
+
   // clicking a small icon goes straight to that prop
   slots.forEach((sl, i) => sl.addEventListener("click", () => go(i)));
 
@@ -146,7 +170,7 @@ export function initValues(root) {
   function update() {
     raf = 0;
     if (tween) {
-      const t = clamp((performance.now() - tween.t0) / 1000 / DUR);
+      const t = clamp((performance.now() - tween.t0) / 1000 / tween.dur);
       tween.g = glide(t);
       c = tween.from + (tween.to - tween.from) * tween.g;
       if (t >= 1) { tween = null; c = k; }
@@ -174,7 +198,7 @@ export function initValues(root) {
     // each prop: d = 0 at center stage, -1 rolled up into its spot (done), +1 still in its spot
     // A jump of several steps (clicking a far icon) plays as one step: only the current prop and
     // the chosen one move; the ones in between stay in the row.
-    const jump = tween && Math.abs(tween.to - tween.from) > 1.01 ? tween : null;
+    const jump = tween && !tween.chain && Math.abs(tween.to - tween.from) > 1.01 ? tween : null;
     props.forEach((pr, i) => {
       let d = i - c;
       if (jump) {
