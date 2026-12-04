@@ -146,21 +146,28 @@
   .v-slot.on img, .v-slot.on span { opacity: 1; }
   .v-slot:focus-visible { outline: none; }
   .v-slot:focus-visible img { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 50%; }
-  /* center stage, centered on the window: the big icon, then the title and text under it.
-     Its width is capped so lines stay short and its left edge clears the pot's nozzle. */
-  .v-center { position: absolute; inset: 0; z-index: 2; pointer-events: none;
-              --big: min(calc(30svh * var(--s)), 36vw); --w: min(34rem, calc((50 - var(--content-x)) * 2vw)); }
-  .v-big { position: absolute; left: calc(50% - var(--big) / 2); top: calc(44svh - var(--big)); width: var(--big); height: var(--big); will-change: transform; }
-  .v-text { position: absolute; left: 50%; top: calc(44svh + var(--space-l) * var(--s)); width: var(--w); margin-left: calc(var(--w) / -2); text-align: center; }
-  .v-text h3 { margin: 0; font-size: max(24px, calc(min(var(--hero-title), 8.5vw) * .78 * var(--s))); line-height: 1.05; font-weight: 600; text-wrap: balance; }
-  .v-text p { margin: var(--space-s) auto 0; font-size: max(15px, calc(var(--hero-lead) * .9 * var(--s) / .88)); line-height: var(--leading-body); text-wrap: pretty; }
+  /* center stage: a slot-machine reel, centered on the window. Props spin in vertically; the
+     window fades out at its top and bottom edges (a gradient mask, no hard crop line). The
+     bottom of the big icon sits on the window's center line, with the title and text under it.
+     Text width is capped so lines stay short and clear the pot's nozzle. */
+  .v-reel { position: absolute; z-index: 2; left: 0; right: 0; top: 12%; height: 84%; pointer-events: none;
+            --cy: 42%; --big: min(calc(30svh * var(--s)), 36vw); --w: min(34rem, calc((50 - var(--content-x)) * 2vw));
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 11.5%, #000 82%, transparent 100%);
+                    mask-image: linear-gradient(to bottom, transparent 0, #000 11.5%, #000 82%, transparent 100%); }
+  .v-layer { position: absolute; inset: 0; }
+  .v-cell { position: absolute; left: 50%; top: var(--cy); will-change: transform, opacity; }
+  .v-cell.icon { width: var(--big); height: var(--big); margin: calc(var(--big) * -1) 0 0 calc(var(--big) / -2); }
+  .v-cell.icon img { display: block; width: 100%; height: 100%; }
+  .v-cell.text { width: var(--w); margin-left: calc(var(--w) / -2); text-align: center; padding-top: calc(var(--space-l) * var(--s)); }
+  .v-cell h3 { margin: 0; font-size: max(24px, calc(min(var(--hero-title), 8.5vw) * .78 * var(--s))); line-height: 1.05; font-weight: 600; text-wrap: balance; }
+  .v-cell p { margin: var(--space-s) auto 0; font-size: max(15px, calc(var(--hero-lead) * .9 * var(--s) / .88)); line-height: var(--leading-body); text-wrap: pretty; }
   /* phones: labels drop out of the row, and the text gets a wider box (it may cross the pot's nozzle) */
   @media (max-width: 600px) {
     .v-slot span { display: none; }
     .v-row { gap: 4px; }
     .v-slot { width: min(52px, 14vw); }
     .v-slot img { width: min(38px, 10vw); height: min(38px, 10vw); }
-    .v-center { --w: 60vw; --big: min(calc(30svh * var(--s)), 34vw); }
+    .v-reel { --w: 60vw; --big: min(calc(30svh * var(--s)), 34vw); }
   }
   .after { min-height: 60vh; display: grid; place-items: center; text-align: center; padding: var(--space-l); opacity: .6; }
 
@@ -208,7 +215,15 @@
     </div>
     <h2 class="sr-only">SAMABILA is</h2>
     <nav class="v-row" aria-label="Values"></nav>
-    <div class="v-center"></div>
+    <div class="v-reel" id="v-reel">
+      <div class="v-layer"></div>
+      <div class="v-layer"></div>
+    </div>
+    <!-- vertical-only motion blur for the reel, one per layer -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="v-mb-icon" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0 0"/></filter>
+      <filter id="v-mb-text" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="0 0"/></filter>
+    </svg>
   </div>
 </section>
 <div class="after" id="shop"><p>Rest of the page</p></div>

@@ -2,9 +2,11 @@
 //
 // One screen tall, no scroll tricks. A row of small icons sits at the top, centered on the
 // window; the selected prop sits at center stage below it (big icon, then title and text).
-// Click a small icon (or use the arrow keys in the row) and the current prop shrinks and rolls
-// up into its spot in the row while the chosen one grows and rolls out of its spot.
+// Center stage is a slot-machine reel: click a small icon (or use the arrow keys in the row)
+// and the reel spins the chosen prop in vertically, with motion blur from its speed, a fade
+// away from center and a small overshoot as it lands. It wraps around, so it's endless.
 // The first time the section comes into view, the row's icons roll in from the right.
+// Settings came from the value reel bench.
 // (The earlier scroll-driven version with the heart dragon intro is shelved in values-dragon.js.)
 
 import { initPour } from "./pour.js";
@@ -25,51 +27,73 @@ export const VALUES = [
     text: "SAMABILA is an Asian American, woman-owned company." },
 ];
 
+// reel settings (from the bench)
+const R = {
+  dur: 0.62, perStep: 0.09, maxDur: 1.4,   // s for one spot, extra per extra spot, longest spin
+  over: 1.1, curve: 3,                      // overshoot on landing, ease strength
+  mblur: 1.31, maxBlur: 14,                 // vertical motion blur from speed, and its cap (px)
+  dblur: 14.8, fade: 0.62,                  // blur and fade-out distance away from center (spots)
+  lag: 0.05, pitch: 1.08,                   // text trails the icon (s); spacing in window heights
+};
+
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const seg = (p, a, b) => clamp((p - a) / (b - a));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;          // in-out cubic
-const glide = t => t < .5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2;          // in-out quintic
-const lerp = (a, b, t) => a + (b - a) * t;
+// in-out ease that passes the target a little and settles back
+function landing(t) {
+  if (t < 0.5) return 0.5 * Math.pow(t * 2, R.curve + 1);
+  const u = (1 - t) * 2; return 1 - 0.5 * (Math.pow(u, R.curve) * ((R.over + 1) * u - R.over));
+}
 
 export function initValues(root) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const N = VALUES.length;
   const stage = root.querySelector(".v-stage");
-  const row = root.querySelector(".v-row"), center = root.querySelector(".v-center");
+  const row = root.querySelector(".v-row"), reel = root.querySelector(".v-reel");
+  const [iconLayer, textLayer] = reel.querySelectorAll(".v-layer");
 
   row.innerHTML = VALUES.map((v, i) => `
-    <button class="v-slot" type="button" data-i="${i}" aria-label="${v.title}" aria-controls="v-prop-${i}">
+    <button class="v-slot" type="button" data-i="${i}" aria-label="${v.title}" aria-controls="v-reel">
       <img src="values/${v.icon}.svg" alt=""><span>${v.short}</span>
     </button>`).join("");
-  center.innerHTML = VALUES.map((v, i) => `
-    <div class="v-prop" id="v-prop-${i}" data-i="${i}">
-      <img class="v-big" src="values/${v.icon}.svg" alt="">
-      <div class="v-text"><h3>${v.title}</h3><p>${v.text}</p></div>
-    </div>`).join("");
+  iconLayer.innerHTML = VALUES.map(v => `<div class="v-cell icon"><img src="values/${v.icon}.svg" alt=""></div>`).join("");
+  textLayer.innerHTML = VALUES.map(v => `<div class="v-cell text"><h3>${v.title}</h3><p>${v.text}</p></div>`).join("");
   initPour(stage);                                      // easter egg: hold the pot's button to pour
   const slots = [...row.querySelectorAll(".v-slot")];
-  const props = [...center.querySelectorAll(".v-prop")];
-  const bigs = props.map(p => p.querySelector(".v-big")), texts = props.map(p => p.querySelector(".v-text"));
+  const icons = [...iconLayer.children], texts = [...textLayer.children];
+  iconLayer.style.filter = "url(#v-mb-icon)"; textLayer.style.filter = "url(#v-mb-text)";
+  const blurI = root.querySelector("#v-mb-icon feGaussianBlur"), blurT = root.querySelector("#v-mb-text feGaussianBlur");
 
-  const DUR = still ? 0 : 0.95;                         // seconds per change
+  // p: the reel's position in spots (a float); prop i sits (i - p) spots from center, wrapped
+  let p = 0, k = 0, tween = null, raf = 0;
+  const meters = [{ v: 0, last: 0 }, { v: 0, last: 0 }];
+  const wrapOff = o => ((o % N) + N * 1.5) % N - N / 2;
   const ROW_IN = still ? 0 : 1.4;                       // seconds for the row to roll in
-  let k = 0, c = 0, tween = null, raf = 0, geo = null;
-  let rowT0 = null, rowIn = still ? 1 : 0;              // 0..1: the row's roll-in
+  let rowT0 = null, rowIn = still ? 1 : 0;
 
   function go(to) {
-    to = clamp(to, 0, N - 1);
     if (to === k && !tween) return;
-    tween = { from: c, to, t0: performance.now(), g: 0 };
+    // spin by order: later props come up from below, earlier ones down from above
+    const cur = p, curMod = ((Math.round(cur) % N) + N) % N;
+    const delta = to - curMod + (Math.round(cur) - cur);
+    const dur = still ? 0 : Math.min(R.maxDur, R.dur + Math.max(0, Math.abs(delta) - 1) * R.perStep);
+    tween = { from: cur, to: cur + delta, t0: performance.now() / 1000, dur };
     k = to;
+    slots.forEach((s, i) => {
+      s.classList.toggle("on", i === k);
+      if (i === k) s.setAttribute("aria-current", "true"); else s.removeAttribute("aria-current");
+    });
     tick();
   }
   slots.forEach((sl, i) => sl.addEventListener("click", () => go(i)));
-  // arrow keys move through the row (focus follows the selection)
+  slots[0].classList.add("on"); slots[0].setAttribute("aria-current", "true");
+  // arrow keys move through the row (focus follows the selection), wrapping at the ends
   row.addEventListener("keydown", e => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    go(k + d);
+    go((k + d + N) % N);
     slots[k].focus();
   });
 
@@ -77,70 +101,54 @@ export function initValues(root) {
   new IntersectionObserver(([e], obs) => {
     if (e.intersectionRatio > 0.45) { rowT0 = performance.now(); obs.disconnect(); tick(); }
   }, { threshold: [0, 0.45, 0.7] }).observe(stage);
-  addEventListener("resize", () => { geo = null; tick(); });
+  addEventListener("resize", () => tick());
 
-  function measure() {
-    const s = stage.getBoundingClientRect();
-    const rect = el => { const r = el.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, w: r.width }; };
-    bigs.forEach(b => (b.style.transform = "none"));
-    const keep = slots.map(sl => sl.style.transform);   // measure the row at rest, not mid roll-in
-    slots.forEach(sl => (sl.style.transform = "none"));
-    geo = { bigs: bigs.map(rect), slots: slots.map(sl => rect(sl.querySelector("img"))) };
-    slots.forEach((sl, i) => (sl.style.transform = keep[i]));
+  const posAt = time => {
+    if (!tween) return p;
+    const t = tween.dur ? clamp((time - tween.t0) / tween.dur) : 1;
+    return tween.from + (tween.to - tween.from) * landing(t);
+  };
+  function place(cells, pos, meter, blurEl, now, pitch, moving) {
+    const dt = Math.max(1 / 240, now - (meter.last || now)), v = meter.last ? (pos - meter.v) / dt : 0;
+    meter.v = pos; meter.last = moving ? now : 0;
+    const b = moving ? Math.min(R.maxBlur, Math.abs(v) * pitch * R.mblur / 100) : 0;
+    blurEl.setAttribute("stdDeviation", `0 ${b.toFixed(2)}`);
+    cells.forEach((c, i) => {
+      const o = wrapOff(i - pos), a = Math.abs(o);
+      c.style.transform = `translateY(${(o * pitch).toFixed(2)}px)`;
+      c.style.opacity = (1 - smooth(R.fade * 0.15, R.fade, a)).toFixed(3);
+      c.style.filter = a > 0.001 ? `blur(${(Math.min(a, 1.5) * R.dblur).toFixed(2)}px)` : "none";
+      c.style.visibility = a > R.fade + 0.05 ? "hidden" : "visible";
+      c.setAttribute("aria-hidden", a < 0.5 ? "false" : "true");
+    });
   }
 
   function tick() { if (!raf) raf = requestAnimationFrame(update); }
   function update() {
     raf = 0;
-    const now = performance.now();
-    if (tween) {
-      const t = DUR ? clamp((now - tween.t0) / 1000 / DUR) : 1;
-      tween.g = glide(t);
-      c = lerp(tween.from, tween.to, tween.g);
-      if (t >= 1) { tween = null; c = k; } else tick();
-    }
+    const nowMs = performance.now(), now = nowMs / 1000;
     if (rowT0 !== null && rowIn < 1) {
-      rowIn = ROW_IN ? clamp((now - rowT0) / 1000 / ROW_IN) : 1;
+      rowIn = ROW_IN ? clamp((nowMs - rowT0) / 1000 / ROW_IN) : 1;
       if (rowIn < 1) tick();
     }
-    if (!geo) measure();
-
-    // the row's other icons roll in from the right, one after another
+    // the row's icons roll in from the right, one after another
     slots.forEach((sl, i) => {
       const t = ease(seg(rowIn, i * 0.08, 0.5 + i * 0.08));
       sl.style.transform = `translateX(${(1 - t) * 55}vw)`;
       sl.querySelector("img").style.rotate = `${(1 - t) * 540}deg`;
-      sl.dataset.enter = t.toFixed(3);
+      sl.style.opacity = t.toFixed(3);
     });
 
-    // each prop: d = 0 at center stage, otherwise rolled into its spot in the row.
-    // A jump of several spots plays as one handoff: only the current prop and the chosen one move.
-    const jump = tween && Math.abs(tween.to - tween.from) > 1.01 ? tween : null;
-    props.forEach((pr, i) => {
-      let d = i - c;
-      if (jump) {
-        const dir = Math.sign(jump.to - jump.from), from = Math.round(jump.from);
-        d = i === from ? -dir * jump.g : i === jump.to ? dir * (1 - jump.g) : Math.sign(i - jump.to) || 1;
-      }
-      const a = Math.abs(d), t = Math.min(1, a);
-      const big = geo.bigs[i], slot = geo.slots[i];
-      // the big icon travels between center stage and its spot, rolling as it goes
-      const x = lerp(big.x, slot.x, t), y = lerp(big.y, slot.y, t), sc = lerp(1, slot.w / big.w, t);
-      bigs[i].style.transform = `translate(${x - big.x}px, ${y - big.y}px) rotate(${d * 360}deg) scale(${sc})`;
-      bigs[i].style.visibility = a < 1 ? "visible" : "hidden";
-      // the text blurs out toward the side it's going, and in from the other
-      const tt = clamp(a * 1.6);
-      texts[i].style.opacity = 1 - tt;
-      texts[i].style.filter = tt ? `blur(${tt * 10}px)` : "none";
-      texts[i].style.translate = `${d * 80}px 0`;
-      texts[i].style.visibility = tt < 1 ? "visible" : "hidden";
-      pr.setAttribute("aria-hidden", a < 0.5 ? "false" : "true");
-      // its small spot: hidden while the big icon is in flight or on stage
-      const sl = slots[i];
-      sl.style.opacity = (a < 0.15 ? 1 - seg(a, 0.05, 0.15) : seg(a, 0.85, 1)) * +(sl.dataset.enter ?? 1);
-      sl.classList.toggle("on", a < 0.5);
-      if (a < 0.5) sl.setAttribute("aria-current", "true"); else sl.removeAttribute("aria-current");
-    });
+    const pitch = R.pitch * reel.clientHeight;
+    let pi = p, pt = p, moving = false;
+    if (tween) {
+      pi = posAt(now); pt = posAt(now - R.lag);
+      if (now - tween.t0 >= tween.dur + R.lag) {        // landed (text included)
+        p = ((Math.round(tween.to) % N) + N) % N; tween = null; pi = pt = p;
+      } else { moving = true; tick(); }
+    }
+    place(icons, pi, meters[0], blurI, now, pitch, moving);
+    place(texts, pt, meters[1], blurT, now, pitch, moving);
   }
   tick();
 }
