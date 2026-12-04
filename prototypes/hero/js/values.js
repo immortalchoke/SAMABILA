@@ -10,6 +10,7 @@
 // (The earlier scroll-driven version with the heart dragon intro is shelved in values-dragon.js.)
 
 import { initPour } from "./pour.js";
+import { initKitchen } from "./kitchen.js";
 
 // Copy is a draft for the owner to approve. "short" labels the small icon in the row.
 export const VALUES = [
@@ -59,7 +60,10 @@ export function initValues(root) {
     </button>`).join("");
   iconLayer.innerHTML = VALUES.map(v => `<div class="v-cell icon"><img src="values/${v.icon}.svg" alt=""></div>`).join("");
   textLayer.innerHTML = VALUES.map(v => `<div class="v-cell text"><h3>${v.title}</h3><p>${v.text}</p></div>`).join("");
-  initPour(stage);                                      // easter egg: hold the pot's button to pour
+  // easter egg: hold the pot's button to pour into the bowl, and spoon powder in (or everywhere)
+  let kitchen = null;
+  const pour = initPour(stage, { surface: () => kitchen?.surfaceY(), catches: (x, y) => kitchen?.catches(x, y) });
+  initKitchen(stage, pour).then(k => (kitchen = k)).catch(err => console.warn("kitchen", err));
   const slots = [...row.querySelectorAll(".v-slot")];
   const icons = [...iconLayer.children], texts = [...textLayer.children];
   iconLayer.style.filter = "url(#v-mb-icon)"; textLayer.style.filter = "url(#v-mb-text)";

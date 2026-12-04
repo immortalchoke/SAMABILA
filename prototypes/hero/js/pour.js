@@ -7,6 +7,9 @@
 //  - A 2D canvas draws droplets flicked off the stream and steam rising off it.
 // Press: after a short pump delay, the head falls from the nozzle. Release: the tail necks
 // down, lets go of the nozzle and falls away. Settings came from the pour tuner.
+// opts.surface(): where the stream ends (the water in the bowl below), in stage px.
+// opts.catches(x, y): true where a stray droplet lands in the bowl instead of falling on.
+// Returns { press, release, landing, pouring } so the glove can work the button from a larger target.
 
 const P = {
   delay: 0.12,          // s between the press and the first water
@@ -59,18 +62,18 @@ void main(){
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export function initPour(stage) {
+export function initPour(stage, opts = {}) {
   const btn = stage.querySelector(".v-pot-btn"), pot = stage.querySelector(".v-pot");
   const [glc, fxc] = stage.querySelectorAll(".v-pour");
   const gl = glc.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
   const fx = fxc.getContext("2d");
-  if (!gl || !btn) { btn?.remove(); return; }
+  if (!gl || !btn) { btn?.remove(); return null; }
 
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { btn.remove(); return; }
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { btn.remove(); return null; }
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -96,7 +99,8 @@ export function initPour(stage) {
     }
     K = H / 810;
     noz = { x: r.left - s.left + r.width * NOZ.x, y: r.top - s.top + r.height * NOZ.y };
-    maxD = H - noz.y + 20;
+    const sy = opts.surface?.();
+    maxD = sy != null ? Math.max(0, sy - noz.y) : H - noz.y + 20;
   }
   const g = () => G * P.gravity * K;
   const fall = s => s <= 0 ? 0 : (V0 * s + 0.5 * G * P.gravity * s * s) * K * Math.sqrt(P.gravity);
@@ -111,26 +115,29 @@ export function initPour(stage) {
   let state = "idle", tStart = 0, tStop = 0, raf = 0, last = 0;
   let drops = [], puffs = [];
   const now = () => performance.now() / 1000;
+  let landing = null;                                  // where the stream meets the water this frame
   function start() {
     if (state === "pouring") return;
     state = "pouring"; tStart = now() + P.delay; run();
   }
   function stop() { if (state !== "pouring") return; state = "stopping"; tStop = Math.max(now(), tStart); }
+  // the photo's button shows pressed in while held
+  const setDown = on => pot.classList.toggle("pressed", on);
   const run = () => { if (!raf) { last = now(); raf = requestAnimationFrame(frame); } };
 
   btn.addEventListener("pointerdown", e => {
     if (e.button > 0) return;
     e.preventDefault();
     btn.setPointerCapture?.(e.pointerId);
-    btn.classList.add("down"); start();
+    setDown(true); start();
   });
-  const release = () => { btn.classList.remove("down"); stop(); };
+  const release = () => { setDown(false); stop(); };
   btn.addEventListener("pointerup", release);
   btn.addEventListener("pointercancel", release);
   btn.addEventListener("lostpointercapture", release);
   btn.addEventListener("contextmenu", e => e.preventDefault());
   const isKey = e => e.key === " " || e.key === "Enter";
-  btn.addEventListener("keydown", e => { if (isKey(e)) { e.preventDefault(); if (!e.repeat) { btn.classList.add("down"); start(); } } });
+  btn.addEventListener("keydown", e => { if (isKey(e)) { e.preventDefault(); if (!e.repeat) { setDown(true); start(); } } });
   btn.addEventListener("keyup", e => { if (isKey(e)) release(); });
   btn.addEventListener("blur", release);
 
@@ -144,6 +151,7 @@ export function initPour(stage) {
       if (state === "stopping") { tail = fall(t - tStop); if (tail >= maxD) state = "idle"; }
     }
     const live = state !== "idle" && head > 0, tt = t % 1000;
+    landing = live && head >= maxD - 1 && tail < maxD ? { x: centerX(maxD, tt), y: noz.y + maxD } : null;
 
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     if (live) {
@@ -178,7 +186,7 @@ export function initPour(stage) {
       gr.addColorStop(0, `rgba(${sr},${sg},${sb},${a})`); gr.addColorStop(1, `rgba(${sr},${sg},${sb},0)`);
       fx.fillStyle = gr; fx.beginPath(); fx.arc(p.x, p.y, r, 0, 6.283); fx.fill();
     }
-    drops = drops.filter(p => p.y < H + 20);
+    drops = drops.filter(p => p.y < H + 20 && !opts.catches?.(p.x, p.y));
     for (const p of drops) {
       p.vy += g() * dt; p.x += p.vx * dt; p.y += p.vy * dt;
       fx.save(); fx.translate(p.x, p.y); fx.scale(1, Math.min(3, 1 + p.vy / (1500 * K)));
@@ -191,4 +199,10 @@ export function initPour(stage) {
     // keep animating only while there's something to draw
     if (state !== "idle" || drops.length || puffs.length) raf = requestAnimationFrame(frame);
   }
+  return {
+    press() { setDown(true); start(); },
+    release,
+    get landing() { return landing; },
+    get pouring() { return state === "pouring"; },
+  };
 }
