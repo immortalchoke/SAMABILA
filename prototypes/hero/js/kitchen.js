@@ -46,19 +46,19 @@ const OPEN = { file: "glove-open", w: 260, h: 353, anchor: [130, 148] };
 // one around it. Widths are fractions of the object's width; heights are fractions of the oval's
 // own width. Powder in the air shadows the floor straight below it, fainter and wider the higher it is.
 const SHADOW = {
-  pot: { x: 0.555, y: 2, c: 0.48, cw: 0.75, ch: 0.035, a: 0.25, aw: 1.05, ah: 0.145 },
-  // the bowl's ovals follow its round foot (seen at this camera, an oval about 0.38 as tall as wide),
-  // centered up on the foot so the shadow wraps around it rather than trailing below
-  bowl: { y: -2.5, c: 0.6, cw: 0.44, ch: 0.3, a: 0.24, aw: 0.66, ah: 0.32, lift: 0.4 },
-  pile: { c: 0.53, w: 1.04, h: 0.23, lift: 0.3 },        // lift: the oval's center sits this far up the pile's height
-  air: { c: 0.2, s: 1.6, fade: 360, grow: 1.2 },
+  // the pot's base is seen at an angle: both ovals tilt a little, and the wide one shifts off-center
+  pot: { x: 0.5, y: -11.5, c: 0.5, cw: 0.84, ch: 0.185, cr: -1.5, a: 0.29, aw: 1.12, ah: 0.14, ar: -3, ax: 0.03, ay: -3 },
+  // the bowl's ovals follow its round foot, lifted so the shadow wraps around it
+  bowl: { y: 6, lift: 0.75, c: 0.46, cw: 0.52, ch: 0.26, a: 0.19, aw: 0.74, ah: 0.36 },
+  pile: { c: 0.48, w: 1.09, h: 0.115, lift: 0.34 },        // lift: the oval's center sits this far up the pile's height
+  air: { c: 0.11, s: 1.2, fade: 260, grow: 0.35 },
 };
 // one soft oval: darkest in the middle, fading to nothing at its edge
-function oval(c, x, y, w, h, a) {
+function oval(c, x, y, w, h, a, rot = 0) {
   if (a <= 0 || w <= 0) return;
   const g = c.createRadialGradient(x, y, 0, x, y, w / 2);
   g.addColorStop(0, `rgba(35,31,32,${a})`); g.addColorStop(0.55, `rgba(35,31,32,${a * 0.45})`); g.addColorStop(1, "rgba(35,31,32,0)");
-  c.save(); c.translate(x, y); c.scale(1, h / w); c.translate(-x, -y);
+  c.save(); c.translate(x, y); c.rotate(rot * Math.PI / 180); c.scale(1, h / w); c.translate(-x, -y);
   c.fillStyle = g; c.beginPath(); c.arc(x, y, w / 2, 0, 6.2832); c.fill(); c.restore();
 }
 const WATER = [196, 192, 180, 0.34], BROTH = [146, 90, 44, 0.82];
@@ -404,8 +404,8 @@ export async function initKitchen(stage, pour) {
     // the pot's shadow (on its own layer under the pot) and the bowl's, straight under them
     const sh = shade; sh.setTransform(dpr, 0, 0, dpr, 0, 0); sh.clearRect(0, 0, W, H);
     const P0 = SHADOW.pot, pot = g.pot, px = pot.x + pot.w * P0.x, py = pot.y + pot.h * 0.995 + P0.y * K;
-    oval(sh, px, py, pot.w * P0.aw, pot.w * P0.aw * P0.ah, P0.a);
-    oval(sh, px, py, pot.w * P0.cw, pot.w * P0.cw * P0.ch, P0.c);
+    oval(sh, px + pot.w * P0.ax, py + P0.ay * K, pot.w * P0.aw, pot.w * P0.aw * P0.ah, P0.a, P0.ar);
+    oval(sh, px, py, pot.w * P0.cw, pot.w * P0.cw * P0.ch, P0.c, P0.cr);
     const B0 = SHADOW.bowl, bx0 = b.x + b.w / 2, by0 = b.y + b.h * 0.985 + B0.y * K - b.w * B0.cw * B0.ch / 2 * B0.lift;
     oval(c, bx0, by0, b.w * B0.aw, b.w * B0.aw * B0.ah, B0.a);
     oval(c, bx0, by0, b.w * B0.cw, b.w * B0.cw * B0.ch, B0.c);
