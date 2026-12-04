@@ -124,9 +124,19 @@
   .v-pot { position: absolute; z-index: 0; height: calc(var(--pot-h) * 1svh); width: auto; aspect-ratio: 1200 / 2009;
            top: calc(var(--pot-y) * 1svh);
            left: calc(var(--spout-x) * 1vw - var(--pot-h) * 1svh * 1200 / 2009 * .896);
-           pointer-events: none; user-select: none; -webkit-user-drag: none; }
+           pointer-events: none; }
+  .v-pot img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+  /* easter egg: hold the pot's button and hot water pours (js/pour.js). The hit area sits over
+     the photo's button; it gives no hint beyond the pointer cursor. */
+  .v-pot-btn { position: absolute; left: 76.2%; top: 9%; width: 9.8%; height: 3.6%; rotate: 12deg; padding: 0; border: 0;
+               border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; touch-action: none;
+               -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; user-select: none;
+               transition: background .12s ease, box-shadow .12s ease; }
+  .v-pot-btn.down { background: rgba(35, 31, 32, .18); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35); }
+  .v-pot-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .v-pour { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
   /* the row of small icons at the top, centered on the window */
-  .v-row { position: absolute; z-index: 2; left: 50%; top: max(4svh, 28px); translate: -50% 0; display: flex;
+  .v-row { position: absolute; z-index: 3; left: 50%; top: max(4svh, 28px); translate: -50% 0; display: flex;
            gap: max(2px, calc(20px * var(--s))); }
   .v-slot { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); width: max(44px, calc(96px * var(--s))); padding: 0;
             border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; }
@@ -138,7 +148,7 @@
   .v-slot:focus-visible img { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 50%; }
   /* center stage, centered on the window: the big icon, then the title and text under it.
      Its width is capped so lines stay short and its left edge clears the pot's nozzle. */
-  .v-center { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  .v-center { position: absolute; inset: 0; z-index: 2; pointer-events: none;
               --big: min(calc(30svh * var(--s)), 36vw); --w: min(34rem, calc((50 - var(--content-x)) * 2vw)); }
   .v-big { position: absolute; left: calc(50% - var(--big) / 2); top: calc(44svh - var(--big)); width: var(--big); height: var(--big); will-change: transform; }
   .v-text { position: absolute; left: 50%; top: calc(44svh + var(--space-l) * var(--s)); width: var(--w); margin-left: calc(var(--w) / -2); text-align: center; }
@@ -182,7 +192,12 @@
 <!-- "SAMABILA is": click-through value props beside the air pot (js/values.js) -->
 <section class="values" id="values" aria-label="What SAMABILA is">
   <div class="v-stage">
-    <img class="v-pot" src="values/pot.webp" alt="" draggable="false">
+    <div class="v-pot">
+      <img src="values/pot.webp" alt="" draggable="false">
+      <button class="v-pot-btn" type="button" aria-label="Hold to pour hot water"></button>
+    </div>
+    <canvas class="v-pour" aria-hidden="true"></canvas>
+    <canvas class="v-pour" aria-hidden="true"></canvas>
     <!-- shelved: the heart dragon intro (its script is js/values-dragon.js; its styles are in git history) -->
     <div class="v-intro" hidden>
       <div class="v-dragon" aria-hidden="true"><div class="v-dragon-move"><img src="values/dragon-love.svg" alt=""></div></div>

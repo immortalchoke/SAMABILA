@@ -7,6 +7,8 @@
 // The first time the section comes into view, the row's icons roll in from the right.
 // (The earlier scroll-driven version with the heart dragon intro is shelved in values-dragon.js.)
 
+import { initPour } from "./pour.js";
+
 // Copy is a draft for the owner to approve. "short" labels the small icon in the row.
 export const VALUES = [
   { id: "gluten-free", title: "Gluten free", short: "Gluten free", icon: "gluten-free",
@@ -44,6 +46,7 @@ export function initValues(root) {
       <img class="v-big" src="values/${v.icon}.svg" alt="">
       <div class="v-text"><h3>${v.title}</h3><p>${v.text}</p></div>
     </div>`).join("");
+  initPour(stage);                                      // easter egg: hold the pot's button to pour
   const slots = [...row.querySelectorAll(".v-slot")];
   const props = [...center.querySelectorAll(".v-prop")];
   const bigs = props.map(p => p.querySelector(".v-big")), texts = props.map(p => p.querySelector(".v-text"));
