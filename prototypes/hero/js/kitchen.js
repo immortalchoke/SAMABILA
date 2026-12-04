@@ -28,19 +28,20 @@ const load = src => new Promise((res, rej) => { const i = new Image(); i.onload 
 // depth: how far below the rim the bottom shows (in photo px; tuned so the water shows as soon as it
 // starts and covers the noodle block about halfway up); noodles: the block's top face in the photo
 const BOWL = { w: 1100, h: 653, cx: 550, cy: 158, rx: 543, ry: 150, depth: 170 };
-// The noodles, from the noodle sheet, at the bowl photo's scale (squashed to its flatter camera):
-// they sit bottom-centered in the bowl and soften in stages as they soak (dry block, soaking,
-// loosening, a loose nest), then take on the broth's color. Water is drawn under them, so it
-// pools around.
-const NOODLES = { cx: 550, bottom: 345, stages: ["dry", "damp", "soft", "nest"],
-  size: { dry: [560, 231.5], damp: [564, 230.5], soft: [640, 248.5], nest: [676.5, 243], broth: [679.5, 248] } };
-const BOX = { w: 700, h: 260 };                // the canvas the stages are layered in
+// The noodles, from the noodle sheet, at the bowl photo's scale and their own proportions: they
+// sit low in the bowl and only show through its opening (the walls hide the rest). They soften in
+// stages as they soak (dry block, soaking, loosening, a loose nest), then take on the broth's
+// color. Water is drawn under them, so it pools around.
+const NOODLES = { cx: 550, bottom: 580, stages: ["dry", "damp", "soft", "nest"],
+  size: { dry: [500, 439.6], damp: [503.5, 438.3], soft: [571.4, 472], nest: [604.2, 461.9], broth: [606.8, 470.7] } };
+const BOX = { w: 640, h: 500 };                // the canvas the stages are layered in
 const NOZ = { x: 0.896 }, BTN = { x: 1012 / 1200, y: 221 / 2009 };
 const GLOVE_PX = 88 / 260;                     // CSS px per sprite px (same as the hero glove)
 const OPEN = { file: "glove-open", w: 260, h: 353, anchor: [130, 148] };
 
 // broth color: clear hot water to SAMABILA broth
-const WATER = [196, 192, 180, 0.34], BROTH = [192, 58, 16, 0.8];
+// broth: an ordinary brown ramen broth, not red
+const WATER = [196, 192, 180, 0.34], BROTH = [146, 90, 44, 0.82];
 
 export async function initKitchen(stage, pour) {
   const [backC, frontC] = stage.querySelectorAll(".v-kitchen");
@@ -133,8 +134,8 @@ export async function initKitchen(stage, pour) {
   const blockY = () => g.bowl.y + bob.y;                                     // the bowl's top, shifted by the noodles' motion
   const blockCX = () => g.bowl.x + NOODLES.cx * g.bowl.s;
   const onBlock = x => Math.abs(x - blockCX()) < curSize()[0] / 2 * g.bowl.s * 0.85;
-  const topOf = () => NOODLES.bottom - curSize()[1] * 0.92;                   // the top of the noodles, in photo px
-  const blockTop = () => blockY() + (topOf() + 14) * g.bowl.s;                // where the stream lands on them
+  const topOf = () => NOODLES.bottom - curSize()[1];                          // the top of the noodles, in photo px
+  const blockTop = () => blockY() + (topOf() + 40) * g.bowl.s;                // where the stream lands on them
   // where the stream ends: the block's top until the water rises past it, then the water
   const surfaceY = () => Math.min(surface(Math.max(level, 0.05)).y, onBlock(g.noz) ? blockTop() : Infinity);
 
@@ -181,7 +182,8 @@ export async function initKitchen(stage, pour) {
   function landingY(x, surf) {
     const water = surf.y + (Math.random() - 0.5) * surf.ry * 0.6;
     if (!onBlock(x)) return water;
-    return Math.min(water, blockY() + (topOf() + rand(6, curSize()[1] * 0.4)) * g.bowl.s);
+    const t = topOf();
+    return Math.min(water, blockY() + rand(t + 8, Math.min(t + curSize()[1] * 0.35, 296)) * g.bowl.s);
   }
   function stepBits(dt) {
     const G = 2300 * K, open = g.open, surf = surface(Math.max(level, 0.12));
@@ -378,7 +380,16 @@ export async function initKitchen(stage, pour) {
   function drawBack(dt) {
     const c = back; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     const b = g.bowl, s = surface();
+    // a soft contact shadow under the foot, then the bowl with a faint shadow cast down-right
+    const fy = b.y + b.h * 0.985, frx = b.w * 0.36, fry = b.h * 0.06;
+    const cs = c.createRadialGradient(b.x + b.w / 2, fy, 0, b.x + b.w / 2, fy, frx);
+    cs.addColorStop(0, "rgba(35,31,32,0.32)"); cs.addColorStop(1, "rgba(35,31,32,0)");
+    c.save(); c.translate(0, fy); c.scale(1, fry / frx); c.translate(0, -fy);
+    c.fillStyle = cs; c.beginPath(); c.arc(b.x + b.w / 2, fy, frx, 0, 6.2832); c.fill(); c.restore();
+    c.save();
+    c.shadowColor = "rgba(35,31,32,0.16)"; c.shadowBlur = 26 * K * dpr; c.shadowOffsetX = 14 * K * dpr; c.shadowOffsetY = 12 * K * dpr;
     c.drawImage(bowlImg, b.x, b.y, b.w, b.h);
+    c.restore();
     const water = level > 0.01;
     if (water) {
       c.save();
@@ -429,7 +440,7 @@ export async function initKitchen(stage, pour) {
     };
     const [si, st] = stageAt();
     stamp(NOODLES.stages[si], 1); stamp(NOODLES.stages[si + 1], st);
-    stamp("broth", clamp(conc() * 1.3) * clamp((soak - 0.6) / 0.4));
+    stamp("broth", 0.55 * clamp(conc() * 1.3) * clamp((soak - 0.6) / 0.4));
     bc.globalAlpha = 1;
     bc.globalCompositeOperation = "source-atop";
     if (wet > 0) { bc.fillStyle = `rgba(150,110,50,${(0.16 * wet * (1 - soak * 0.6)).toFixed(3)})`; bc.fillRect(0, 0, pw, ph); }
@@ -445,7 +456,11 @@ export async function initKitchen(stage, pour) {
       }
     }
     bc.globalCompositeOperation = "source-over";
+    // only the part inside the bowl's opening shows
+    c.save();
+    c.beginPath(); c.ellipse(g.open.x, g.open.y, g.open.rx * 0.985, g.open.ry * 0.97, 0, 0, 6.2832); c.clip();
     c.drawImage(bc.canvas, bx, by, bw, bh);
+    c.restore();
     // powder waiting on the dry noodles (rides along with them, and melts where water reaches it)
     const oy = blockY();
     for (const p of sunk) {
@@ -474,13 +489,15 @@ export async function initKitchen(stage, pour) {
     }
   }
 
-  function drawBits(c, list) {
+  function drawBits(c, list, shadow = false) {
+    if (shadow) { c.save(); c.shadowColor = "rgba(35,31,32,0.28)"; c.shadowBlur = 5 * K * dpr; c.shadowOffsetX = 2 * K * dpr; c.shadowOffsetY = 5 * K * dpr; }
     for (const b of list) {
       if (b.img) {
         const im = P[b.img], w = b.size, h = b.size * im.height / im.width;
         c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore();
       } else { c.fillStyle = `rgba(${POWDER},0.9)`; c.fillRect(b.x - b.size / 2, b.y - b.size / 2, b.size, b.size); }
     }
+    if (shadow) c.restore();
   }
 
   function drawFront(dt, now) {
@@ -501,9 +518,13 @@ export async function initKitchen(stage, pour) {
       gr.addColorStop(0, `rgba(225,232,234,${a})`); gr.addColorStop(1, "rgba(225,232,234,0)");
       c.fillStyle = gr; c.beginPath(); c.arc(p.x, p.y, r, 0, 6.2832); c.fill();
     }
-    // spilled piles on the floor
+    // spilled piles on the floor, each with a soft shadow under it
     for (const p of piles) {
       const im = P[pileImg(p.mass)], w = pileW(p.mass), h = w * im.height / im.width;
+      const sg = c.createRadialGradient(p.x, g.floor, 0, p.x, g.floor, w * 0.6);
+      sg.addColorStop(0, "rgba(35,31,32,0.22)"); sg.addColorStop(1, "rgba(35,31,32,0)");
+      c.save(); c.translate(0, g.floor); c.scale(1, 0.18); c.translate(0, -g.floor);
+      c.fillStyle = sg; c.beginPath(); c.arc(p.x + 4 * K, g.floor, w * 0.6, 0, 6.2832); c.fill(); c.restore();
       c.save(); c.translate(p.x, g.floor + 2); if (p.flip) c.scale(-1, 1);
       c.drawImage(im, -w / 2, -h * 0.96, w, h); c.restore();
     }
@@ -523,7 +544,7 @@ export async function initKitchen(stage, pour) {
       c.fillStyle = gr; c.beginPath(); c.arc(d.x, d.y, r, 0, 6.2832); c.fill();
     }
     // powder in the air (in front of everything but the copy)
-    drawBits(c, bits.filter(x => !x.inBowl));
+    drawBits(c, bits.filter(x => !x.inBowl), true);
   }
 
   function setIn(on) {
