@@ -132,10 +132,9 @@
            left: calc(var(--spout-x) * 1vw - var(--pot-h) * 1svh * 1200 / 2009 * .896);
            pointer-events: none; }
   .v-pot img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
-  .v-pot > img:first-child { filter: drop-shadow(22px 26px 30px rgba(35, 31, 32, .18)); }   /* the pot's soft shadow */
   /* a subtle cinematic vignette over the scene */
   .v-stage::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-                    background: radial-gradient(ellipse 120% 95% at 50% 46%, rgba(35, 31, 32, 0) 55%, rgba(35, 31, 32, .07) 78%, rgba(35, 31, 32, .2) 100%); }
+                    background: radial-gradient(ellipse 120% 95% at 50% 46%, rgba(35, 31, 32, 0) 29%, rgba(35, 31, 32, .105) 74.5%, rgba(35, 31, 32, .3) 100%); }
   /* easter egg: hold the pot's button and hot water pours (js/pour.js). The hit area sits over
      the photo's button; it gives no hint beyond the pointer cursor. */
   .v-pot-btn { position: absolute; left: 76.3%; top: 8.2%; width: 16%; height: 5.6%; rotate: 14deg; padding: 0; border: 0;
@@ -146,6 +145,7 @@
   .v-pot .v-pot-pressed { position: absolute; left: 73%; top: 6.32%; width: 22.75%; height: 9.51%; opacity: 0; pointer-events: none; }
   .v-pot.pressed .v-pot-pressed { opacity: 1; }
   .v-pot-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .v-shadow { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }   /* under the pot */
   .v-pour, .v-kitchen { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
   /* the values glove: follows the pointer over the scene; points at the pot's button, holds a spoon by the bowl */
   .v-glove { position: absolute; z-index: 4; left: 0; top: 0; pointer-events: none; display: none;
@@ -224,6 +224,7 @@
 <!-- "SAMABILA is": scroll-driven value props beside the air pot (js/values.js) -->
 <section class="values" id="values" aria-label="What SAMABILA is">
   <div class="v-stage">
+    <canvas class="v-shadow" aria-hidden="true"></canvas>
     <div class="v-pot">
       <img src="values/pot.webp" alt="" draggable="false">
       <img class="v-pot-pressed" src="values/pot-pressed.webp" alt="" draggable="false">

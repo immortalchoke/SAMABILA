@@ -41,10 +41,29 @@ const OPEN = { file: "glove-open", w: 260, h: 353, anchor: [130, 148] };
 
 // broth color: clear hot water to SAMABILA broth
 // broth: an ordinary brown ramen broth, not red
+// Shadows (from the shadow bench): everything sits on the floor, so each shadow is straight under
+// it, with no cast direction: a tight, darker contact oval where it touches and a wider, lighter
+// one around it. Widths are fractions of the object's width; heights are fractions of the oval's
+// own width. Powder in the air shadows the floor straight below it, fainter and wider the higher it is.
+const SHADOW = {
+  pot: { x: 0.555, y: 2, c: 0.48, cw: 0.75, ch: 0.035, a: 0.25, aw: 1.05, ah: 0.145 },
+  bowl: { y: -2.5, c: 0.63, cw: 0.43, ch: 0.1, a: 0.26, aw: 0.61, ah: 0.175 },
+  pile: { c: 0.53, w: 1.04, h: 0.23, lift: 0.14 },        // lift: the oval's center sits this far up the pile's height
+  air: { c: 0.2, s: 1.6, fade: 360, grow: 1.2 },
+};
+// one soft oval: darkest in the middle, fading to nothing at its edge
+function oval(c, x, y, w, h, a) {
+  if (a <= 0 || w <= 0) return;
+  const g = c.createRadialGradient(x, y, 0, x, y, w / 2);
+  g.addColorStop(0, `rgba(35,31,32,${a})`); g.addColorStop(0.55, `rgba(35,31,32,${a * 0.45})`); g.addColorStop(1, "rgba(35,31,32,0)");
+  c.save(); c.translate(x, y); c.scale(1, h / w); c.translate(-x, -y);
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, w / 2, 0, 6.2832); c.fill(); c.restore();
+}
 const WATER = [196, 192, 180, 0.34], BROTH = [146, 90, 44, 0.82];
 
 export async function initKitchen(stage, pour) {
-  const [backC, frontC] = stage.querySelectorAll(".v-kitchen");
+  const [backC, frontC] = stage.querySelectorAll(".v-kitchen"), shadowC = stage.querySelector(".v-shadow");
+  const shade = shadowC.getContext("2d");
   const potEl = stage.querySelector(".v-pot"), btnEl = stage.querySelector(".v-pot-btn");
   const gloveEl = stage.querySelector(".v-glove");
   const back = backC.getContext("2d"), front = frontC.getContext("2d");
@@ -97,7 +116,7 @@ export async function initKitchen(stage, pour) {
     const s = stage.getBoundingClientRect(), r = potEl.getBoundingClientRect();
     if (s.width !== W || s.height !== H) {
       W = s.width; H = s.height; dpr = Math.min(2, devicePixelRatio || 1);
-      for (const c of [backC, frontC]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+      for (const c of [backC, frontC, shadowC]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     }
     K = H / 810;
     g.pot = { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
@@ -380,16 +399,15 @@ export async function initKitchen(stage, pour) {
   function drawBack(dt) {
     const c = back; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     const b = g.bowl, s = surface();
-    // a soft contact shadow under the foot, then the bowl with a faint shadow cast down-right
-    const fy = b.y + b.h * 0.985, frx = b.w * 0.36, fry = b.h * 0.06;
-    const cs = c.createRadialGradient(b.x + b.w / 2, fy, 0, b.x + b.w / 2, fy, frx);
-    cs.addColorStop(0, "rgba(35,31,32,0.32)"); cs.addColorStop(1, "rgba(35,31,32,0)");
-    c.save(); c.translate(0, fy); c.scale(1, fry / frx); c.translate(0, -fy);
-    c.fillStyle = cs; c.beginPath(); c.arc(b.x + b.w / 2, fy, frx, 0, 6.2832); c.fill(); c.restore();
-    c.save();
-    c.shadowColor = "rgba(35,31,32,0.16)"; c.shadowBlur = 26 * K * dpr; c.shadowOffsetX = 14 * K * dpr; c.shadowOffsetY = 12 * K * dpr;
+    // the pot's shadow (on its own layer under the pot) and the bowl's, straight under them
+    const sh = shade; sh.setTransform(dpr, 0, 0, dpr, 0, 0); sh.clearRect(0, 0, W, H);
+    const P0 = SHADOW.pot, pot = g.pot, px = pot.x + pot.w * P0.x, py = pot.y + pot.h * 0.995 + P0.y * K;
+    oval(sh, px, py, pot.w * P0.aw, pot.w * P0.aw * P0.ah, P0.a);
+    oval(sh, px, py, pot.w * P0.cw, pot.w * P0.cw * P0.ch, P0.c);
+    const B0 = SHADOW.bowl, bx0 = b.x + b.w / 2, by0 = b.y + b.h * 0.985 + B0.y * K;
+    oval(c, bx0, by0, b.w * B0.aw, b.w * B0.aw * B0.ah, B0.a);
+    oval(c, bx0, by0, b.w * B0.cw, b.w * B0.cw * B0.ch, B0.c);
     c.drawImage(bowlImg, b.x, b.y, b.w, b.h);
-    c.restore();
     const water = level > 0.01;
     if (water) {
       c.save();
@@ -491,15 +509,13 @@ export async function initKitchen(stage, pour) {
     }
   }
 
-  function drawBits(c, list, shadow = false) {
-    if (shadow) { c.save(); c.shadowColor = "rgba(35,31,32,0.28)"; c.shadowBlur = 5 * K * dpr; c.shadowOffsetX = 2 * K * dpr; c.shadowOffsetY = 5 * K * dpr; }
+  function drawBits(c, list) {
     for (const b of list) {
       if (b.img) {
         const im = P[b.img], w = b.size, h = b.size * im.height / im.width;
         c.save(); c.translate(b.x, b.y); c.rotate(b.a); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore();
       } else { c.fillStyle = `rgba(${POWDER},0.9)`; c.fillRect(b.x - b.size / 2, b.y - b.size / 2, b.size, b.size); }
     }
-    if (shadow) c.restore();
   }
 
   function drawFront(dt, now) {
@@ -523,10 +539,8 @@ export async function initKitchen(stage, pour) {
     // spilled piles on the floor, each with a soft shadow under it
     for (const p of piles) {
       const im = P[pileImg(p.mass)], w = pileW(p.mass), h = w * im.height / im.width;
-      const sg = c.createRadialGradient(p.x, g.floor, 0, p.x, g.floor, w * 0.6);
-      sg.addColorStop(0, "rgba(35,31,32,0.22)"); sg.addColorStop(1, "rgba(35,31,32,0)");
-      c.save(); c.translate(0, g.floor); c.scale(1, 0.18); c.translate(0, -g.floor);
-      c.fillStyle = sg; c.beginPath(); c.arc(p.x + 4 * K, g.floor, w * 0.6, 0, 6.2832); c.fill(); c.restore();
+      const PS = SHADOW.pile, sy = g.floor + 2 - h * 0.96 * PS.lift;
+      oval(c, p.x, sy, w * PS.w, w * PS.w * PS.h, PS.c);
       c.save(); c.translate(p.x, g.floor + 2); if (p.flip) c.scale(-1, 1);
       c.drawImage(im, -w / 2, -h * 0.96, w, h); c.restore();
     }
@@ -546,7 +560,14 @@ export async function initKitchen(stage, pour) {
       c.fillStyle = gr; c.beginPath(); c.arc(d.x, d.y, r, 0, 6.2832); c.fill();
     }
     // powder in the air (in front of everything but the copy)
-    drawBits(c, bits.filter(x => !x.inBowl), true);
+    // powder in the air shadows the floor straight below it
+    const A0 = SHADOW.air;
+    for (const b of bits) {
+      if (b.inBowl || !b.big) continue;
+      const hgt = g.floor - b.y, k2 = Math.max(0, 1 - hgt / (A0.fade * K)), w = b.size * A0.s * (1 + A0.grow * hgt / (A0.fade * K));
+      oval(c, b.x, g.floor, w, w * 0.3, A0.c * k2);
+    }
+    drawBits(c, bits.filter(x => !x.inBowl));
   }
 
   function setIn(on) {
