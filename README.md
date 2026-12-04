@@ -37,19 +37,16 @@ Gooper font files are not committed (see `.gitignore`) until the license confirm
 
 - `tools/recolor-dragon-sprite.py`: rebuilds the nav dragon sprite from the eating GIF in the White + Red colorway (red cap and bowl, white S). Run: `python3 tools/recolor-dragon-sprite.py <eating-loop.gif> <out.webp> 224`
 
-## Shop (connecting Shopify)
+## Shop (Shopify)
 
-The shop section (`prototypes/hero/js/shop.js`) is a shelf of flavor cards with a bag that checks
-out through Shopify. Until it's connected it runs in demo mode: everything works, prices read
-"Price soon", and checkout explains that the store isn't linked yet.
+The shop section (`prototypes/hero/js/shop.js`) floats SAMABILA's products as 3D pouches with a bag
+that checks out on samabila.com, which runs on Shopify. Checkout needs no setup: the bag sends
+shoppers to a Shopify cart link (`samabila.com/cart/VARIANT:QTY,...`), which opens the store's
+checkout with those items. Each product's variant id, price and stock are copied from the store in
+`PRODUCTS` at the top of the file (checked Dec 4, 2026).
 
-To connect it, fill in `SHOPIFY` at the top of `js/shop.js`:
+When products or prices change in Shopify, update `PRODUCTS`. A product's variant id is in
+`samabila.com/products/HANDLE.js` (the `variants` list, `id`).
 
-1. `domain`: the store's `something.myshopify.com` address (in Shopify admin, Settings > Domains).
-2. `handles`: each flavor's product handle, the last part of the product's web address in
-   Shopify (for example `korean-ramen-seasoning`).
-3. `token`: usually not needed. Shopify's Storefront API reads products and builds carts without
-   one. If the store asks for one, install Shopify's Headless channel, create a storefront and
-   paste its **public** access token here (never the private one).
-
-Checkout itself happens on Shopify's own checkout page.
+Optional: filling in `SHOPIFY.domain` (the store's `something.myshopify.com` address) turns on live
+prices and stock through Shopify's Storefront API. The product handles are already filled in.

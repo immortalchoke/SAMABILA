@@ -1,5 +1,5 @@
 // The shop: SAMABILA's products floating on the page as 3D stand-up pouches (no color panels;
-// hover turns a pouch around, the pointer tilts it), each with a flavor chip, name, price, badges,
+// hover turns a pouch around, the pointer tilts it), each with a colored label, name, price, badges,
 // quantity and Add to bag, and a bag (cart) that checks out through SAMABILA's Shopify store.
 //
 // Connecting the store: fill in SHOPIFY.domain with the store's myshopify.com address and each
@@ -8,28 +8,42 @@
 // if the store requires one, paste a public Storefront access token from Shopify's Headless
 // channel into SHOPIFY.token (it is meant to be public; never put a private token here).
 //
-// Until the store is connected the shop runs in demo mode: everything works, prices are the ones
-// listed on samabila.com (Dec 1, 2026), and the bag explains that checkout opens once the store is linked.
+// Checkout works without any of that: the bag sends shoppers to the store's checkout with a
+// Shopify cart link (product variant ids and quantities). Filling in SHOPIFY below is optional:
+// it adds live prices and stock from the Storefront API.
 
 import { FLAVORS } from "./hero.js";
 import { mountPouch } from "./pouch3d.js";
 
-// The products, as listed on samabila.com (Dec 1, 2026). Chip colors are the flavor packets'.
-// flavor: links a product to its hero flavor (for the diet badges); pouch: the 3D pouch's images.
+// The products, from samabila.com's Shopify store (checked Dec 4, 2026): each one's Shopify
+// variant id (used to send the bag to checkout), price and stock. The label says what it is; the
+// title is the flavor; the description is a short version of the store's own copy. Label colors
+// are the flavor packets'. flavor: links to the hero flavor (for the diet badges).
+const STORE = "https://www.samabila.com";
 const PRODUCTS = [
-  { id: "korean", flavor: "korean", name: "Korean Instant Ramen Seasoning", chip: "Korean", note: "Seasoning", price: 14.99, color: "#DF5E42", pouch: ["korean-front", "korean-back"] },
-  { id: "chicken", flavor: "chicken", name: "Chicken Instant Ramen Seasoning", chip: "Chicken", note: "Seasoning", price: 14.99, color: "#E6B559", pouch: ["chicken-front", "chicken-back"] },
-  { id: "lite", flavor: "lite", name: "Chicken Lite Instant Ramen Seasoning", chip: "Chicken Lite", note: "Seasoning, 35% less sodium", price: 14.99, color: "#C5CF62", pouch: ["lite-front", "lite-back"] },
-  { id: "pho", flavor: "pho", name: "Viet Beef Phở Powder", chip: "Phở", note: "Seasoning", price: 14.99, color: "#814184", chipLight: true, pouch: ["pho-front", "pho-front"] },
-  { id: "multigrain", flavor: "multigrain", name: "SAMABILA Multigrain Ramen", chip: "Multigrain", note: "Noodles, pack of 6", price: 14.99, color: "#B4A178", pouch: ["multigrain-front", "multigrain-front"] },
-  { id: "stickers", name: "SAMABILA Sticker Pack No. 1", chip: "Merch", note: "Stickers", price: 6, color: "#231F20", chipLight: true, art: "shop/smile-character.webp", soldOut: true },
+  { id: "korean", flavor: "korean", variant: 42180700340412, label: "Instant ramen seasoning", name: "Korean", price: 14.99, color: "#DF5E42",
+    note: "Bold and beefy, with a little heat. Great on noodles, tofu, rice and veggies, or as a base for stews and fried rice.", pouch: ["korean-front", "korean-back"] },
+  { id: "chicken", flavor: "chicken", variant: 42180776657084, label: "Instant ramen seasoning", name: "Chicken", price: 14.99, color: "#E6B559",
+    note: "Chicken with a hint of curry. Our best seller, for noodles and anything that needs a savory boost.", pouch: ["chicken-front", "chicken-back"] },
+  { id: "lite", flavor: "lite", variant: 42585194528956, label: "Instant ramen seasoning", name: "Chicken Lite", price: 14.99, color: "#C5CF62",
+    note: "Chicken with ginger and garlic. 35% less sodium, and no added salt, sugar or MSG.", pouch: ["lite-front", "lite-back"] },
+  { id: "pho", flavor: "pho", variant: 42585196331196, label: "Phở broth powder", name: "Phở", price: 14.99, color: "#814184", labelLight: true,
+    note: "Beef-style phở broth in minutes. Just add hot water.", pouch: ["pho-front", "pho-front"] },
+  { id: "multigrain", flavor: "multigrain", variant: 44715727913148, label: "Ramen noodles, pack of 6", name: "Multigrain", price: 14.99, color: "#B4A178",
+    note: "Air-dried brown rice, buckwheat and millet noodles. Never fried, made in a wheat-free facility.", pouch: ["multigrain-front", "multigrain-front"] },
+  { id: "stickers", variant: 42374341558460, label: "Merch", name: "Sticker Pack No. 1", price: 6, color: "#231F20", labelLight: true,
+    note: "A limited-edition sticker pack.", art: "shop/smile-character.webp", soldOut: true },
 ];
+// checkout: Shopify's cart link opens the store's checkout with these items already in the cart
+const checkoutLink = items => `${STORE}/cart/${items.map(([id, q]) => `${PRODUCTS.find(p => p.id === id).variant}:${q}`).join(",")}`;
 
 export const SHOPIFY = {
   domain: "",                       // e.g. "samabila.myshopify.com"
   token: "",                        // optional public Storefront API token
   version: "2026-10",               // Storefront API version
-  handles: { korean: "", chicken: "", lite: "", pho: "", multigrain: "", stickers: "" },
+  handles: { korean: "korean-instant-ramen-seasoning", chicken: "chicken-instant-ramen-seasoning",
+             lite: "chicken-lite-instant-ramen-seasoning-35-less-sodium", pho: "viet-beef-phở-powder",
+             multigrain: "samabila-multigrain-ramen", stickers: "samabila-sticker-pack-no-1" },
 };
 const live = () => !!SHOPIFY.domain;
 const fmt = (amount, code = "USD") => new Intl.NumberFormat(undefined, { style: "currency", currency: code }).format(+amount);
@@ -94,19 +108,19 @@ export function initShop(root) {
   grid.innerHTML = PRODUCTS.map((p, i) => {
     const badges = FLAVORS.find(f => f.id === p.flavor)?.badges || [];
     return `
-    <article class="s-item" id="shop-${p.id}" style="--c:${p.color};--i:${i}${p.chipLight ? ";--chip-ink:#FBFBFB" : ""}">
+    <article class="s-item" id="shop-${p.id}" style="--c:${p.color};--i:${i}${p.labelLight ? ";--chip-ink:#FBFBFB" : ""}">
       <div class="s-art">${p.pouch
         ? `<button class="s-pouch3d" type="button" data-front="packets/${p.pouch[0]}.webp" data-back="packets/${p.pouch[1]}.webp" aria-pressed="false"
-             aria-label="${esc(p.name)} packet. Flip to see the back."><img class="s-fallback" src="packets/${p.pouch[0]}.webp" alt=""></button>
+             aria-label="SAMABILA ${esc(p.name)} packet. Flip to see the back."><img class="s-fallback" src="packets/${p.pouch[0]}.webp" alt=""></button>
            <span class="s-hint"><span class="hover">Hover to flip</span><span class="tap">Tap to flip</span></span>`
         : `<img class="s-flat" src="${p.art}" alt="" loading="lazy">`}</div>
       <div class="s-info">
-        <span class="s-chip">${esc(p.chip)}</span>
+        <span class="s-chip">${esc(p.label)}</span>
         <h3>${esc(p.name)}</h3><span class="s-price" data-price>$${p.price.toFixed(2)}</span>
         <p class="s-note">${esc(p.note)}</p>
         ${badges.length ? `<p class="s-badges">${badges.map(b => `<img src="icons/${b}.svg" alt="${b === "vegan" ? "Vegan" : "Gluten free"}" title="${b === "vegan" ? "Vegan" : "Gluten free"}">`).join("")}</p>` : ""}
         <div class="s-buy">
-          ${p.soldOut ? "" : `<div class="s-qty" role="group" aria-label="${esc(p.chip)} quantity">
+          ${p.soldOut ? "" : `<div class="s-qty" role="group" aria-label="${esc(p.name)} quantity">
             <button type="button" data-step="-1" aria-label="One fewer">−</button><output aria-live="polite">1</output><button type="button" data-step="1" aria-label="One more">+</button>
           </div>`}
           <button type="button" class="s-add" data-add="${p.id}" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Sold out" : "Add to bag"}</button>
@@ -208,9 +222,9 @@ export function initShop(root) {
       const line = p ? fmt(p.price.amount * bag[id], p.price.currencyCode) : fmt(f.price * bag[id]);
       return `<li style="--c:${f.color}">
         <img src="${f.pouch ? `packets/${f.pouch[0]}.webp` : f.art}" alt="">
-        <div><strong>${esc(f.name)}</strong><span>${line}</span></div>
-        <div class="s-qty" role="group" aria-label="${esc(f.chip)} quantity">
-          <button type="button" data-id="${id}" data-d="-1" aria-label="One fewer ${esc(f.chip)}">−</button><output>${bag[id]}</output><button type="button" data-id="${id}" data-d="1" aria-label="One more ${esc(f.chip)}">+</button>
+        <div><strong>${esc(f.name)}</strong><span>${esc(f.label)} · ${line}</span></div>
+        <div class="s-qty" role="group" aria-label="${esc(f.name)} quantity">
+          <button type="button" data-id="${id}" data-d="-1" aria-label="One fewer ${esc(f.name)}">−</button><output>${bag[id]}</output><button type="button" data-id="${id}" data-d="1" aria-label="One more ${esc(f.name)}">+</button>
         </div></li>`;
     }).join("") : `<li class="empty">Your bag is empty. Pick a flavor.</li>`;
     list.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => setQty(b.dataset.id, (bag[b.dataset.id] || 0) + +b.dataset.d)));
@@ -219,7 +233,7 @@ export function initShop(root) {
     foot.querySelector(".b-sub").textContent = !ids.length ? "" : live() && sub ? `Subtotal ${fmt(sub.amount, sub.currencyCode)}` : live() ? "" : `Subtotal ${fmt(demoSub)}`;
     const go = foot.querySelector(".b-checkout");
     go.disabled = !ids.length;
-    if (!live()) showNote(ids.length ? "Demo bag: checkout opens once the shop is connected to SAMABILA's Shopify store." : "");
+    if (!live()) showNote(ids.length ? "Checkout opens on samabila.com." : "");
   }
 
   // open and close; Esc closes, focus goes in and comes back
@@ -231,10 +245,10 @@ export function initShop(root) {
   drawer.querySelector(".b-scrim").addEventListener("click", close);
   addEventListener("keydown", e => { if (e.key === "Escape" && drawer.classList.contains("open")) close(); });
   foot.querySelector(".b-checkout").addEventListener("click", async () => {
-    if (!live()) return showNote("Demo bag: checkout opens once the shop is connected to SAMABILA's Shopify store.");
-    await pushing;
-    if (cart?.checkoutUrl) location.href = cart.checkoutUrl;
-    else showNote("We couldn't reach the store just now. Try again in a moment.");
+    const items = Object.entries(bag).filter(([, q]) => q > 0);
+    if (!items.length) return;
+    if (live()) { await pushing; if (cart?.checkoutUrl) { location.href = cart.checkoutUrl; return; } }
+    location.href = checkoutLink(items);         // the store's checkout, with these items in the cart
   });
 
   render();
