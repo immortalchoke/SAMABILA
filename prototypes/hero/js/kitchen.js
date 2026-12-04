@@ -53,7 +53,7 @@ export async function initKitchen(stage, pour) {
   const powderMeta = await (await fetch("sprites/powder/powder.json")).json();
   const [bowlImg, bowlFront, potImg] = await Promise.all(["values/bowl-empty.webp", "values/bowl-front.webp", "values/pot.webp"].map(load));
   const N = {};
-  await Promise.all([...NOODLES.stages, "broth"].map(async n => { N[n] = await load(`values/noodles-${n}.webp`); }));
+  await Promise.all(NOODLES.stages.map(async n => { N[n] = await load(`values/noodles-${n}.webp`); }));
   const blockC = document.createElement("canvas").getContext("2d");   // the noodles, tinted where they're wet
   const P = {};
   await Promise.all(Object.keys(powderMeta).map(async n => { P[n] = await load(`sprites/powder/${n}.webp`); }));
@@ -424,6 +424,14 @@ export async function initKitchen(stage, pour) {
         c.beginPath(); c.ellipse(r.x, s.y, rr, rr * s.ry / s.rx, 0, 0, 6.2832); c.stroke();
       }
       c.restore();
+      // the waterline on the bowl's inner wall (drawn before the noodles, so it passes behind them)
+      c.save();
+      c.beginPath(); c.ellipse(g.open.x, g.open.y, g.open.rx, g.open.ry, 0, 0, 6.2832); c.clip();
+      c.strokeStyle = "rgba(255,255,255,0.7)"; c.lineWidth = Math.max(1, 1.6 * K);
+      c.beginPath(); c.ellipse(s.x, s.y, s.rx, s.ry, 0, Math.PI, 2 * Math.PI); c.stroke();
+      c.strokeStyle = "rgba(90,80,70,0.18)"; c.lineWidth = Math.max(1, 1 * K);
+      c.beginPath(); c.ellipse(s.x, s.y + 1.5 * K, s.rx, s.ry, 0, Math.PI, 2 * Math.PI); c.stroke();
+      c.restore();
     } else ripples = [];
 
     // the noodles sit in the water: drawn over the surface, so the water pools around them;
@@ -439,11 +447,16 @@ export async function initKitchen(stage, pour) {
       bc.globalAlpha = alpha; bc.drawImage(N[name], (BOX.w - w) / 2 * u, (BOX.h - h) * u, w * u, h * u);
     };
     const [si, st] = stageAt();
-    stamp(NOODLES.stages[si], 1); stamp(NOODLES.stages[si + 1], st);
-    stamp("broth", 0.55 * clamp(conc() * 1.3) * clamp((soak - 0.6) / 0.4));
+    // stages change quickly (a short cross-fade in the middle of each step), so two different
+    // tangles of noodles are never seen half-and-half for long
+    const sw = clamp((st - 0.42) / 0.16);
+    stamp(NOODLES.stages[si], 1); stamp(NOODLES.stages[si + 1], sw * sw * (3 - 2 * sw));
     bc.globalAlpha = 1;
     bc.globalCompositeOperation = "source-atop";
     if (wet > 0) { bc.fillStyle = `rgba(150,110,50,${(0.16 * wet * (1 - soak * 0.6)).toFixed(3)})`; bc.fillRect(0, 0, pw, ph); }
+    // soaked noodles pick up the broth's color
+    const tint = 0.3 * clamp(conc() * 1.3) * clamp((soak - 0.5) / 0.5);
+    if (tint > 0.005) { bc.fillStyle = `rgba(${BROTH[0]},${BROTH[1]},${BROTH[2]},${tint.toFixed(3)})`; bc.fillRect(0, 0, pw, ph); }
     if (water) {
       const wl = (s.y + s.ry * 0.25 - by) * dpr;                 // the waterline across the noodles' near side
       if (wl < ph) {
@@ -452,7 +465,6 @@ export async function initKitchen(stage, pour) {
         const wg = bc.createLinearGradient(0, wl, 0, wl + depth);
         wg.addColorStop(0, brothRGBA(a0 * 0.35)); wg.addColorStop(1, brothRGBA(a0 * 0.95));
         bc.fillStyle = wg; bc.fillRect(0, Math.max(0, wl), pw, ph);
-        bc.fillStyle = "rgba(255,255,255,0.3)"; bc.fillRect(0, wl - 1 * dpr, pw, Math.max(1, 1.2 * K * dpr));
       }
     }
     bc.globalCompositeOperation = "source-over";
@@ -476,16 +488,6 @@ export async function initKitchen(stage, pour) {
     for (const d of drips) {
       c.fillStyle = "rgba(122,143,154,0.45)"; c.beginPath(); c.ellipse(d.x, d.y, d.r * 1.15, d.r * 1.5, 0, 0, 6.2832); c.fill();
       c.fillStyle = "rgba(255,255,255,0.9)"; c.beginPath(); c.arc(d.x - d.r * 0.25, d.y - d.r * 0.3, d.r * 0.55, 0, 6.2832); c.fill();
-    }
-    if (water) {
-      // the waterline on the bowl's inner wall
-      c.save();
-      c.beginPath(); c.ellipse(g.open.x, g.open.y, g.open.rx, g.open.ry, 0, 0, 6.2832); c.clip();
-      c.strokeStyle = "rgba(255,255,255,0.7)"; c.lineWidth = Math.max(1, 1.6 * K);
-      c.beginPath(); c.ellipse(s.x, s.y, s.rx, s.ry, 0, Math.PI, 2 * Math.PI); c.stroke();
-      c.strokeStyle = "rgba(90,80,70,0.18)"; c.lineWidth = Math.max(1, 1 * K);
-      c.beginPath(); c.ellipse(s.x, s.y + 1.5 * K, s.rx, s.ry, 0, Math.PI, 2 * Math.PI); c.stroke();
-      c.restore();
     }
   }
 

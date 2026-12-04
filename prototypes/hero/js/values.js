@@ -35,7 +35,7 @@ const R = {
   mblur: 1.31, maxBlur: 14,                 // vertical motion blur from speed, and its cap (px)
   dblur: 14.8, fade: 0.62,                  // blur and fade-out distance away from center (spots)
   pitch: 1.08,                              // spacing in window heights
-  hold: 0.4,                                // share of each step's scroll where the prop just holds
+  hold: 0.55,                               // share of each step's scroll where the prop just holds
 };
 // scroll, in screen heights: a hold before the first prop turns, one step per prop, a hold after
 // the last (these add up to the section's CSS height: 100svh + 0.35 + 5 x 0.55 + 0.35)
@@ -80,7 +80,25 @@ export function initValues(root) {
     if (nowIn !== isIn) { isIn = nowIn; stage.classList.toggle("in", isIn); kitchen?.setIn(isIn); }
     if (still) { icon.p = text.p = Math.round(target); }
   }
-  addEventListener("scroll", () => { read(); tick(); }, { passive: true });
+  // Magnet: when scrolling stops partway through a turn, the page glides to the nearest prop, so
+  // the reel never rests on a blur. It waits for the scroll (and any momentum) to settle first.
+  let settleTimer = 0, snapping = false;
+  function settle() {
+    const r = root.getBoundingClientRect(), H = innerHeight;
+    const raw = (-r.top - LEAD * H) / (STEP * H);
+    if (raw <= 0 || raw >= N - 1 || still) return;                  // holding at either end: nothing to do
+    const k = Math.round(raw), f = raw - Math.floor(raw);
+    if (Math.abs(raw - k) < R.hold / 2 - 0.02) return;              // already in a prop's hold
+    const y = scrollY + r.top + (LEAD + k * STEP) * H;
+    snapping = true; scrollTo({ top: y, behavior: "smooth" });
+  }
+  addEventListener("scroll", () => {
+    read(); tick();
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => { if (snapping) { snapping = false; return; } settle(); }, 160);
+  }, { passive: true });
+  addEventListener("wheel", () => { snapping = false; }, { passive: true });
+  addEventListener("touchstart", () => { snapping = false; }, { passive: true });
   addEventListener("resize", () => { read(); tick(); });
 
   function place(cells, pos, meter, blurEl, now, pitch, moving) {
