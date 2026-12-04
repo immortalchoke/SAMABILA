@@ -113,9 +113,12 @@
      breakpoint comes from the air pot sizer: --pot-h (pot height, % of the screen height),
      --pot-y (its top), --spout-x (where the nozzle sits, % of the width), --content-x (the
      prop's left edge stays right of this), --s (content scale). */
-  .values { position: relative; }
+  /* Scroll drives it: the section is tall and the stage sticks while you scroll through the six
+     props (js/values.js: a short hold at each end, then a step per prop). */
+  .values { position: relative; height: 445svh; }
   .v-stage { --bg: #F7F5F2; --pot-h: 90; --pot-y: 6; --spout-x: 18; --content-x: 28; --s: .88;
-             position: relative; height: 100svh; overflow: hidden; background: var(--bg); color: var(--ink); }
+             --big: min(calc(24svh * var(--s)), 24vw); --w: min(34rem, calc((50 - var(--content-x)) * 2vw));
+             position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--bg); color: var(--ink); }
   @media (max-width: 600px)                         { .v-stage { --pot-h: 81.4; --pot-y: 11.5; --spout-x: 24.5; --content-x: 36; --s: .62; } }
   @media (min-width: 601px) and (max-width: 920px)  { .v-stage { --pot-h: 83.4; --pot-y: 9;    --spout-x: 21.5; --content-x: 34; --s: .80; } }
   @media (min-width: 921px) and (max-width: 1240px) { .v-stage { --pot-h: 88;   --pot-y: 8;    --spout-x: 20;   --content-x: 30; --s: .82; } }
@@ -145,25 +148,13 @@
   .v-glove.away { opacity: 0; }
   @media (pointer: fine) {
     .v-stage.glove-on, .v-stage.glove-on * { cursor: none !important; }
-    .v-stage.glove-on .v-row button, .v-stage.glove-on .v-row button * { cursor: pointer !important; }
   }
-  /* the row of small icons at the top, centered on the window */
-  .v-row { position: absolute; z-index: 3; left: 50%; top: max(4svh, 28px); translate: -50% 0; display: flex;
-           gap: max(2px, calc(20px * var(--s))); }
-  .v-slot { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); width: max(44px, calc(96px * var(--s))); padding: 0;
-            border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; }
-  .v-slot img { width: max(34px, calc(56px * var(--s))); height: max(34px, calc(56px * var(--s))); opacity: .35; transition: opacity .25s ease, scale .25s ease; }
-  .v-slot span { font-size: 12px; font-weight: 600; opacity: .5; transition: opacity .25s ease; white-space: nowrap; }
-  .v-slot:hover img, .v-slot:focus-visible img { opacity: .7; scale: 1.08; }
-  .v-slot.on img, .v-slot.on span { opacity: 1; }
-  .v-slot:focus-visible { outline: none; }
-  .v-slot:focus-visible img { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 50%; }
   /* center stage: a slot-machine reel, centered on the window. Props spin in vertically; the
      window fades out at its top and bottom edges (a gradient mask, no hard crop line). The
      bottom of the big icon sits on the window's center line, with the title and text under it.
      Text width is capped so lines stay short and clear the pot's nozzle. */
   .v-reel { position: absolute; z-index: 2; left: 0; right: 0; top: 12%; height: 84%; pointer-events: none;
-            --cy: 42%; --big: min(calc(30svh * var(--s)), 36vw); --w: min(34rem, calc((50 - var(--content-x)) * 2vw));
+            --cy: 42%;
             -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 11.5%, #000 82%, transparent 100%);
                     mask-image: linear-gradient(to bottom, transparent 0, #000 11.5%, #000 82%, transparent 100%); }
   .v-layer { position: absolute; inset: 0; }
@@ -173,13 +164,27 @@
   .v-cell.text { width: var(--w); margin-left: calc(var(--w) / -2); text-align: center; padding-top: calc(var(--space-l) * var(--s)); }
   .v-cell h3 { margin: 0; font-size: max(24px, calc(min(var(--hero-title), 8.5vw) * .78 * var(--s))); line-height: 1.05; font-weight: 600; text-wrap: balance; }
   .v-cell p { margin: var(--space-s) auto 0; font-size: max(15px, calc(var(--hero-lead) * .9 * var(--s) / .88)); line-height: var(--leading-body); text-wrap: pretty; }
-  /* phones: labels drop out of the row, and the text gets a wider box (it may cross the pot's nozzle) */
-  @media (max-width: 600px) {
-    .v-slot span { display: none; }
-    .v-row { gap: 4px; }
-    .v-slot { width: min(52px, 14vw); }
-    .v-slot img { width: min(38px, 10vw); height: min(38px, 10vw); }
-    .v-reel { --w: 60vw; --big: min(calc(30svh * var(--s)), 34vw); }
+  /* phones: the text gets a wider box (it may cross the pot's nozzle) */
+  @media (max-width: 600px) { .v-stage { --w: 60vw; --big: min(calc(24svh * var(--s)), 21vw); } }
+  /* the SAMABILA wordmark arcs over the big icon and stays put while the props spin under it.
+     The reel's icon bottom sits at 12% + 42% x 84% = 47.28% of the stage; the arc's hollow is
+     centered on the icon's center. */
+  .v-arc { position: absolute; z-index: 3; left: 50%; width: calc(var(--big) * 3.5); margin: 0 0 0 calc(var(--big) * -1.75);
+           top: calc(47.28% - var(--big) * 0.5 - var(--big) * 3.5 * 0.412 * 0.86); line-height: 0; pointer-events: none; }
+  .v-arc img { width: 100%; height: auto; }
+
+  /* enter and exit: the pot slides in from the left (the bowl from the right, in js/kitchen.js),
+     the icon spins into place, the wordmark and text settle in; reversed when you scroll past */
+  .v-pot { translate: -135% 0; transition: translate .6s cubic-bezier(.7, 0, .84, 0); }
+  .v-stage.in .v-pot { translate: 0 0; transition: translate 1.1s cubic-bezier(.16, 1, .3, 1); }
+  .v-arc { opacity: 0; scale: .8; translate: 0 -24px; transition: opacity .35s ease, scale .45s ease-in, translate .45s ease-in; }
+  .v-stage.in .v-arc { opacity: 1; scale: 1; translate: 0 0; transition: opacity .6s ease .25s, scale .9s cubic-bezier(.34, 1.4, .64, 1) .25s, translate .9s cubic-bezier(.16, 1, .3, 1) .25s; }
+  .v-cell.icon img { rotate: 240deg; scale: .15; opacity: 0; transition: rotate .45s ease-in, scale .45s ease-in, opacity .3s ease .15s; }
+  .v-stage.in .v-cell.icon img { rotate: 0deg; scale: 1; opacity: 1; transition: rotate 1.1s cubic-bezier(.22, 1.25, .36, 1) .35s, scale 1.1s cubic-bezier(.22, 1.25, .36, 1) .35s, opacity .3s ease .35s; }
+  .v-layer.texts { opacity: 0; filter: blur(10px); translate: 0 24px; transition: opacity .3s ease, filter .3s ease, translate .3s ease; }
+  .v-stage.in .v-layer.texts { opacity: 1; filter: none; translate: 0 0; transition: opacity .6s ease .6s, filter .6s ease .6s, translate .8s cubic-bezier(.16, 1, .3, 1) .6s; }
+  @media (prefers-reduced-motion: reduce) {
+    .v-pot, .v-arc, .v-cell.icon img, .v-layer.texts { transition-duration: .01s !important; transition-delay: 0s !important; }
   }
   .after { min-height: 60vh; display: grid; place-items: center; text-align: center; padding: var(--space-l); opacity: .6; }
 
@@ -208,7 +213,7 @@
   </div>
 </section>
 <div class="glove" id="glove" aria-hidden="true"></div>
-<!-- "SAMABILA is": click-through value props beside the air pot (js/values.js) -->
+<!-- "SAMABILA is": scroll-driven value props beside the air pot (js/values.js) -->
 <section class="values" id="values" aria-label="What SAMABILA is">
   <div class="v-stage">
     <div class="v-pot">
@@ -231,11 +236,10 @@
         <p>Is vegan Korean ramen seasoning, from an Asian American, woman-owned company.</p>
       </div>
     </div>
-    <h2 class="sr-only">SAMABILA is</h2>
-    <nav class="v-row" aria-label="Values"></nav>
+    <h2 class="v-arc"><img src="values/wordmark-arc.svg" alt="SAMABILA"></h2>
     <div class="v-reel" id="v-reel">
-      <div class="v-layer"></div>
-      <div class="v-layer"></div>
+      <div class="v-layer icons"></div>
+      <div class="v-layer texts"></div>
     </div>
     <!-- vertical-only motion blur for the reel, one per layer -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">

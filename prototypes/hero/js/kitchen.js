@@ -77,6 +77,12 @@ export async function initKitchen(stage, pour) {
   let shown = null;
   const show = name => { if (shown === name) return; if (shown) poses[shown].im.style.opacity = 0; poses[name].im.style.opacity = 1; shown = name; };
 
+  // ---------- enter and exit ----------
+  // enterT runs 0 to 1 as the scene comes in (eased out) and back to 0 as it leaves (eased in);
+  // the scene only takes clicks once it's all the way in, and resets once it's all the way out
+  let enterT = 0, enterE = 0, enterTo = 0;
+  const active = () => enterTo === 1 && enterT > 0.85;
+
   // ---------- geometry ----------
   let W = 1, H = 1, K = 1, dpr = 1;
   const g = {};                                  // bowl, opening, nozzle, button, pot box in stage px
@@ -92,8 +98,10 @@ export async function initKitchen(stage, pour) {
     g.btn = { x: g.pot.x + g.pot.w * BTN.x, y: g.pot.y + g.pot.h * BTN.y };
     // the bowl sits on the bottom edge, centered under the nozzle, about bowl-sized next to the pot
     const bw = Math.min(H * 0.44, W * 0.64), sc = bw / BOWL.w, bh = BOWL.h * sc;
-    g.bowl = { x: g.noz - bw / 2, y: H * 0.995 - bh, w: bw, h: bh, s: sc };
-    g.open = { x: g.noz, y: g.bowl.y + BOWL.cy * sc, rx: BOWL.rx * sc, ry: BOWL.ry * sc };
+    // entering, the bowl slides in from the right edge (and back out that way)
+    const dx = (1 - enterE) * (W - (g.noz - bw / 2) + 40);
+    g.bowl = { x: g.noz - bw / 2 + dx, y: H * 0.995 - bh, w: bw, h: bh, s: sc };
+    g.open = { x: g.noz + dx, y: g.bowl.y + BOWL.cy * sc, rx: BOWL.rx * sc, ry: BOWL.ry * sc };
     g.floor = H - 2;
   }
 
@@ -227,13 +235,11 @@ export async function initKitchen(stage, pour) {
   const nearButton = () => Math.hypot(ptr.x - g.btn.x, ptr.y - g.btn.y) < Math.max(70, 120 * K);
   const nearBowl = () => Math.abs(ptr.x - g.open.x) < g.bowl.w * 0.75 && ptr.y > g.bowl.y - g.bowl.h * 0.9;
   const local = e => { const s = stage.getBoundingClientRect(); return [e.clientX - s.left, e.clientY - s.top]; };
-  const overUI = e => !!e.target.closest?.(".v-row button");
 
   stage.addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || !active()) return;
     [ptr.x, ptr.y] = local(e); ptr.inside = true;
     stage.classList.add("glove-on"); gloveEl.classList.add("on");
-    gloveEl.classList.toggle("away", overUI(e));
     run();
   });
   stage.addEventListener("pointerleave", e => {
@@ -243,7 +249,7 @@ export async function initKitchen(stage, pour) {
     if (mode !== "point") mode = "open";
   });
   stage.addEventListener("pointerdown", e => {
-    if (overUI(e)) return;
+    if (!active()) return;
     [ptr.x, ptr.y] = local(e);
     if (e.pointerType !== "mouse") {
       // touch: a tap by the bowl tips a spoonful at that spot (the pot's button handles itself)
@@ -275,6 +281,11 @@ export async function initKitchen(stage, pour) {
   function frame(now) {
     raf = 0;
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (enterT !== enterTo) {
+      enterT = enterTo ? Math.min(1, enterT + dt / 1.1) : Math.max(0, enterT - dt / 0.6);
+      enterE = enterTo ? 1 - Math.pow(1 - enterT, 4) : enterT * enterT * enterT;
+      if (enterT === 0 && !enterTo) reset();
+    }
     measure();
 
     // the stream fills the bowl; where it lands: ripples on water, splashes off the noodles
@@ -338,7 +349,7 @@ export async function initKitchen(stage, pour) {
     drawBack(dt);
     drawFront(dt, now);
 
-    const busy = ptr.inside || drips.length || Math.abs(bob.v) > 0.5 || bits.length || dust.length || ripples.length || clouds.length || splats.length || level > 0.02 || land;
+    const busy = enterT !== enterTo || ptr.inside || drips.length || Math.abs(bob.v) > 0.5 || bits.length || dust.length || ripples.length || clouds.length || splats.length || level > 0.02 || land;
     if (busy && visible) raf = requestAnimationFrame(frame);
   }
 
@@ -477,5 +488,14 @@ export async function initKitchen(stage, pour) {
     drawBits(c, bits.filter(x => !x.inBowl));
   }
 
-  return { surfaceY, catches: (x, y) => inOpening(x, y) && y > surfaceY() - 4 };
+  function setIn(on) {
+    enterTo = on ? 1 : 0;
+    if (!on) {
+      // leaving: let go of everything and hide the glove; the reset happens once it's out
+      if (pressing) { pressing = false; pour?.release(); }
+      ptr.inside = false; gloveEl.classList.remove("on"); stage.classList.remove("glove-on"); mode = "open"; spoonT = -1; refilled = true;
+    }
+    run();
+  }
+  return { surfaceY, catches: (x, y) => inOpening(x, y) && y > surfaceY() - 4, setIn };
 }
