@@ -116,8 +116,11 @@
   /* Scroll drives it: the section is tall and the stage sticks while you scroll through the six
      props (js/values.js: a short hold at each end, then a step per prop). */
   .values { position: relative; height: 445svh; }
+  /* click-and-hold play shouldn't select text or images */
+  .hero, .values { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .hero img, .values img { -webkit-user-drag: none; }
   .v-stage { --bg: #F7F5F2; --pot-h: 90; --pot-y: 6; --spout-x: 18; --content-x: 28; --s: .88;
-             --big: min(calc(24svh * var(--s)), 24vw); --w: min(34rem, calc((50 - var(--content-x)) * 2vw));
+             --big: min(calc(28svh * var(--s)), 30vw); --w: min(38rem, calc((54 - var(--content-x)) * 2vw));
              position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--bg); color: var(--ink); }
   @media (max-width: 600px)                         { .v-stage { --pot-h: 81.4; --pot-y: 11.5; --spout-x: 24.5; --content-x: 36; --s: .62; } }
   @media (min-width: 601px) and (max-width: 920px)  { .v-stage { --pot-h: 83.4; --pot-y: 9;    --spout-x: 21.5; --content-x: 34; --s: .80; } }
@@ -162,15 +165,16 @@
   .v-cell.icon { width: var(--big); height: var(--big); margin: calc(var(--big) * -1) 0 0 calc(var(--big) / -2); }
   .v-cell.icon img { display: block; width: 100%; height: 100%; }
   .v-cell.text { width: var(--w); margin-left: calc(var(--w) / -2); text-align: center; padding-top: calc(var(--space-l) * var(--s)); }
-  .v-cell h3 { margin: 0; font-size: max(24px, calc(min(var(--hero-title), 8.5vw) * .78 * var(--s))); line-height: 1.05; font-weight: 600; text-wrap: balance; }
+  .v-cell h3 { width: max-content; max-width: 92vw; margin: 0 0 0 50%; translate: -50% 0; white-space: nowrap; font-size: max(24px, calc(min(var(--hero-title), 8.5vw) * .78 * var(--s))); line-height: 1.05; font-weight: 600; text-wrap: balance; }
   .v-cell p { margin: var(--space-s) auto 0; font-size: max(15px, calc(var(--hero-lead) * .9 * var(--s) / .88)); line-height: var(--leading-body); text-wrap: pretty; }
   /* phones: the text gets a wider box (it may cross the pot's nozzle) */
-  @media (max-width: 600px) { .v-stage { --w: 60vw; --big: min(calc(24svh * var(--s)), 21vw); } }
-  /* the SAMABILA wordmark arcs over the big icon and stays put while the props spin under it.
-     The reel's icon bottom sits at 12% + 42% x 84% = 47.28% of the stage; the arc's hollow is
-     centered on the icon's center. */
-  .v-arc { position: absolute; z-index: 3; left: 50%; width: calc(var(--big) * 3.5); margin: 0 0 0 calc(var(--big) * -1.75);
-           top: calc(47.28% - var(--big) * 0.5 - var(--big) * 3.5 * 0.412 * 0.86); line-height: 0; pointer-events: none; }
+  @media (max-width: 600px) { .v-stage { --w: 64vw; --big: min(calc(28svh * var(--s)), 30vw); } }
+  /* the SAMABILA wordmark arcs tight over the big icon and stays put while the props spin under
+     it. The letters' inner edge follows a circle 0.387 x the logo's width in radius, centered
+     1.368 x its height below its top: at 1.42 x the icon's width that circle sits just outside
+     the icon. The reel's icon bottom is at 12% + 42% x 84% = 47.28% of the stage. */
+  .v-arc { position: absolute; z-index: 3; left: 50%; width: calc(var(--big) * 1.42); margin: 0 0 0 calc(var(--big) * -0.71);
+           top: calc(47.28% - var(--big) * 0.5 - var(--big) * 1.42 * 0.412 * 1.368); line-height: 0; pointer-events: none; }
   .v-arc img { width: 100%; height: auto; }
 
   /* enter and exit: the pot slides in from the left (the bowl from the right, in js/kitchen.js),
