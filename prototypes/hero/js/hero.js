@@ -5,6 +5,7 @@ import { createSpriteRenderer } from "./sprites2d.js";
 import { createRing } from "./ring.js";
 import { createSteam } from "./steam.js";
 import { initValues } from "./values.js";
+import { streak } from "./motionblur.js";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -37,11 +38,12 @@ const fine = matchMedia("(pointer: fine)").matches;
 
 // ---------- bowls ----------
 const pouchWrap = document.getElementById("pouches"), bowlWrap = document.getElementById("bowls");
-const bowlEls = {};
+const bowlEls = {}, bowlBlur = {};
 for (const f of FLAVORS) {
   const b = document.createElement("div"); b.className = "bowl"; b.style.setProperty("--rim", f.rim); b.style.setProperty("--s", f.scale ?? 1);
   b.innerHTML = `<img src="bowls/${f.id}.webp" alt="${f.alt ?? `Bowl of ramen made with SAMABILA ${f.name} seasoning`}">`;
   bowlWrap.append(b); bowlEls[f.id] = b;
+  bowlBlur[f.id] = streak(b);                               // motion blur as it turns with the ring
 }
 
 // ---------- physics ----------
@@ -446,10 +448,11 @@ const ANCHOR = { default: [0.5, 0.42], pinch: [0.8, 0.35] };
 const PINCH_TURN = 105;
 let mirrored = false;
 const gEase = { rot: -12, ax: 0.5, ay: 0.42 };
-let glove = null, showGlove = () => {};
+let glove = null, gloveBlur = null, showGlove = () => {};
 {
   gloveEl.innerHTML = POSES.map(p => `<img src="sprites/glove-${p}.webp" alt="" data-pose="${p}">`).join("");
   glove = [...gloveEl.children];
+  gloveBlur = streak(gloveEl, { fill: true });            // motion blur along its travel
   showGlove = e => { pointer.x = e.clientX; pointer.y = e.clientY; gx = e.clientX; gy = e.clientY; pointer.inside = true; hero.classList.add("glove-on"); gloveEl.classList.add("on"); };
   hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") showGlove(e); });
   const hideGlove = () => { if (grabbed) return; pointer.inside = false; hero.classList.remove("glove-on"); gloveEl.classList.remove("on"); };
@@ -509,12 +512,13 @@ function placeArrows() {
     const d = Math.max(-1.3, Math.min(1.3, ring.offsetOf(i))), el = bowlEls[f.id];
     const vis = Math.abs(d) < 1.2;
     el.style.visibility = vis ? "visible" : "hidden";
-    if (!vis) return;
+    if (!vis) { bowlBlur[f.id].reset(); return; }
     const x = d > 0 ? d * 0.95 * g.bw : d * 1.25 * g.bw;
     const y = d > 0 ? (-0.16 * d + 0.05 * d * d) * g.bw : (-0.95 * d - 0.1 * d * d) * g.bw;
     const sc = 1 - (d > 0 ? 0.1 : 0.15) * d;
     el.style.transform = `translate(${x}px, ${y}px) scale(${sc}) rotate(${-4 * d}deg)`;
     el.style.zIndex = Math.round(10 - Math.abs(d) * 4);
+    bowlBlur[f.id].update(g.cx + x, g.rimY + y, -4 * d);
     // steam rides along with every hot bowl on screen (not the dry noodle stack)
     if (f.steam !== false) steamBowls.push({ x: g.cx + x, y: g.rimY + y, w: g.bw * sc, a: Math.max(0, 1 - Math.abs(d) * 0.8) });
   });
@@ -639,7 +643,8 @@ function frame(t) {
     const sx = mirrored ? -1 : 1;                                   // left/right switch is instant
     gloveEl.style.transformOrigin = `${gEase.ax * 100}% ${gEase.ay * 100}%`;
     gloveEl.style.transform = `translate(${gx - gloveEl.offsetWidth * gEase.ax}px, ${gy - gloveEl.offsetHeight * gEase.ay}px) scaleX(${sx}) rotate(${gEase.rot}deg)`;
-  }
+    gloveBlur.update(gx, gy, gEase.rot, sx);
+  } else gloveBlur?.reset();
   if (steam) {
     if (!still) steamTime += dt;
     steam.setPushers(world.bodies.filter(b => !b.dead && b.kind !== "seed" && Math.hypot(b.vx, b.vy) > 60)

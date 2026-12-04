@@ -1,3 +1,5 @@
+import { makeFilter, velocity, blurFor } from "./motionblur.js";
+
 // Flavor selector: the bags sit on a big circle whose center is off to the lower right, behind
 // the bowl, so only its upper-left part shows. The selected pouch floats at the bowl's upper left;
 // the next flavor sits above, the previous one below-left. Bags stay upright; the ones not
@@ -16,6 +18,8 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   wrap.innerHTML = Array.from({ length: slots }, (_, k) =>
     `<img class="bag-slot" src="${flavors[flavorAt(k)].front}" alt="" draggable="false">`).join("");
   const imgs = [...wrap.children];
+  // motion blur as the bags swing along the ring (they don't rotate, so a blur along x and y does)
+  const mb = imgs.map(() => ({ f: makeFilter(), v: velocity() }));
 
   // Everything is sized from one unit, taken from whichever side of the window is tighter,
   // so the turntable, the bags and the bowl keep their proportions at any window size.
@@ -87,9 +91,16 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
       const m = geo.pw * 1.5;
       const off = x < -m || x > geo.W + m || y < -m || y > geo.H + m;
       im.style.visibility = off ? "hidden" : "visible";
-      if (off) return;
+      if (off) { mb[k].v.reset(); return; }
       im.style.transform = `translate(${x - geo.pw / 2}px, ${y - im.offsetHeight / 2}px) scale(${s})`;
-      im.style.filter = `blur(${(far * 6).toFixed(2)}px) drop-shadow(4px 10px 10px rgba(35, 31, 32, ${(0.3 * (1 - far * 0.6)).toFixed(2)}))`;
+      const mk = mb[k]; mk.v.push(x, y);
+      const sp = Math.hypot(mk.v.vx, mk.v.vy), b = blurFor(sp);
+      let streakF = "";
+      if (b > 0.3) {
+        mk.f.g.setAttribute("stdDeviation", `${(b * Math.abs(mk.v.vx) / sp).toFixed(2)} ${(b * Math.abs(mk.v.vy) / sp).toFixed(2)}`);
+        streakF = mk.f.url + " ";
+      }
+      im.style.filter = streakF + `blur(${(far * 6).toFixed(2)}px) drop-shadow(4px 10px 10px rgba(35, 31, 32, ${(0.3 * (1 - far * 0.6)).toFixed(2)}))`;
       im.style.opacity = (1 - far * 0.3).toFixed(3);
       im.style.zIndex = near > 0.5 ? "2" : "1";
     });

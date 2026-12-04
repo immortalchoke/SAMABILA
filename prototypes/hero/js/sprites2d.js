@@ -3,6 +3,8 @@
 // turning in 3D. Pieces (from break patterns), debris (seeds, slices, skins) are their own images.
 // Every image is drawn as cut, rotated with its body.
 
+import { blurFor } from "./motionblur.js";
+
 function load(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 
 // Two layers: floating ingredients (and ones flying off after a flavor switch) draw on the back
@@ -65,7 +67,20 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, floorY, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
 
+  // Motion blur: each body's on-screen speed (from its position each frame, so tweened flights
+  // count too) sets a short fading trail of copies behind it, as long as the DOM blur would be.
+  let lastT = 0;
+  function measureSpeed(bodies) {
+    const t = performance.now() / 1000, dt = Math.min(0.1, t - lastT); lastT = t;
+    const e = 1 - Math.exp(-dt * 25);
+    for (const b of bodies) {
+      if (b._lx === undefined || !(dt > 0.001)) { b._lx = b.x; b._ly = b.y; b._vx = b._vy = 0; continue; }
+      b._vx += ((b.x - b._lx) / dt - b._vx) * e; b._vy += ((b.y - b._ly) / dt - b._vy) * e;
+      b._lx = b.x; b._ly = b.y;
+    }
+  }
   function draw(bodies, floorY) {
+    measureSpeed(bodies);
     const front = backCanvas ? bodies.filter(b => !isBack(b)) : bodies;
     if (backCanvas) { ctx = layers[1].ctx; drawLayer(bodies.filter(isBack), null); }
     ctx = layers[0].ctx; drawLayer(front, floorY);
@@ -84,15 +99,33 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
       }
       const im = img[name]; if (!im) continue;
       const [w, h] = sizeOf(name, b.scale);
+      // the body's own turn and squash
+      const pose = () => {
+        ctx.rotate(b.a + (b.axisX ? 0 : Math.PI / 2));
+        if (b.kind === "seed" || b.kind === "shred") ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(b.roll || 0)));   // flips as it spins
+        else if (b.ing === "chili") {
+          const turns = (((b.roll || 0) / (Math.PI / 2)) % 1 + 1) % 1;
+          ctx.scale(1 - Math.min(turns, 1 - turns) * 0.2, 1);                                                      // narrows between views, like a turn
+        }
+      };
+      // motion trail: faint copies behind it along its travel, about 2.5x the blur radius long
+      const sp = Math.hypot(b._vx || 0, b._vy || 0), L = blurFor(sp) * 2.5;
+      if (L > 1.5) {
+        const n = Math.min(5, Math.ceil(L / 4)), ux = b._vx / sp, uy = b._vy / sp;
+        for (let i = n; i >= 1; i--) {
+          const d = L * i / n;
+          ctx.save();
+          ctx.globalAlpha = (b.alpha ?? 1) * 0.32 * (1 - i / (n + 1));
+          ctx.translate(b.x - ux * d, b.y - uy * d); pose();
+          ctx.drawImage(im, -w / 2, -h / 2, w, h);
+          ctx.restore();
+        }
+      }
       ctx.save();
       ctx.globalAlpha = b.alpha ?? 1;
       ctx.translate(b.x, b.y);
-      ctx.rotate(b.a + (b.axisX ? 0 : Math.PI / 2));
-      if (b.kind === "seed" || b.kind === "shred") {
-        ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.cos(b.roll || 0)));   // flips as it spins
-      } else {
-        const turns = (((b.roll || 0) / (Math.PI / 2)) % 1 + 1) % 1;
-        if (b.ing === "chili") ctx.scale(1 - Math.min(turns, 1 - turns) * 0.2, 1);   // narrows between views, like a turn
+      pose();
+      if (b.kind !== "seed" && b.kind !== "shred") {
         ctx.shadowColor = "rgba(35, 31, 32, 0.2)";                      // soft key-light shadow, falling down-right
         ctx.shadowBlur = 10 * dpr; ctx.shadowOffsetX = 3 * dpr; ctx.shadowOffsetY = 6 * dpr;
       }
