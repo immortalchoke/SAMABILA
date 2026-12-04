@@ -1,4 +1,6 @@
-// The shop: a shelf of flavor cards and a bag (cart) that checks out through SAMABILA's Shopify store.
+// The shop: SAMABILA's products floating on the page as 3D stand-up pouches (no color panels;
+// hover turns a pouch around, the pointer tilts it), each with a flavor chip, name, price, badges,
+// quantity and Add to bag, and a bag (cart) that checks out through SAMABILA's Shopify store.
 //
 // Connecting the store: fill in SHOPIFY.domain with the store's myshopify.com address and each
 // flavor's product handle (the last part of the product's web address in Shopify, like
@@ -6,16 +8,28 @@
 // if the store requires one, paste a public Storefront access token from Shopify's Headless
 // channel into SHOPIFY.token (it is meant to be public; never put a private token here).
 //
-// Until the store is connected the shop runs in demo mode: everything works, prices read
-// "Price soon", and the bag explains that checkout opens once the store is linked.
+// Until the store is connected the shop runs in demo mode: everything works, prices are the ones
+// listed on samabila.com (Dec 1, 2026), and the bag explains that checkout opens once the store is linked.
 
 import { FLAVORS } from "./hero.js";
+import { mountPouch } from "./pouch3d.js";
+
+// The products, as listed on samabila.com (Dec 1, 2026). Chip colors are the flavor packets'.
+// flavor: links a product to its hero flavor (for the diet badges); pouch: the 3D pouch's images.
+const PRODUCTS = [
+  { id: "korean", flavor: "korean", name: "Korean Instant Ramen Seasoning", chip: "Korean", note: "Seasoning", price: 14.99, color: "#DF5E42", pouch: ["korean-front", "korean-back"] },
+  { id: "chicken", flavor: "chicken", name: "Chicken Instant Ramen Seasoning", chip: "Chicken", note: "Seasoning", price: 14.99, color: "#E6B559", pouch: ["chicken-front", "chicken-back"] },
+  { id: "lite", flavor: "lite", name: "Chicken Lite Instant Ramen Seasoning", chip: "Chicken Lite", note: "Seasoning, 35% less sodium", price: 14.99, color: "#C5CF62", pouch: ["lite-front", "lite-back"] },
+  { id: "pho", flavor: "pho", name: "Viet Beef Phở Powder", chip: "Phở", note: "Seasoning", price: 14.99, color: "#814184", chipLight: true, pouch: ["pho-front", "pho-front"] },
+  { id: "multigrain", flavor: "multigrain", name: "SAMABILA Multigrain Ramen", chip: "Multigrain", note: "Noodles, pack of 6", price: 14.99, color: "#B4A178", pouch: ["multigrain-front", "multigrain-front"] },
+  { id: "stickers", name: "SAMABILA Sticker Pack No. 1", chip: "Merch", note: "Stickers", price: 6, color: "#231F20", chipLight: true, art: "shop/smile-character.webp", soldOut: true },
+];
 
 export const SHOPIFY = {
   domain: "",                       // e.g. "samabila.myshopify.com"
   token: "",                        // optional public Storefront API token
   version: "2026-10",               // Storefront API version
-  handles: { korean: "", chicken: "", lite: "", pho: "", multigrain: "" },
+  handles: { korean: "", chicken: "", lite: "", pho: "", multigrain: "", stickers: "" },
 };
 const live = () => !!SHOPIFY.domain;
 const fmt = (amount, code = "USD") => new Intl.NumberFormat(undefined, { style: "currency", currency: code }).format(+amount);
@@ -75,32 +89,66 @@ export function initShop(root) {
   const grid = root.querySelector(".s-grid"), drawer = document.getElementById("bag"), bagBtn = document.getElementById("bagBtn");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- cards ----------
-  grid.innerHTML = FLAVORS.map(f => `
-    <article class="s-card${f.dark ? " dark" : ""}" id="shop-${f.id}" style="--c:${f.color}">
-      <div class="s-pouch"><img src="packets/${f.id}-front.webp" alt="SAMABILA ${f.name} pouch" loading="lazy" draggable="false"></div>
-      <h3>${f.name}</h3>
-      <p class="s-sub">${f.sub}</p>
-      ${f.badges.length ? `<p class="s-badges">${f.badges.map(b => `<img src="icons/${b}.svg" alt="${b === "vegan" ? "Vegan" : "Gluten free"}" title="${b === "vegan" ? "Vegan" : "Gluten free"}">`).join("")}</p>` : ""}
-      <div class="s-buy">
-        <span class="s-price" data-price>${live() ? "" : "Price soon"}</span>
-        <div class="s-qty" role="group" aria-label="${f.name} quantity">
-          <button type="button" data-step="-1" aria-label="One fewer">−</button><output aria-live="polite">1</output><button type="button" data-step="1" aria-label="One more">+</button>
+  // ---------- products ----------
+  const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  grid.innerHTML = PRODUCTS.map((p, i) => {
+    const badges = FLAVORS.find(f => f.id === p.flavor)?.badges || [];
+    return `
+    <article class="s-item" id="shop-${p.id}" style="--c:${p.color};--i:${i}${p.chipLight ? ";--chip-ink:#FBFBFB" : ""}">
+      <div class="s-art">${p.pouch
+        ? `<button class="s-pouch3d" type="button" data-front="packets/${p.pouch[0]}.webp" data-back="packets/${p.pouch[1]}.webp" aria-pressed="false"
+             aria-label="${esc(p.name)} packet. Flip to see the back."><img class="s-fallback" src="packets/${p.pouch[0]}.webp" alt=""></button>
+           <span class="s-hint"><span class="hover">Hover to flip</span><span class="tap">Tap to flip</span></span>`
+        : `<img class="s-flat" src="${p.art}" alt="" loading="lazy">`}</div>
+      <div class="s-info">
+        <span class="s-chip">${esc(p.chip)}</span>
+        <h3>${esc(p.name)}</h3><span class="s-price" data-price>$${p.price.toFixed(2)}</span>
+        <p class="s-note">${esc(p.note)}</p>
+        ${badges.length ? `<p class="s-badges">${badges.map(b => `<img src="icons/${b}.svg" alt="${b === "vegan" ? "Vegan" : "Gluten free"}" title="${b === "vegan" ? "Vegan" : "Gluten free"}">`).join("")}</p>` : ""}
+        <div class="s-buy">
+          ${p.soldOut ? "" : `<div class="s-qty" role="group" aria-label="${esc(p.chip)} quantity">
+            <button type="button" data-step="-1" aria-label="One fewer">−</button><output aria-live="polite">1</output><button type="button" data-step="1" aria-label="One more">+</button>
+          </div>`}
+          <button type="button" class="s-add" data-add="${p.id}" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Sold out" : "Add to bag"}</button>
         </div>
-        <button type="button" class="s-add" data-add="${f.id}">Add to bag</button>
       </div>
-    </article>`).join("");
-  grid.querySelectorAll(".s-card").forEach(card => {
+    </article>`;
+  }).join("");
+  grid.querySelectorAll(".s-item").forEach(card => {
     const out = card.querySelector("output");
     card.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
       out.textContent = Math.max(1, Math.min(24, +out.textContent + +b.dataset.step));
     }));
-    card.querySelector(".s-add").addEventListener("click", e => { add(e.currentTarget.dataset.add, +out.textContent, card); out.textContent = 1; });
+    card.querySelector(".s-add").addEventListener("click", e => { add(e.currentTarget.dataset.add, out ? +out.textContent : 1, card); if (out) out.textContent = 1; });
   });
 
-  // cards rise in as the shelf comes into view
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.2 });
-  grid.querySelectorAll(".s-card").forEach((c, i) => { c.style.setProperty("--i", i); io.observe(c); });
+  // the 3D pouches load as they come near the screen (the flat picture shows until then)
+  const pio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    pio.unobserve(e.target);
+    const el = e.target;
+    mountPouch(el, { front: el.dataset.front, back: el.dataset.back, label: el.getAttribute("aria-label") })
+      .then(() => el.querySelector(".s-fallback")?.remove()).catch(() => {});
+    el.addEventListener("bagflip", ev => el.setAttribute("aria-pressed", ev.detail));
+  }), { rootMargin: "300px" });
+  grid.querySelectorAll(".s-pouch3d").forEach(el => pio.observe(el));
+
+  // scroll-linked entrance: each product starts lower, tipped back and leaning outward, then settles
+  const items = [...grid.children];
+  function enter() {
+    if (still) return;
+    const vh = innerHeight, cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    items.forEach((it, i) => {
+      const top = it.getBoundingClientRect().top - (parseFloat(it.style.getPropertyValue("--dy")) || 0);
+      const k = Math.pow(1 - Math.min(1, Math.max(0, (vh - top) / (vh * 0.5))), 3);
+      const col = i % cols, lean = cols === 1 ? (i % 2 ? 1 : -1) : Math.sign(col - (cols - 1) / 2);
+      it.style.setProperty("--dy", k * 160);
+      it.style.transform = `perspective(1400px) translateY(${k * 160}px) rotateX(${k * 24}deg) rotateZ(${lean * k * 4}deg)`;
+    });
+  }
+  addEventListener("scroll", () => requestAnimationFrame(enter), { passive: true });
+  addEventListener("resize", enter);
+  enter();
 
   // the hero's Shop button: scroll here and point out the flavor you were looking at
   document.getElementById("cta")?.addEventListener("click", e => {
@@ -115,7 +163,7 @@ export function initShop(root) {
   function add(id, qty, card) {
     bag[id] = (bag[id] || 0) + qty;
     store.set("samabila-bag", bag);
-    if (!still) flyToBag(card.querySelector(".s-pouch img"));
+    if (!still) flyToBag(card.querySelector(".s-art"), PRODUCTS.find(p => p.id === id));
     const b = card.querySelector(".s-add"); b.textContent = "Added"; b.classList.add("done");
     setTimeout(() => { b.textContent = "Add to bag"; b.classList.remove("done"); }, 1400);
     render(); push();
@@ -125,10 +173,13 @@ export function initShop(root) {
   function push() { if (!live()) return; pushing = pushing.then(syncCart).then(render).catch(err => { console.warn("shop", err); showNote("We couldn't reach the store just now. Your bag is saved; try checkout again in a moment."); }); }
 
   // a pouch flies from its card into the bag button
-  function flyToBag(img) {
-    const a = img.getBoundingClientRect(); bagBtn.classList.add("show");
+  function flyToBag(art, p) {
+    const r = art.getBoundingClientRect(), s = r.width * 0.5;
+    const a = { left: r.left + (r.width - s) / 2, top: r.top + (r.height - s) / 2, width: s, height: s };
+    bagBtn.classList.add("show");
     const b = bagBtn.getBoundingClientRect();
-    const f = img.cloneNode(); Object.assign(f.style, { position: "fixed", left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, zIndex: 60, pointerEvents: "none" });
+    const f = new Image(); f.src = p.pouch ? `packets/${p.pouch[0]}.webp` : p.art; f.style.objectFit = "contain";
+    Object.assign(f.style, { position: "fixed", left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, zIndex: 60, pointerEvents: "none" });
     document.body.append(f);
     const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
     f.animate([
@@ -146,24 +197,26 @@ export function initShop(root) {
     bagBtn.querySelector(".b-count").textContent = count;
     bagBtn.setAttribute("aria-label", `Bag, ${count} item${count === 1 ? "" : "s"}`);
     bagBtn.classList.toggle("show", count > 0 || drawer.classList.contains("open"));
-    // prices on the cards
-    grid.querySelectorAll(".s-card").forEach(card => {
+    // prices from Shopify once connected (demo mode keeps the listed prices)
+    grid.querySelectorAll(".s-item").forEach(card => {
       const id = card.id.slice(5), p = products[id], el = card.querySelector("[data-price]"), btn = card.querySelector(".s-add");
-      if (live()) el.textContent = p ? fmt(p.price.amount, p.price.currencyCode) : "";
+      if (p) el.textContent = fmt(p.price.amount, p.price.currencyCode);
       if (p && !p.available) { btn.disabled = true; btn.textContent = "Sold out"; }
     });
     list.innerHTML = ids.length ? ids.map(id => {
-      const f = FLAVORS.find(x => x.id === id), p = products[id];
+      const f = PRODUCTS.find(x => x.id === id), p = products[id];
+      const line = p ? fmt(p.price.amount * bag[id], p.price.currencyCode) : fmt(f.price * bag[id]);
       return `<li style="--c:${f.color}">
-        <img src="packets/${id}-front.webp" alt="">
-        <div><strong>${f.name}</strong><span>${p ? fmt(p.price.amount * bag[id], p.price.currencyCode) : ""}</span></div>
-        <div class="s-qty" role="group" aria-label="${f.name} quantity">
-          <button type="button" data-id="${id}" data-d="-1" aria-label="One fewer ${f.name}">−</button><output>${bag[id]}</output><button type="button" data-id="${id}" data-d="1" aria-label="One more ${f.name}">+</button>
+        <img src="${f.pouch ? `packets/${f.pouch[0]}.webp` : f.art}" alt="">
+        <div><strong>${esc(f.name)}</strong><span>${line}</span></div>
+        <div class="s-qty" role="group" aria-label="${esc(f.chip)} quantity">
+          <button type="button" data-id="${id}" data-d="-1" aria-label="One fewer ${esc(f.chip)}">−</button><output>${bag[id]}</output><button type="button" data-id="${id}" data-d="1" aria-label="One more ${esc(f.chip)}">+</button>
         </div></li>`;
     }).join("") : `<li class="empty">Your bag is empty. Pick a flavor.</li>`;
     list.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => setQty(b.dataset.id, (bag[b.dataset.id] || 0) + +b.dataset.d)));
     const sub = cart?.cost?.subtotalAmount;
-    foot.querySelector(".b-sub").textContent = live() && sub && ids.length ? `Subtotal ${fmt(sub.amount, sub.currencyCode)}` : "";
+    const demoSub = ids.reduce((t, id) => t + (PRODUCTS.find(x => x.id === id)?.price || 0) * bag[id], 0);
+    foot.querySelector(".b-sub").textContent = !ids.length ? "" : live() && sub ? `Subtotal ${fmt(sub.amount, sub.currencyCode)}` : live() ? "" : `Subtotal ${fmt(demoSub)}`;
     const go = foot.querySelector(".b-checkout");
     go.disabled = !ids.length;
     if (!live()) showNote(ids.length ? "Demo bag: checkout opens once the shop is connected to SAMABILA's Shopify store." : "");
