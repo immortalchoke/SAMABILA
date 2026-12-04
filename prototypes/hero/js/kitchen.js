@@ -27,7 +27,10 @@ const load = src => new Promise((res, rej) => { const i = new Image(); i.onload 
 // the photos' own geometry
 // depth: how far below the rim the bottom shows (in photo px; tuned so the water shows as soon as it
 // starts and covers the noodle block about halfway up); noodles: the block's top face in the photo
-const BOWL = { w: 1100, h: 650, cx: 550, cy: 158, rx: 543, ry: 150, depth: 170, noodles: { hw: 270, top: 195, bottom: 285 } };
+const BOWL = { w: 1100, h: 653, cx: 550, cy: 158, rx: 543, ry: 150, depth: 170 };
+// the dry noodle block, lifted out of the bowl photo so water can pool around it: where it sits,
+// and the band of its top face (where the stream and powder land on it)
+const BLOCK = { x: 263, y: 179, w: 574, h: 128, top: 186, face: 236 };
 const NOZ = { x: 0.896 }, BTN = { x: 1012 / 1200, y: 221 / 2009 };
 const GLOVE_PX = 88 / 260;                     // CSS px per sprite px (same as the hero glove)
 const OPEN = { file: "glove-open", w: 260, h: 353, anchor: [130, 148] };
@@ -43,7 +46,8 @@ export async function initKitchen(stage, pour) {
 
   const tools = await (await fetch("sprites/glove-tools.json")).json();
   const powderMeta = await (await fetch("sprites/powder/powder.json")).json();
-  const [bowlImg, bowlFront, potImg] = await Promise.all(["values/bowl-noodles.webp", "values/bowl-front.webp", "values/pot.webp"].map(load));
+  const [bowlImg, bowlFront, potImg, blockImg] = await Promise.all(["values/bowl-empty.webp", "values/bowl-front.webp", "values/pot.webp", "values/noodles-dry.webp"].map(load));
+  const blockC = document.createElement("canvas").getContext("2d");   // the block, tinted where it's wet
   const P = {};
   await Promise.all(Object.keys(powderMeta).map(async n => { P[n] = await load(`sprites/powder/${n}.webp`); }));
 
@@ -69,7 +73,7 @@ export async function initKitchen(stage, pour) {
   addPose("open", OPEN.file, OPEN.w, OPEN.h, OPEN.anchor);
   for (const [g, info] of Object.entries(tools.groups))
     for (const [n, p] of Object.entries(info.poses)) addPose(n, `glove-${n}`, info.frame[0], info.frame[1], info.anchor, p.tip);
-  const gloveBlur = streak(gloveEl);
+  const gloveBlur = streak(gloveEl, { strength: 0.5 });
   let shown = null;
   const show = name => { if (shown === name) return; if (shown) poses[shown].im.style.opacity = 0; poses[name].im.style.opacity = 1; shown = name; };
 
@@ -107,16 +111,23 @@ export async function initKitchen(stage, pour) {
   };
   const inOpening = (x, y) => ((x - g.open.x) / g.open.rx) ** 2 + ((y - g.open.y) / g.open.ry) ** 2 < 1;
   // where the stream ends: the water (or the noodles, before there's any)
-  const surfaceY = () => surface(Math.max(level, 0.12)).y;
+  // the noodle block: it settles a little and bobs once it's wet, and jolts when the stream hits it
+  const bob = { y: 0, v: 0 }; let wet = 0, drips = [];
+  const blockY = () => g.bowl.y + bob.y;                                     // the bowl's top, shifted by the block's motion
+  const blockCX = () => g.bowl.x + (BLOCK.x + BLOCK.w / 2) * g.bowl.s;
+  const onBlock = x => Math.abs(x - blockCX()) < BLOCK.w / 2 * g.bowl.s * 0.92;
+  const blockTop = () => blockY() + (BLOCK.top + 20) * g.bowl.s;              // where the stream lands on it
+  // where the stream ends: the block's top until the water rises past it, then the water
+  const surfaceY = () => Math.min(surface(Math.max(level, 0.05)).y, onBlock(g.noz) ? blockTop() : Infinity);
 
   // ---------- powder ----------
   let bits = [], sunk = [], dust = [], piles = [], splats = [];
   const POWDER = [176, 64, 22];
   const clumps = ["clump-a", "clump-b", "clump-c"];
-  function emit(x, y, n, vx0 = 0) {
+  function emit(x, y, n, vx0 = 0, dir = 1) {
     for (let i = 0; i < n; i++) {
       const big = Math.random() < 0.28;
-      bits.push({ x: x + rand(-4, 4) * K, y: y + rand(-2, 3) * K, vx: vx0 * 0.25 + rand(-30, 70) * K, vy: rand(-10, 90) * K,
+      bits.push({ x: x + rand(-4, 4) * K, y: y + rand(-2, 3) * K, vx: vx0 * 0.25 + dir * rand(-30, 70) * K, vy: rand(-10, 90) * K,
                   big, img: big ? clumps[(Math.random() * 3) | 0] : null, size: big ? rand(7, 13) * K : rand(1.2, 2.6) * K,
                   a: Math.random() * 6.28, va: rand(-6, 6), mass: big ? 1 : 0.12, inBowl: false });
     }
@@ -150,10 +161,9 @@ export async function initKitchen(stage, pour) {
 
   // where powder that fell into the bowl comes to rest: the water, or the top of the dry noodle block
   function landingY(x, surf) {
-    const s = g.bowl.s, n = BOWL.noodles, onBlock = Math.abs(x - g.open.x) < n.hw * s;
     const water = surf.y + (Math.random() - 0.5) * surf.ry * 0.6;
-    if (level > 0.08) return water;
-    return onBlock ? g.bowl.y + rand(n.top, n.bottom) * s : water;
+    if (!onBlock(x)) return water;
+    return Math.min(water, blockY() + rand(BLOCK.top, BLOCK.face) * g.bowl.s);
   }
   function stepBits(dt) {
     const G = 2300 * K, open = g.open, surf = surface(Math.max(level, 0.12));
@@ -180,11 +190,11 @@ export async function initKitchen(stage, pour) {
       } else if (b.y >= (b.landY ??= landingY(b.x, surf))) {
         // reached the water (or the noodles): sinks and dissolves, or waits on the dry noodles
         b.dead = true;
-        if (level > 0.08) {
+        if (level > 0.08 && !(onBlock(b.x) && b.landY < surface().y - 2)) {
           dissolved += b.mass * 0.035;               // about two spoonfuls make a full-strength bowl
           if (b.big) { clouds.push({ x: b.x, y: surf.y + rand(-0.4, 0.4) * surf.ry, r: b.size * 1.2, age: 0 });
                        ripples.push({ x: b.x, y: surf.y, age: 0, s: 0.5 }); }
-        } else { dryPowder += b.mass * 0.035; sunk.push({ x: b.x, y: b.y, size: b.size, img: b.img, a: b.a }); }
+        } else { dryPowder += b.mass * 0.035; sunk.push({ x: b.x, y: b.y - blockY(), size: b.size, img: b.img, a: b.a }); }
       }
     }
     bits = bits.filter(b => !b.dead && b.x > -40 && b.x < W + 40);
@@ -192,7 +202,7 @@ export async function initKitchen(stage, pour) {
 
   // ---------- spoon ----------
   // mode: "open" | "point" | "spoon"; a pour plays the tilt frames and drops powder from the tip
-  let mode = "open", pressing = false, spoonT = -1, refilled = true;
+  let mode = "open", pressing = false, spoonT = -1, refilled = true, mirrored = false;
   const POUR = [["spoon-tilt1", 0.08, 0], ["spoon-tilt2", 0.16, 0.45], ["spoon-tilt3", 0.2, 0.55], ["spoon-done", 0.22, 0], ["spoon-empty", 0.3, 0]];
   const POUR_LEN = POUR.reduce((a, p) => a + p[1], 0);
   function spoonPose(dt, tipAt) {
@@ -203,7 +213,7 @@ export async function initKitchen(stage, pour) {
       if (spoonT < t0 + d) {
         // drop this frame's share of the spoonful, spread over the frame
         const part = clamp((spoonT - t0) / d) - clamp((before - t0) / d);
-        if (share && part > 0) { const tp = tipAt(name); emit(tp.x, tp.y, Math.round(part * share * 70), vel.vx); }
+        if (share && part > 0) { const tp = tipAt(name); emit(tp.x, tp.y, Math.round(part * share * 70), vel.vx, mirrored ? -1 : 1); }
         return name;
       }
       t0 += d;
@@ -258,7 +268,7 @@ export async function initKitchen(stage, pour) {
     if (visible) { if (awaySince && performance.now() - awaySince > 800) reset(); awaySince = 0; run(); }
     else awaySince = performance.now();
   }).observe(stage);
-  function reset() { level = dissolved = dryPowder = 0; bits = []; sunk = []; dust = []; piles = []; splats = []; ripples = []; clouds = []; steamPuffs = []; }
+  function reset() { level = dissolved = dryPowder = wet = 0; bob.y = bob.v = 0; drips = []; bits = []; sunk = []; dust = []; piles = []; splats = []; ripples = []; clouds = []; steamPuffs = []; }
   new ResizeObserver(() => { measure(); run(); }).observe(stage);
   measure();
 
@@ -267,12 +277,24 @@ export async function initKitchen(stage, pour) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     measure();
 
-    // the stream fills the bowl; ripples where it lands
+    // the stream fills the bowl; where it lands: ripples on water, splashes off the noodles
     const land = pour?.landing;
     if (land) {
       level = Math.min(0.86, level + dt * 0.16);
-      if (now - lastRipple > 110) { lastRipple = now; const s = surface(); ripples.push({ x: land.x, y: s.y, age: 0, s: 1 }); }
+      const onWater = land.y >= surface().y - 3;
+      if (onWater && now - lastRipple > 110) { lastRipple = now; ripples.push({ x: land.x, y: surface().y, age: 0, s: 1 }); }
+      // splash: little drops bouncing up and out (a lot off the dry block, a few off the water)
+      let n = (onWater ? 10 : 45) * dt;
+      for (; n > 0; n--) if (Math.random() < n)
+        drips.push({ x: land.x + rand(-3, 3) * K, y: land.y, vx: rand(-120, 120) * K, vy: -rand(onWater ? 40 : 70, onWater ? 120 : 210) * K,
+                     r: rand(1, 2.4) * K, floor: land.y + rand(4, 16) * K });
+      if (!onWater) { bob.v += (50 + rand(-30, 30)) * K * dt; wet = Math.min(1, wet + dt * 0.6); }
     }
+    if (surface().y < blockY() + BLOCK.face * g.bowl.s) wet = Math.min(1, wet + dt * 0.3);
+    // the block settles a few px as it soaks, then floats gently
+    const sink = 5 * K * clamp((level - 0.25) * 2.5), float = wet * Math.sin(now / 700) * 1.2 * K * clamp((level - 0.3) * 3);
+    bob.v += ((sink + float - bob.y) * 70 - bob.v * 9) * dt; bob.y += bob.v * dt;
+    drips = drips.filter(d => { d.vy += 1900 * K * dt; d.x += d.vx * dt; d.y += d.vy * dt; return !(d.vy > 0 && d.y > d.floor); });
     // dry powder on the noodles dissolves once the water reaches it
     if (level > 0.15 && dryPowder > 0) { const d = Math.min(dryPowder, dt * 0.8); dryPowder -= d; dissolved += d; if (dryPowder <= 0) sunk = []; }
 
@@ -282,6 +304,12 @@ export async function initKitchen(stage, pour) {
       else if (mode === "point" && !pressing) mode = "open";
       if (mode === "open" && nearBowl()) mode = "spoon";
       vel.vx = lerp(vel.vx, (ptr.x - vel.lx) / Math.max(dt, 1e-3), 0.3); vel.lx = ptr.x;
+      // left or right hand, like the hero's glove: it faces the middle of the scene, and at the
+      // button it faces the button (from whichever side the pointer is on); a small dead zone stops flicker
+      const pivot = mode === "point" ? g.btn.x : W / 2, dz = mode === "point" ? 8 : 30;
+      if (ptr.x > pivot + dz) mirrored = true; else if (ptr.x < pivot - dz) mirrored = false;
+      if (mode === "point" && !pressing) mirrored = ptr.x > pivot;
+      const sx = mirrored ? -1 : 1;
       let ax = ptr.x, ay = ptr.y, pose;
       if (mode === "point") {
         // the fingertip snaps toward the button (a big, forgiving target)
@@ -289,7 +317,7 @@ export async function initKitchen(stage, pour) {
         ax = lerp(ptr.x, g.btn.x, m); ay = lerp(ptr.y, g.btn.y, m);
         pose = pressing ? "press" : "point";
       } else if (mode === "spoon") {
-        const tipAt = n => ({ x: ax - poses["spoon-full"].ax + poses[n].tx, y: ay - poses["spoon-full"].ay + poses[n].ty });
+        const tipAt = n => ({ x: ax + sx * (poses[n].tx - poses["spoon-full"].ax), y: ay - poses["spoon-full"].ay + poses[n].ty });
         pose = spoonPose(dt, tipAt);
       } else pose = "open";
       show(pose);
@@ -297,10 +325,12 @@ export async function initKitchen(stage, pour) {
       // every pose in a group shares one anchor, so frames swap in place
       const ref = mode === "point" ? poses.point : mode === "spoon" ? poses["spoon-full"] : p;
       let x = ax - ref.ax, y = ay - ref.ay;
-      if (mode === "point" && pressing) { x += poses.point.tx - poses.press.tx; y += poses.point.ty - poses.press.ty; }   // press: the bent fingertip lands on the button
-      gloveEl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      if (mode === "point" && pressing) { x += sx * (poses.point.tx - poses.press.tx); y += poses.point.ty - poses.press.ty; }   // press: the bent fingertip lands on the button
+      // flipped around its anchor, so the point on the pointer stays put
+      gloveEl.style.transformOrigin = `${ref.ax}px ${ref.ay}px`;
+      gloveEl.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scaleX(${sx})`;
       gloveEl.style.width = `${p.w}px`; gloveEl.style.height = `${p.h}px`;
-      gloveBlur.update(x, y);
+      gloveBlur.update(x, y, 0, sx);
       if (!ptr.fine && now > touchUntil && spoonT < 0) { ptr.inside = false; gloveEl.classList.remove("on"); mode = "open"; }
     } else gloveBlur.reset();
 
@@ -308,23 +338,16 @@ export async function initKitchen(stage, pour) {
     drawBack(dt);
     drawFront(dt, now);
 
-    const busy = ptr.inside || bits.length || dust.length || ripples.length || clouds.length || splats.length || level > 0.02 || land;
+    const busy = ptr.inside || drips.length || Math.abs(bob.v) > 0.5 || bits.length || dust.length || ripples.length || clouds.length || splats.length || level > 0.02 || land;
     if (busy && visible) raf = requestAnimationFrame(frame);
   }
 
   function drawBack(dt) {
     const c = back; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-    const b = g.bowl;
+    const b = g.bowl, s = surface();
     c.drawImage(bowlImg, b.x, b.y, b.w, b.h);
-    // powder waiting on the dry noodles
-    for (const s of sunk) {
-      if (s.img) { c.save(); c.translate(s.x, s.y); c.rotate(s.a); c.drawImage(P[s.img], -s.size / 2, -s.size / 2, s.size, s.size * 0.8); c.restore(); }
-      else { c.fillStyle = `rgb(${POWDER})`; c.fillRect(s.x, s.y, s.size, s.size); }
-    }
-    // powder falling inside the bowl, behind the front wall
-    drawBits(c, bits.filter(x => x.inBowl));
-    if (level > 0.01) {
-      const s = surface();
+    const water = level > 0.01;
+    if (water) {
       c.save();
       c.beginPath(); c.ellipse(g.open.x, g.open.y, g.open.rx, g.open.ry, 0, 0, 6.2832); c.clip();
       c.beginPath(); c.ellipse(s.x, s.y, s.rx, s.ry, 0, 0, 6.2832); c.clip();
@@ -357,6 +380,40 @@ export async function initKitchen(stage, pour) {
         c.beginPath(); c.ellipse(r.x, s.y, rr, rr * s.ry / s.rx, 0, 0, 6.2832); c.stroke();
       }
       c.restore();
+    } else ripples = [];
+
+    // the noodle block sits in the water: drawn over the surface, so the water pools around it;
+    // darker where it's wet, and tinted with the water below its waterline
+    const bw = BLOCK.w * b.s, bh = BLOCK.h * b.s, bx = b.x + BLOCK.x * b.s, by = blockY() + BLOCK.y * b.s;
+    const bc = blockC, pw = Math.ceil(bw * dpr), ph = Math.ceil(bh * dpr);
+    if (bc.canvas.width !== pw || bc.canvas.height !== ph) { bc.canvas.width = pw; bc.canvas.height = ph; }
+    bc.globalCompositeOperation = "source-over"; bc.clearRect(0, 0, pw, ph);
+    bc.drawImage(blockImg, 0, 0, pw, ph);
+    bc.globalCompositeOperation = "source-atop";
+    if (wet > 0) { bc.fillStyle = `rgba(150,110,50,${(0.2 * wet).toFixed(3)})`; bc.fillRect(0, 0, pw, ph); }
+    if (water) {
+      const wl = (s.y + s.ry * 0.25 - by) * dpr;                 // the waterline across the block's near face
+      if (wl < ph) {
+        bc.fillStyle = brothRGBA(clamp(level * 6) * 1.15); bc.fillRect(0, Math.max(0, wl), pw, ph);
+        bc.fillStyle = "rgba(255,255,255,0.55)"; bc.fillRect(0, wl - 1 * dpr, pw, Math.max(1, 1.4 * K * dpr));
+      }
+    }
+    bc.globalCompositeOperation = "source-over";
+    c.drawImage(bc.canvas, bx, by, bw, bh);
+    // powder waiting on the dry noodles (rides along with the block)
+    const oy = blockY();
+    for (const p of sunk) {
+      if (p.img) { c.save(); c.translate(p.x, p.y + oy); c.rotate(p.a); c.drawImage(P[p.img], -p.size / 2, -p.size / 2, p.size, p.size * 0.8); c.restore(); }
+      else { c.fillStyle = `rgb(${POWDER})`; c.fillRect(p.x, p.y + oy, p.size, p.size); }
+    }
+    // powder falling inside the bowl, behind the front wall
+    drawBits(c, bits.filter(x => x.inBowl));
+    // splash drops off the noodles and the water
+    for (const d of drips) {
+      c.fillStyle = "rgba(122,143,154,0.45)"; c.beginPath(); c.ellipse(d.x, d.y, d.r * 1.15, d.r * 1.5, 0, 0, 6.2832); c.fill();
+      c.fillStyle = "rgba(255,255,255,0.9)"; c.beginPath(); c.arc(d.x - d.r * 0.25, d.y - d.r * 0.3, d.r * 0.55, 0, 6.2832); c.fill();
+    }
+    if (water) {
       // the waterline on the bowl's inner wall
       c.save();
       c.beginPath(); c.ellipse(g.open.x, g.open.y, g.open.rx, g.open.ry, 0, 0, 6.2832); c.clip();
@@ -365,7 +422,7 @@ export async function initKitchen(stage, pour) {
       c.strokeStyle = "rgba(90,80,70,0.18)"; c.lineWidth = Math.max(1, 1 * K);
       c.beginPath(); c.ellipse(s.x, s.y + 1.5 * K, s.rx, s.ry, 0, Math.PI, 2 * Math.PI); c.stroke();
       c.restore();
-    } else ripples = [];
+    }
   }
 
   function drawBits(c, list) {

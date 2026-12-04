@@ -452,7 +452,7 @@ let glove = null, gloveBlur = null, showGlove = () => {};
 {
   gloveEl.innerHTML = POSES.map(p => `<img src="sprites/glove-${p}.webp" alt="" data-pose="${p}">`).join("");
   glove = [...gloveEl.children];
-  gloveBlur = streak(gloveEl, { fill: true });            // motion blur along its travel
+  gloveBlur = streak(gloveEl, { fill: true, strength: 0.5 });   // motion blur along its travel (half strength)
   showGlove = e => { pointer.x = e.clientX; pointer.y = e.clientY; gx = e.clientX; gy = e.clientY; pointer.inside = true; hero.classList.add("glove-on"); gloveEl.classList.add("on"); };
   hero.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") showGlove(e); });
   const hideGlove = () => { if (grabbed) return; pointer.inside = false; hero.classList.remove("glove-on"); gloveEl.classList.remove("on"); };

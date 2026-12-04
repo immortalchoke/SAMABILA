@@ -43,7 +43,8 @@ export function velocity(rate = 25) {
 }
 
 // el: the moving element. fill: true when its content is absolutely positioned to fill it.
-export function streak(el, { fill = false } = {}) {
+// strength: scales the blur (the gloves use half, so the cursor stays readable).
+export function streak(el, { fill = false, strength = 1 } = {}) {
   const f = makeFilter(), outer = document.createElement("div"), inner = document.createElement("div");
   const box = fill ? "position:absolute;inset:0;" : "position:relative;display:block;";
   outer.style.cssText = inner.style.cssText = box + "transform-origin:50% 50%;";
@@ -55,7 +56,7 @@ export function streak(el, { fill = false } = {}) {
     // x, y: screen position; rot: the element's own rotation in degrees; sx: -1 when it's mirrored
     update(x, y, rot = 0, sx = 1) {
       v.push(x, y);
-      const b = blurFor(Math.hypot(v.vx, v.vy));
+      const b = blurFor(Math.hypot(v.vx, v.vy)) * strength;
       if (b < 0.3) return off();
       // the direction of travel, in the element's own (rotated, maybe mirrored) coordinates
       const r = -rot * Math.PI / 180, ux = v.vx * sx, uy = v.vy;

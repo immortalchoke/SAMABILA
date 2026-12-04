@@ -67,6 +67,13 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, floorY, rx, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
 
+  let scratch = null;
+  function scratchFor(S) {
+    const px = Math.ceil(S * dpr);
+    if (!scratch) scratch = document.createElement("canvas").getContext("2d");
+    if (scratch.canvas.width < px || scratch.canvas.height < px) { scratch.canvas.width = scratch.canvas.height = Math.max(px, 256); }
+    return scratch;
+  }
   // Motion blur: each body's on-screen speed (from its position each frame, so tweened flights
   // count too) sets a short fading trail of copies behind it, as long as the DOM blur would be.
   let lastT = 0;
@@ -108,18 +115,28 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
           ctx.scale(1 - Math.min(turns, 1 - turns) * 0.2, 1);                                                      // narrows between views, like a turn
         }
       };
-      // motion trail: faint copies behind it along its travel, about 2.5x the blur radius long
+      // motion blur: a fast body is drawn several times along its path into a scratch canvas,
+      // averaged (each copy at 1/(k+1) over the ones before), then placed as one smeared image
       const sp = Math.hypot(b._vx || 0, b._vy || 0), L = blurFor(sp) * 2.5;
       if (L > 1.5) {
-        const n = Math.min(5, Math.ceil(L / 4)), ux = b._vx / sp, uy = b._vy / sp;
-        for (let i = n; i >= 1; i--) {
-          const d = L * i / n;
-          ctx.save();
-          ctx.globalAlpha = (b.alpha ?? 1) * 0.32 * (1 - i / (n + 1));
-          ctx.translate(b.x - ux * d, b.y - uy * d); pose();
-          ctx.drawImage(im, -w / 2, -h / 2, w, h);
-          ctx.restore();
+        const ux = b._vx / sp, uy = b._vy / sp, n = Math.min(9, Math.ceil(L / 3) + 2);
+        const S = Math.ceil(Math.hypot(w, h) * 1.1 + L + 6), sc = scratchFor(S);
+        sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, sc.canvas.width, sc.canvas.height);
+        for (let k = 0; k < n; k++) {
+          const t = (k / (n - 1) - 0.5) * L;
+          sc.globalAlpha = 1 / (k + 1);
+          sc.setTransform(dpr, 0, 0, dpr, (S / 2 + ux * t) * dpr, (S / 2 + uy * t) * dpr);
+          const c = ctx; ctx = sc; pose(); ctx = c;
+          sc.drawImage(im, -w / 2, -h / 2, w, h);
         }
+        ctx.save();
+        ctx.globalAlpha = b.alpha ?? 1;
+        if (b.kind !== "seed" && b.kind !== "shred") {
+          ctx.shadowColor = "rgba(35, 31, 32, 0.2)"; ctx.shadowBlur = 10 * dpr; ctx.shadowOffsetX = 3 * dpr; ctx.shadowOffsetY = 6 * dpr;
+        }
+        ctx.drawImage(sc.canvas, 0, 0, S * dpr, S * dpr, b.x - S / 2, b.y - S / 2, S, S);
+        ctx.restore();
+        continue;
       }
       ctx.save();
       ctx.globalAlpha = b.alpha ?? 1;
