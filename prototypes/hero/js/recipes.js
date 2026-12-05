@@ -4,7 +4,7 @@
 // search and filters are kept in the page address (?q=&made=&type=), so a filtered view can be
 // shared or bookmarked, and #<recipe id> links to a single recipe.
 import { RECIPES } from "./recipes-data.js";
-import { icon, itemIcon, unitIcon } from "./icons.js";
+import { icon, itemIcon } from "./icons.js";
 
 // SAMABILA products: name, and packet color (used for the photo placeholders)
 const PRODUCTS = {
@@ -44,7 +44,7 @@ list.innerHTML = RECIPES.map(r => {
       <div class="rc-ing">
         <h3>Ingredients</h3>
         <ul>${r.ingredients.map(([a, i]) => `<li>
-          <span class="amt">${icon(unitIcon(a)) || '<i class="ic-gap"></i>'}${esc(a)}</span>
+          <span class="amt">${esc(a)}</span>
           <span>${icon(itemIcon(i)) || '<i class="ic-gap"></i>'}<span data-hl>${esc(i)}</span></span></li>`).join("")}</ul>
         <p class="rc-uses"><span>Made with</span>${r.products.map(p => `<a href="index.html#product-${p}">${PRODUCTS[p].name}</a>`).join(", ")}</p>
       </div>
