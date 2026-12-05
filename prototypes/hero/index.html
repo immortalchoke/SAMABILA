@@ -11,7 +11,7 @@
   html, body { overflow-x: clip; }
   /* the thick black outline around white display type: the letters' shapes copied in a ring of
      offsets, not a text stroke (a thick stroke folds over itself in small holes like the eye of an
-     "e" and leaves gaps; solid copies fill them). Used on the shop heading. */
+     "e" and leaves gaps; solid copies fill them). Not in use right now; kept as a token. */
   :root { --outline: 0.100em 0.000em 0 var(--ink), 0.099em 0.016em 0 var(--ink), 0.095em 0.031em 0 var(--ink), 0.089em 0.045em 0 var(--ink), 0.081em 0.059em 0 var(--ink), 0.071em 0.071em 0 var(--ink), 0.059em 0.081em 0 var(--ink), 0.045em 0.089em 0 var(--ink), 0.031em 0.095em 0 var(--ink), 0.016em 0.099em 0 var(--ink), 0.000em 0.100em 0 var(--ink), -0.016em 0.099em 0 var(--ink), -0.031em 0.095em 0 var(--ink), -0.045em 0.089em 0 var(--ink), -0.059em 0.081em 0 var(--ink), -0.071em 0.071em 0 var(--ink), -0.081em 0.059em 0 var(--ink), -0.089em 0.045em 0 var(--ink), -0.095em 0.031em 0 var(--ink), -0.099em 0.016em 0 var(--ink), -0.100em 0.000em 0 var(--ink), -0.099em -0.016em 0 var(--ink), -0.095em -0.031em 0 var(--ink), -0.089em -0.045em 0 var(--ink), -0.081em -0.059em 0 var(--ink), -0.071em -0.071em 0 var(--ink), -0.059em -0.081em 0 var(--ink), -0.045em -0.089em 0 var(--ink), -0.031em -0.095em 0 var(--ink), -0.016em -0.099em 0 var(--ink), -0.000em -0.100em 0 var(--ink), 0.016em -0.099em 0 var(--ink), 0.031em -0.095em 0 var(--ink), 0.045em -0.089em 0 var(--ink), 0.059em -0.081em 0 var(--ink), 0.071em -0.071em 0 var(--ink), 0.081em -0.059em 0 var(--ink), 0.089em -0.045em 0 var(--ink), 0.095em -0.031em 0 var(--ink), 0.099em -0.016em 0 var(--ink), 0.069em 0.011em 0 var(--ink), 0.062em 0.032em 0 var(--ink), 0.049em 0.049em 0 var(--ink), 0.032em 0.062em 0 var(--ink), 0.011em 0.069em 0 var(--ink), -0.011em 0.069em 0 var(--ink), -0.032em 0.062em 0 var(--ink), -0.049em 0.049em 0 var(--ink), -0.062em 0.032em 0 var(--ink), -0.069em 0.011em 0 var(--ink), -0.069em -0.011em 0 var(--ink), -0.062em -0.032em 0 var(--ink), -0.049em -0.049em 0 var(--ink), -0.032em -0.062em 0 var(--ink), -0.011em -0.069em 0 var(--ink), 0.011em -0.069em 0 var(--ink), 0.032em -0.062em 0 var(--ink), 0.049em -0.049em 0 var(--ink), 0.062em -0.032em 0 var(--ink), 0.069em -0.011em 0 var(--ink); }
   @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
   @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
@@ -208,7 +208,7 @@
      tipped back and leaning outward, then settle. */
   .shop { position: relative; overflow-x: clip; padding: clamp(64px, 9vw, 128px) clamp(20px, 6vw, 112px) clamp(64px, 8vw, 112px); background: var(--white); color: var(--ink); }
   .s-head { text-align: center; margin: 0 auto clamp(32px, 5vw, 64px); }
-  .s-head h2 { margin: 0; font-size: clamp(48px, 34px + 4.2vw, 112px); line-height: 1; font-weight: 600; color: var(--white); text-shadow: var(--outline); }
+  .s-head h2 { margin: 0; font-size: clamp(48px, 34px + 4.2vw, 112px); line-height: 1; font-weight: 600; color: var(--ink); }
   .s-head p { margin: var(--space-m) auto 0; max-width: 32rem; font-size: var(--hero-lead); line-height: var(--leading-body); }
   /* plenty of air: each product floats on its own */
   .s-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(96px, 10vw, 160px) clamp(56px, 7vw, 120px); max-width: 1320px; margin: 0 auto; }

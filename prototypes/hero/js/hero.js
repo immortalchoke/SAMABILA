@@ -24,7 +24,7 @@ export const FLAVORS = [
     ingredients: { "star-anise": 2, cilantro: 1, lime: 1 }, rim: 0.3516 },
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
   // blocks are the regular golden ones until multigrain blocks are generated).
-  { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles, ready in 6 minutes.", badges: [], color: "#B4A178", light: true,   // no badges: vegan / gluten free unconfirmed for this one
+  { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles, ready in 6 minutes.", badges: ["vegan", "gluten-free"], color: "#B4A178", light: true,
     ingredients: { ramen: 4 }, rim: 0.45, block: true, steam: false, alt: "Stack of dried ramen blocks" },
 ];
 // Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
