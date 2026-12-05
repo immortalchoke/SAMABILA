@@ -6,6 +6,7 @@ import { createRing } from "./ring.js";
 import { createSteam } from "./steam.js";
 import { initValues } from "./values.js";
 import { streak } from "./motionblur.js";
+import { badgeHTML, wireBadges } from "./badges.js";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -237,42 +238,15 @@ function fitTitle() {
 addEventListener("resize", fitTitle);
 new ResizeObserver(fitTitle).observe(document.querySelector(".copy"));
 
-// ---------- diet badges ----------
-// Each badge is a button. Hover, focus or tap it and a rounded card grows out of it to the right
-// (the icon stays put), showing a short title and description; it shrinks back when you leave.
-const BADGES = {
-  vegan: { title: "Vegan", text: "Plant-based all the way: no meat, fish, egg or dairy." },
-  "gluten-free": { title: "Gluten free", text: "Made without wheat or other gluten ingredients." },
-};
+// ---------- diet badges (shared with the shop: js/badges.js) ----------
 const badgeRow = document.getElementById("badges");
 let shownBadges = null;
 function renderBadges(list) {
   if (shownBadges === list.join()) return;          // same badges: keep any open card as it is
   shownBadges = list.join();
-  badgeRow.innerHTML = list.map(id => `
-    <button class="badge" type="button" aria-expanded="false" aria-label="${BADGES[id].title}">
-      <span class="badge-card"><span class="badge-text"><b>${BADGES[id].title}</b>${BADGES[id].text}</span></span>
-      <img src="icons/${id}.svg" alt="">
-    </button>`).join("");
+  badgeRow.innerHTML = badgeHTML(list);
 }
-function openBadge(btn, open) {
-  for (const b of badgeRow.querySelectorAll(".badge")) {
-    const on = b === btn && open, card = b.querySelector(".badge-card");
-    if (on === (b.getAttribute("aria-expanded") === "true")) continue;
-    b.setAttribute("aria-expanded", on);
-    card.style.height = on ? `${b.querySelector(".badge-text").scrollHeight}px` : "";
-  }
-}
-badgeRow.addEventListener("pointerover", e => { const b = e.target.closest(".badge"); if (b && e.pointerType === "mouse") openBadge(b, true); });
-badgeRow.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") openBadge(null, false); });
-badgeRow.addEventListener("click", e => {
-  const b = e.target.closest(".badge"); if (!b) return;
-  openBadge(b, b.getAttribute("aria-expanded") !== "true");
-});
-// keyboard focus opens it; a tap's focus doesn't (the tap's click toggles it instead)
-badgeRow.addEventListener("focusin", e => { const b = e.target.closest(".badge"); if (b && b.matches(":focus-visible")) openBadge(b, true); });
-badgeRow.addEventListener("focusout", e => { if (!badgeRow.contains(e.relatedTarget)) openBadge(null, false); });
-document.addEventListener("pointerdown", e => { if (!badgeRow.contains(e.target)) openBadge(null, false); });
+const openBadge = wireBadges(badgeRow);
 
 function applyCopy(f) {
   document.getElementById("flavorName").textContent = f.name;

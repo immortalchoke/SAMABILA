@@ -14,6 +14,7 @@
 
 import { FLAVORS } from "./hero.js";
 import { mountPouch } from "./pouch3d.js";
+import { badgeHTML, wireBadges } from "./badges.js";
 
 // The products, from samabila.com's Shopify store (checked Dec 4, 2026): each one's Shopify
 // variant id (used to send the bag to checkout), price and stock. The label says what it is; the
@@ -117,7 +118,7 @@ export function initShop(root) {
         <span class="s-chip">${esc(p.label)}</span>
         <div class="s-title"><h3>${esc(p.name)}</h3><span class="s-price" data-price>$${p.price.toFixed(2)}</span></div>
         <p class="s-note">${esc(p.note)}</p>
-        ${badges.length ? `<p class="s-badges">${badges.map(b => `<img src="icons/${b}.svg" alt="${b === "vegan" ? "Vegan" : "Gluten free"}" title="${b === "vegan" ? "Vegan" : "Gluten free"}">`).join("")}</p>` : ""}
+        ${badges.length ? `<div class="badges s-badges">${badgeHTML(badges)}</div>` : ""}
         <div class="s-buy">
           ${p.soldOut ? "" : `<div class="s-qty" role="group" aria-label="${esc(p.name)} quantity">
             <button type="button" data-step="-1" aria-label="One fewer">−</button><output aria-live="polite">1</output><button type="button" data-step="1" aria-label="One more">+</button>
@@ -127,6 +128,7 @@ export function initShop(root) {
       </div>
     </article>`;
   }).join("");
+  grid.querySelectorAll(".s-badges").forEach(wireBadges);   // the same expanding badges as the hero
   grid.querySelectorAll(".s-item").forEach(card => {
     const out = card.querySelector("output");
     card.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
