@@ -171,14 +171,14 @@ export function initShop(root) {
     const id = e.currentTarget.dataset.flavor, card = id && document.getElementById(`shop-${id}`);
     if (!card) return;
     e.preventDefault();
-    // fit the whole product (its pouch, which floats a little above it, through the Add row) in
-    // the space under the nav: measured from layout, so its entrance animation doesn't throw it off
+    // the top of the pouch lands just under the nav, so as much of the description and the Add
+    // row as fits shows below it. Measured from layout, so its entrance animation doesn't throw it
+    // off; the pouch's top edge sits about 8% down its art box (6% leaves room for its float).
     let top = 0;
     for (let el = card; el; el = el.offsetParent) top += el.offsetTop;
-    const art = card.querySelector(".s-art"), from = top - art.offsetHeight * 0.14, to = top + card.offsetHeight + 16;
-    const navBottom = document.querySelector(".tn-dragon-link").getBoundingClientRect().bottom + 12;
-    const room = innerHeight - navBottom, h = to - from;
-    glideTo(h <= room ? from - navBottom - (room - h) / 2 : from - navBottom);
+    const art = card.querySelector(".s-art"), pouchTop = top + art.offsetHeight * 0.06;
+    const navBottom = document.querySelector(".tn-dragon-link").getBoundingClientRect().bottom + 8;
+    glideTo(pouchTop - navBottom);
     card.classList.remove("ping"); void card.offsetWidth; card.classList.add("ping");
   });
 
