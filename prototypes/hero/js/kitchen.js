@@ -14,7 +14,7 @@
 //
 // The powder: clumps and fine grains fall from the spoon tip. In the bowl they sink and dissolve,
 // turning the water to broth (or wait on the dry noodles until water arrives). Anything that
-// misses slides off the bowl or the pot, puffs dust where it lands and piles up on the floor;
+// misses glance off the bowl's rim, puffs dust where it lands and piles up on the floor;
 // nearby piles merge into bigger ones (capped). It all resets when the section leaves the screen.
 
 import { streak } from "./motionblur.js";
@@ -86,7 +86,7 @@ export async function initKitchen(stage, pour) {
     const d = x.getImageData(0, 0, w, h).data;
     return { w, h, at(u, v) { const i = Math.floor(v * h) * w + Math.floor(u * w); return u >= 0 && u < 1 && v >= 0 && v < 1 ? d[i * 4 + 3] : 0; } };
   };
-  const potMask = maskOf(potImg, 240), wallMask = maskOf(bowlFront, 275);
+  const wallMask = maskOf(bowlFront, 275);
 
   // ---------- glove poses ----------
   // Each pose: an image, its size in CSS px, and the point that sits on the pointer.
@@ -219,9 +219,7 @@ export async function initKitchen(stage, pour) {
           b.vx = (b.x < g.bowl.x + g.bowl.w / 2 ? -1 : 1) * rand(60, 140) * K; b.vy *= -0.15;
           b.x += Math.sign(b.vx) * 2;
         }
-        // the pot: slide off its right side
-        const pu = (b.x - g.pot.x) / g.pot.w, pv = (b.y - g.pot.y) / g.pot.h;
-        if (potMask.at(pu, pv) > 120) { b.vx = rand(40, 120) * K; b.vy *= 0.3; b.x += 2; }
+        // (the pot stands behind the powder's plane, so powder falls past it to the floor)
         // the floor: a little dust, then it joins a pile
         if (b.y >= g.floor) {
           b.dead = true;
