@@ -423,8 +423,8 @@
   .find-ar { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
              transition: translate .35s cubic-bezier(.3, 1.4, .5, 1); }
   /* Online: rows divided by ink rules */
-  .find-online { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
-  .online { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 10px 4px; border-bottom: 2px solid var(--ink);
+  .find-online { list-style: none; padding: 0; margin: 0; }
+  .online { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 6px 0;
             color: var(--ink); text-decoration: none; font-weight: 600; font-size: 18px; }
   .online-logo { display: grid; place-items: center; width: 64px; height: 44px; flex: none; }
   .online-logo img { max-width: 100%; max-height: 44px; width: auto; height: auto; }
@@ -436,9 +436,11 @@
   .find-note strong { font-weight: 600; }
   .find-note a { color: inherit; font-weight: 600; text-decoration: none; }
   /* Stores: horizontal cards, logo box on the left */
-  .find-stores { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
-  .store { display: grid; grid-template-columns: clamp(112px, 12vw, 168px) 1fr; background: #fff; border: 2px solid var(--ink); border-radius: 22px; overflow: hidden; }
-  .store-logo { display: grid; place-items: center; padding: 20px 8px 20px 20px; min-height: 148px; }
+  .find-stores { list-style: none; padding: 0; margin: 0; }
+  .store { display: grid; grid-template-columns: clamp(112px, 12vw, 168px) 1fr; padding: 24px 0; }
+  .store + .store { border-top: 2px solid var(--ink); }   /* rules only between stores, none above the first or below the last */
+  .store:first-child { padding-top: 4px; }
+  .store-logo { display: grid; place-items: center; padding: 0 8px 0 0; min-height: 112px; }
   .store-logo img { max-width: 100%; max-height: 96px; width: auto; height: auto; }
   .store-type { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; line-height: 1.05; text-align: center; }
   .store-info { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 20px clamp(18px, 2.4vw, 28px); }
@@ -454,7 +456,7 @@
     .cta.find-ask { align-self: flex-start; }
     .find-main { order: 1; margin-top: 48px; }
   }
-  @media (max-width: 480px) { .store { grid-template-columns: 96px 1fr; } .store-logo { min-height: 124px; padding: 12px; } }
+  @media (max-width: 480px) { .store { grid-template-columns: 96px 1fr; } .store-logo { min-height: 96px; } }
   @media (prefers-reduced-motion: reduce) { .find-ar { transition: none; } }
   /* ---------- FAQ, contact, footer ---------- */
   .sec-head { text-align: center; margin: 0 auto clamp(32px, 5vw, 56px); }
