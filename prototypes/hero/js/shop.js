@@ -340,15 +340,17 @@ export function initShop(root) {
       ${recipes.length ? `<section class="pd-recipes" aria-labelledby="pd-rc-title">
         <div class="pd-sec-head">
           <h3 id="pd-rc-title">Recipes</h3>
-          ${recipes.length > 3 ? `<a class="pd-all" href="recipes.html?made=${p.id}">All ${recipes.length} ${esc(p.name)} recipes</a>` : ""}
+          <div class="pd-rc-arrows" hidden>
+            <button type="button" data-rc="-1" aria-label="Previous recipes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+            <button type="button" data-rc="1" aria-label="More recipes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+          </div>
         </div>
-        <ul class="pd-rc-list">${recipes.slice(0, 3).map(r => `
+        <ul class="pd-rc-list">${recipes.map(r => `
           <li><a class="pd-rc" href="recipes.html#${r.id}">
             <span class="pd-rc-photo" style="--c:${recipeColor(r)}">${r.photo ? `<img class="photo" src="${esc(r.photo)}" alt="">` : `<img src="recipes/placeholder.svg" alt="">`}</span>
             <span class="pd-rc-body">
               <strong>${esc(r.title)}</strong>
               <span class="pd-rc-meta">${r.minutes} min · ${esc(r.type)}</span>
-              <span class="pd-rc-blurb">${esc(r.blurb)}</span>
             </span>
           </a></li>`).join("")}
         </ul>
@@ -374,6 +376,22 @@ export function initShop(root) {
         <button type="button" data-go="${prev.id}"><small>Previous</small><strong>${esc(prev.name)}</strong></button>
         <button type="button" data-go="${next.id}"><small>Next</small><strong>${esc(next.name)}</strong></button>
       </nav>`;
+    // the recipes row scrolls sideways; arrows show when it's wider than the sheet
+    const row = tail.querySelector(".pd-rc-list"), arrows = tail.querySelector(".pd-rc-arrows");
+    if (row) {
+      const sync = () => {
+        const over = row.scrollWidth > row.clientWidth + 4;
+        arrows.hidden = !over;
+        arrows.querySelector('[data-rc="-1"]').disabled = row.scrollLeft < 4;
+        arrows.querySelector('[data-rc="1"]').disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 4;
+      };
+      arrows.addEventListener("click", e => {
+        const b = e.target.closest("[data-rc]"); if (!b) return;
+        row.scrollBy({ left: +b.dataset.rc * row.clientWidth * 0.8, behavior: still ? "auto" : "smooth" });
+      });
+      row.addEventListener("scroll", sync, { passive: true });
+      requestAnimationFrame(sync);
+    }
     if (d.reviews) showReviews(p.id, 1, false);
     watchStars(info); watchStars(tail);
     info.querySelector("[data-to-reviews]")?.addEventListener("click", e => {

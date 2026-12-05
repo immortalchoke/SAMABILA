@@ -145,19 +145,58 @@ function highlight(words) {
   for (const { el, text } of hlEls) el.innerHTML = re ? esc(text).replace(re, "<mark>$1</mark>") : esc(text);
 }
 
-function apply(push) {
+// ---------- moving between results ----------
+// Cards that no longer match blur and fade out; the ones that stay then slide from where they were
+// to where they now sit; new matches blur in one after another. (Reduced motion: they just swap.)
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const EASE = "cubic-bezier(.2, .8, .3, 1)";
+let turn = 0;
+async function transition(next, animate) {
+  const t = ++turn, els = cards.map(c => c.el);
+  if (!animate || still) {
+    els.forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.hidden = !next.has(el); });
+    empty.hidden = next.size > 0;
+    return;
+  }
+  const leaving = els.filter(el => !el.hidden && !next.has(el));
+  const entering = els.filter(el => el.hidden && next.has(el));
+  // 1. out
+  leaving.forEach(el => el.animate([{ opacity: 0, filter: "blur(6px)", transform: "translateY(-10px) scale(.985)" }],
+    { duration: 180, easing: "ease-in", fill: "forwards" }));
+  if (leaving.length) await new Promise(r => setTimeout(r, 180));
+  if (t !== turn) return;                                   // a newer search took over
+  // 2. slide the cards that stay (measure, change the layout, then animate from the old spot)
+  const staying = els.filter(el => !el.hidden && next.has(el));
+  const before = new Map(staying.map(el => [el, el.getBoundingClientRect().top]));
+  leaving.forEach(el => { el.hidden = true; el.getAnimations().forEach(a => a.cancel()); });
+  entering.forEach(el => { el.hidden = false; });
+  staying.forEach(el => {
+    el.getAnimations().forEach(a => a.cancel());
+    const dy = before.get(el) - el.getBoundingClientRect().top;
+    if (Math.abs(dy) > 1) el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 520, easing: EASE });
+  });
+  // 3. in
+  entering.forEach((el, i) => el.animate([{ opacity: 0, filter: "blur(8px)", transform: "translateY(18px)" }, { opacity: 1, filter: "blur(0)", transform: "none" }],
+    { duration: 440, delay: 60 + i * 70, easing: EASE, fill: "backwards" }));
+  const wasEmpty = !empty.hidden;
+  empty.hidden = next.size > 0;
+  if (!empty.hidden && !wasEmpty) empty.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: EASE });
+}
+
+function apply(push, animate = push) {
   const words = state.q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
-  let shown = 0;
+  const next = new Set();
   for (const { r, el, text } of cards) {
     const ok = (!state.made || r.products.includes(state.made)) && (!state.type || r.type === state.type) && words.every(w => text.includes(w));
-    el.hidden = !ok; if (ok) shown++;
+    if (ok) next.add(el);
   }
+  const shown = next.size;
+  transition(next, animate);
   highlight(words);
   made.value = state.made; type.value = state.type;
   made.dd.refresh(); type.dd.refresh();
   reset.hidden = !state.q;   // Clear, inside the search box, shows once there is something to clear
   count.textContent = shown === RECIPES.length ? `${shown} recipes` : `${shown} of ${RECIPES.length} recipes`;
-  empty.hidden = shown > 0;
   if (push) {   // keep the view in the address, without adding a history step per keystroke
     const p = new URLSearchParams();
     for (const k of ["q", "made", "type"]) if (state[k]) p.set(k, state[k]);
@@ -165,7 +204,9 @@ function apply(push) {
   }
 }
 
-query.addEventListener("input", () => { state.q = query.value.trim(); apply(true); });
+// typing waits for a short pause before the results move, so they don't restart on every key
+let typing = 0;
+query.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => { state.q = query.value.trim(); apply(true); }, 140); });
 // the empty state's button clears everything; Clear in the search box clears just the search
 document.getElementById("rpClear").addEventListener("click", () => { state.q = state.made = state.type = ""; query.value = ""; apply(true); query.focus(); });
 reset.addEventListener("click", () => { state.q = ""; query.value = ""; apply(true); query.focus(); });

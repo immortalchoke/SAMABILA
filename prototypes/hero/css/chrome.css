@@ -105,15 +105,15 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
 
 /* ---------- hover underlines: every text link draws its underline in from the left (wrapped text too, line by line).
    Add a selector to both lists below to give another link the same effect. --u sets the line's thickness. ---------- */
-.ft a, .pd-back, .pd-nav button strong, .s-info h3 a, .pd-rating span, .ct-mail strong, .rc-head h2 a, .pd-all, .pd-rc-body strong {
+.ft a, .pd-back, .pd-nav button strong, .s-info h3 a, .pd-rating span, .ct-mail strong, .rc-head h2 a, .pd-all, .pd-rc-body strong, .store-dir {
   text-decoration: none; padding-bottom: .08em;
   background: linear-gradient(currentColor, currentColor) left 100% / 0 var(--u, 2px) no-repeat;
   transition: background-size .35s cubic-bezier(.3, .8, .3, 1);
 }
 .ft a:hover, .ft a:focus-visible, .pd-back:hover, .pd-nav button:hover strong, .s-info h3 a:hover, .pd-rating:hover span,
-.ct-mail:hover strong, .rc-head h2 a:hover, .pd-all:hover, .pd-rc:hover .pd-rc-body strong { background-size: 100% var(--u, 2px); }
+.ct-mail:hover strong, .rc-head h2 a:hover, .pd-all:hover, .pd-rc:hover .pd-rc-body strong, .store-dir:hover { background-size: 100% var(--u, 2px); }
 .rc-head h2 a { --u: 3px; }
-@media (prefers-reduced-motion: reduce) { .ft a, .pd-back, .pd-nav button strong, .s-info h3 a, .pd-rating span, .ct-mail strong, .rc-head h2 a, .pd-all, .pd-rc-body strong { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ft a, .pd-back, .pd-nav button strong, .s-info h3 a, .pd-rating span, .ct-mail strong, .rc-head h2 a, .pd-all, .pd-rc-body strong, .store-dir { transition: none; } }
 
 /* ---------- dropdowns (js/dropdown.js): a pill button and a list that drops open under it ---------- */
 .dd { position: relative; }

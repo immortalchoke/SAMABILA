@@ -329,22 +329,30 @@
   .st .st-on { fill: var(--ink); }
   .pd-rev-list .pd-stars { --sz: 16px; }
   /* recipes that use this product */
-  .pd-recipes { margin-top: clamp(64px, 8vw, 112px); padding-top: clamp(40px, 5vw, 64px); border-top: 2px solid var(--ink); }
-  .pd-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .pd-recipes { margin-top: clamp(56px, 7vw, 96px); padding-top: clamp(32px, 4vw, 48px); border-top: 2px solid var(--ink); }
+  .pd-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
   .pd-sec-head h3 { margin: 0; font-size: clamp(32px, 3vw, 44px); font-weight: 600; line-height: 1; }
   .pd-all { color: inherit; font-weight: 600; font-size: 15px; text-decoration: none; }
-  .pd-rc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  .pd-rc { display: flex; flex-direction: column; height: 100%; border: 2px solid var(--ink); border-radius: 20px; overflow: hidden; background: #fff; color: inherit;
+  /* a sideways-scrolling row of small recipe cards */
+  .pd-rc-list { list-style: none; margin: 0 -4px; padding: 4px 4px 14px; display: grid; grid-auto-flow: column; grid-auto-columns: 210px; gap: 12px;
+                overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 4px; scrollbar-width: thin; }
+  .pd-rc-list li { scroll-snap-align: start; }
+  .pd-rc { display: flex; flex-direction: column; height: 100%; border: 2px solid var(--ink); border-radius: 18px; overflow: hidden; background: #fff; color: inherit;
            text-decoration: none; transition: translate .3s cubic-bezier(.2, .8, .3, 1), box-shadow .3s; }
-  .pd-rc:hover { translate: 0 -4px; box-shadow: 0 14px 30px -14px rgba(35, 31, 32, .35); }
-  .pd-rc:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .pd-rc-photo { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--c); border-bottom: 2px solid var(--ink); }
-  .pd-rc-photo img { width: 34%; height: auto; }
+  .pd-rc:hover { translate: 0 -3px; box-shadow: 0 12px 24px -14px rgba(35, 31, 32, .35); }
+  .pd-rc:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .pd-rc-photo { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; background: var(--c); border-bottom: 2px solid var(--ink); }
+  .pd-rc-photo img { width: 38%; height: auto; }
   .pd-rc-photo img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .pd-rc-body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 20px; }
-  .pd-rc-body strong { align-self: flex-start; font-size: 20px; font-weight: 600; line-height: 1.2; text-transform: uppercase; }
-  .pd-rc-meta { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .6; }
-  .pd-rc-blurb { font-size: 15px; line-height: 1.45; }
+  .pd-rc-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+  .pd-rc-body strong { align-self: flex-start; font-size: 15px; font-weight: 600; line-height: 1.25; text-transform: uppercase; }
+  .pd-rc-meta { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .6; }
+  .pd-rc-arrows { display: flex; gap: 8px; }
+  .pd-rc-arrows[hidden] { display: none; }
+  .pd-rc-arrows button { width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; }
+  .pd-rc-arrows button:hover:not(:disabled) { background: var(--ink); color: var(--white); }
+  .pd-rc-arrows button:disabled { opacity: .3; cursor: default; }
+  .pd-rc-arrows svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .pd-recipes + .pd-reviews { margin-top: clamp(56px, 7vw, 96px); }
   @media (prefers-reduced-motion: reduce) { .pd-rc { transition: none; } .pd-rc:hover { translate: none; } }
   /* reviews */
@@ -400,6 +408,36 @@
   .in-cue svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   @keyframes in-bob { 50% { translate: -50% 6px; } }
   @media (prefers-reduced-motion: reduce) { .in-cue { animation: none; } }
+
+  /* ---------- Find us ---------- */
+  .find { padding: clamp(72px, 9vw, 128px) clamp(20px, 6vw, 112px); background: #F7F5F2; }
+  .find > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
+  .find-lead { margin: 14px 0 0; font-size: clamp(17px, 15px + .4vw, 20px); }
+  .find-h { margin-top: 0; margin-bottom: 16px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+  .find-grid { list-style: none; padding: 0; margin-top: 0; margin-bottom: clamp(40px, 5vw, 64px); display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .store { display: flex; flex-direction: column; background: #fff; border: 2px solid var(--ink); border-radius: 22px; overflow: hidden; }
+  .store-logo { display: grid; place-items: center; height: 168px; padding: 20px 28px; border-bottom: 2px solid var(--ink); }
+  .store-logo img { max-width: 100%; max-height: 112px; width: auto; height: auto; }
+  .store-type { font-size: 28px; font-weight: 600; line-height: 1.05; text-align: center; }
+  .store-info { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px 20px; }
+  .store-info strong { font-size: 20px; font-weight: 600; }
+  .store-info span { font-size: 15px; line-height: 1.4; opacity: .75; }
+  .store-dir { align-self: flex-start; margin-top: 10px; color: inherit; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .find-online { list-style: none; padding: 0; margin-top: 0; margin-bottom: clamp(48px, 6vw, 72px); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .online { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 22px; border: 2px solid var(--ink); border-radius: 99px; background: #fff;
+            color: var(--ink); text-decoration: none; font-weight: 600; transition: translate .3s cubic-bezier(.2, .8, .3, 1), box-shadow .3s; }
+  .online:hover { translate: 0 -3px; box-shadow: 0 12px 26px -14px rgba(35, 31, 32, .4); }
+  .online:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .online img { height: 40px; width: auto; }
+  .online img.online-mark { height: 22px; filter: brightness(0) saturate(100%) invert(10%) sepia(6%) saturate(600%) hue-rotate(300deg); }   /* the white wordmark, in ink */
+  .online span { font-size: 16px; }
+  .online .online-type { font-size: 22px; }
+  .online span + span { margin-left: auto; font-size: 13px; opacity: .6; }
+  .find-cta { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 48px; padding-top: 28px; border-top: 2px solid var(--ink); }
+  .find-cta strong { font-size: 20px; font-weight: 600; }
+  .find-cta p { margin: 6px 0 0; font-size: 16px; line-height: 1.55; }
+  .find-cta a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .online { transition: none; } .online:hover { translate: none; } }
   /* ---------- FAQ, contact, footer ---------- */
   .sec-head { text-align: center; margin: 0 auto clamp(32px, 5vw, 56px); }
   .sec-head h2, .ct-side h2 { margin: 0; font-size: clamp(48px, 34px + 4.2vw, 112px); line-height: 1; font-weight: 600; }
@@ -461,7 +499,7 @@
     <ul class="tn-links">
       <li class="text"><a href="#shop">Shop</a></li>
       <li class="text"><a href="recipes.html">Recipes</a></li>
-      <li class="text"><a href="#story">Our story</a></li>
+      <li class="text"><a href="#about">About</a></li>
       <li class="text"><a href="#find-us">Find us</a></li>
       <li class="text"><a href="https://play.samabila.com">Play</a></li>
       <li><button class="tn-icon" id="bagBtn" type="button" aria-label="Bag, 0 items" aria-controls="bag">
@@ -475,7 +513,7 @@
   </nav>
 </header>
 <div class="tn-panel" id="tnPanel" aria-label="Menu">
-  <a href="#shop">Shop</a><a href="recipes.html">Recipes</a><a href="#story">Our story</a><a href="#find-us">Find us</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="https://play.samabila.com">Play</a>
+  <a href="#shop">Shop</a><a href="recipes.html">Recipes</a><a href="#about">About</a><a href="#find-us">Find us</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="https://play.samabila.com">Play</a>
 </div>
 
 <span id="top"></span>
@@ -548,6 +586,49 @@
   </header>
   <div class="s-grid"></div>
 </section>
+<!-- Find us: SAMABILA's stockists, from samabila.com/pages/stores. Logos are the stores' own, from their websites
+     (The Ginger Rabbit has no site yet, so its name is set in type). Directions open Google Maps. -->
+<section class="find" id="find-us" aria-labelledby="find-title">
+  <header class="sec-head"><h2 id="find-title">Find us</h2><p class="find-lead">On the shelf at these shops, and online.</p></header>
+  <h3 class="find-h">In stores</h3>
+  <ul class="find-grid">
+    <li class="store">
+      <div class="store-logo"><img src="stores/berkeley-bowl.webp" alt="" width="320" height="320"></div>
+      <div class="store-info">
+        <strong>Berkeley Bowl West</strong>
+        <span>920 Heinz Ave, Berkeley, CA 94710</span>
+        <a class="store-dir" href="https://www.google.com/maps/search/?api=1&query=Berkeley%20Bowl%20West%2C%20920%20Heinz%20Ave%2C%20Berkeley%2C%20CA%2094710" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </li>
+    <li class="store">
+      <div class="store-logo"><span class="store-type">The Ginger Rabbit</span></div>
+      <div class="store-info">
+        <strong>The Ginger Rabbit</strong>
+        <span>56830 29 Palms Hwy, Yucca Valley, CA 92284</span>
+        <a class="store-dir" href="https://www.google.com/maps/search/?api=1&query=The%20Ginger%20Rabbit%2C%2056830%2029%20Palms%20Hwy%2C%20Yucca%20Valley%2C%20CA%2092284" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </li>
+    <li class="store">
+      <div class="store-logo"><img src="stores/tomi-mart.webp" alt="" width="432" height="119"></div>
+      <div class="store-info">
+        <strong>Tomi Mart</strong>
+        <span>1180 SE 3rd St, Bend, OR 97702</span>
+        <a class="store-dir" href="https://www.google.com/maps/search/?api=1&query=Tomi%20Mart%2C%201180%20SE%203rd%20St%2C%20Bend%2C%20OR%2097702" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </li>
+  </ul>
+  <h3 class="find-h">Online</h3>
+  <ul class="find-online">
+    <li><a class="online" href="#shop"><img class="online-mark" src="nav/wordmark.svg" alt=""><span>samabila.com</span></a></li>
+    <li><a class="online" href="https://www.amazon.com/s?srs=39040541011&amp;rh=p_89%3ASAMABILA" target="_blank" rel="noopener"><span class="online-type">Amazon</span><span>United States</span></a></li>
+    <li><a class="online" href="https://theramenbae.com/" target="_blank" rel="noopener"><img src="stores/ramen-bae.webp" alt="" width="311" height="290"><span>Ramen Bae</span></a></li>
+  </ul>
+  <div class="find-cta">
+    <div><strong>Don’t see us near you?</strong><p>Ask for SAMABILA at your favorite grocery store, or send us a note at <a href="mailto:admin@samabila.com">admin@samabila.com</a>.</p></div>
+    <div><strong>Are you a retailer?</strong><p>For wholesale and retail inquiries, write to <a href="mailto:wholesale@samabila.com">wholesale@samabila.com</a>.</p></div>
+  </div>
+</section>
+
 <!-- FAQ: SAMABILA's own answers from samabila.com/pages/faq, tightened -->
 <section class="faq" id="faq" aria-labelledby="faq-title">
   <header class="sec-head"><h2 id="faq-title">FAQ</h2></header>
@@ -613,7 +694,7 @@
         <li><a href="#product-korean">Korean</a></li><li><a href="#product-chicken">Chicken</a></li><li><a href="#product-lite">Chicken Lite</a></li>
         <li><a href="#product-pho">Pho</a></li><li><a href="#product-multigrain">Multigrain ramen</a></li><li><a href="#product-stickers">Stickers</a></li></ul></div>
       <div><h3>Explore</h3><ul>
-        <li><a href="recipes.html">Recipes</a></li><li><a href="#story">Our story</a></li><li><a href="#find-us">Find us</a></li><li><a href="https://play.samabila.com">Play</a></li></ul></div>
+        <li><a href="recipes.html">Recipes</a></li><li><a href="#about">About</a></li><li><a href="#find-us">Find us</a></li><li><a href="https://play.samabila.com">Play</a></li></ul></div>
       <div><h3>Help</h3><ul>
         <li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li>
         <li><a href="https://www.samabila.com/policies/shipping-policy">Shipping policy</a></li><li><a href="mailto:wholesale@samabila.com">Wholesale</a></li></ul></div>
