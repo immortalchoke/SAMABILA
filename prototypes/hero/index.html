@@ -74,6 +74,8 @@
   .badge:focus-visible { outline: none; }
   .badge:focus-visible img { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
   .hero.dark .badge-text { color: var(--ink); }
+  .copy h1 { transition: color .35s ease; }
+  .hero.light .copy h1 { color: var(--ink); }            /* Chicken, Chicken Lite, Multigrain: white would wash out */
   .cta { display: inline-flex; align-items: center; height: 2em; margin-top: var(--space-24); padding: 0 1.1em; border-radius: 99px;
          border: var(--pill-border) solid var(--ink); color: var(--ink); text-decoration: none; font-weight: 600; font-size: var(--hero-pill);
          transition: background .2s, color .2s; position: relative; }

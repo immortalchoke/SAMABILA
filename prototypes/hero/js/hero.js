@@ -13,9 +13,9 @@ import { streak } from "./motionblur.js";
 export const FLAVORS = [
   { id: "korean", name: "Korean", sub: "A medium-spicy Korean ramen seasoning with a beefy flavor.", badges: ["vegan", "gluten-free"], color: "#E23200",
     ingredients: { chili: 3, ramen: 1 }, rim: 0.3821 },
-  { id: "chicken", name: "Chicken", sub: "A mild, chicken-flavored ramen seasoning.", badges: ["vegan", "gluten-free"], color: "#E69000",
+  { id: "chicken", name: "Chicken", sub: "A mild, chicken-flavored ramen seasoning.", badges: ["vegan", "gluten-free"], color: "#E69000", light: true,
     ingredients: { shiitake: 1, "green-onion": 1, ginger: 1, ramen: 1 }, rim: 0.327 },
-  { id: "lite", name: "Chicken Lite", sub: "Our chicken-flavored ramen seasoning, with 35% less sodium.", badges: ["vegan", "gluten-free"], color: "#B8C34C",
+  { id: "lite", name: "Chicken Lite", sub: "Our chicken-flavored ramen seasoning, with 35% less sodium.", badges: ["vegan", "gluten-free"], color: "#B8C34C", light: true,
     ingredients: { lime: 1, garlic: 1, ginger: 1, ramen: 1 }, rim: 0.3276 },
   // Placeholder pouches for these two until real photos exist. "Pho" without the Vietnamese
   // diacritic for now: Gooper has no ở glyph. Purple is dark, so this one uses white body text.
@@ -23,7 +23,7 @@ export const FLAVORS = [
     ingredients: { "star-anise": 2, cilantro: 1, lime: 1 }, rim: 0.3516 },
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
   // blocks are the regular golden ones until multigrain blocks are generated).
-  { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles, ready in 6 minutes.", badges: [], color: "#B4A178",   // no badges: vegan / gluten free unconfirmed for this one
+  { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles, ready in 6 minutes.", badges: [], color: "#B4A178", light: true,   // no badges: vegan / gluten free unconfirmed for this one
     ingredients: { ramen: 4 }, rim: 0.45, scale: 0.75, phoneDx: -50, steam: false, alt: "Stack of dried ramen blocks" },
 ];
 // Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
@@ -304,6 +304,7 @@ let liveIndex = 0, liveDir = 1, pending = null, forcedDir = 0;
 function showFlavor(f) {
   hero.style.setProperty("--bg", f.color);
   hero.classList.toggle("dark", !!f.dark);
+  hero.classList.toggle("light", !!f.light);          // light backgrounds get a dark title
   // which way did the ring turn? the flavor we're leaving is now on the left (-) or right (+)
   const prev = liveIndex; liveIndex = FLAVORS.indexOf(f);
   let dir = 1;
@@ -429,6 +430,12 @@ const release = e => {
 };
 hero.addEventListener("pointerup", release);
 hero.addEventListener("pointercancel", release);
+// A grab must never get stuck (it used to freeze the glove): the release can go missing when the
+// button comes up outside the frame or the browser drops the pointer capture, so end it on any of these too.
+hero.addEventListener("lostpointercapture", release);
+addEventListener("pointerup", release);
+addEventListener("blur", release);
+document.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && e.buttons === 0 && (grabbed || ring.dragging)) release(e); });
 // on touch, only block scrolling when a finger lands on an ingredient
 hero.addEventListener("touchstart", e => {
   const t = e.touches[0], r = hero.getBoundingClientRect();
