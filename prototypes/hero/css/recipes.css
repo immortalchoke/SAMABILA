@@ -48,7 +48,6 @@ body { background: var(--page); }
 .rc-head { padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
 .rc-head h2 { margin: 0; font-size: clamp(28px, 18px + 2.2vw, 48px); line-height: 1; font-weight: 600; text-transform: uppercase; letter-spacing: .01em; }
 .rc-head h2 a { color: inherit; text-decoration: none; }
-.rc-head h2 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .rc-blurb { margin: 12px 0 0; font-size: 18px; line-height: 1.45; max-width: 40rem; }
 /* time and type on the left, the servings control on the right of the same row */
 .rc-meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 12px; }
