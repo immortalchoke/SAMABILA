@@ -36,16 +36,14 @@ list.innerHTML = RECIPES.map(r => {
     <div class="rc-photo" style="--c:${c}">
       ${r.photo ? `<img class="photo" src="${esc(r.photo)}" alt="" loading="lazy">`
         : `<img class="ph" src="recipes/placeholder.svg" alt="" loading="lazy"><span class="ph-note">Photo coming soon</span>`}
+      <div class="rc-actions">
+          <button type="button" class="rc-act" data-print aria-label="Print ${esc(r.title)}" title="Print">${icon("printer")}</button>
+          <button type="button" class="rc-act" data-share aria-label="Share ${esc(r.title)} as an image" title="Share as an image">${icon("share")}</button>
+      </div>
     </div>
     <div class="rc-body">
     <header class="rc-head">
-      <div class="rc-title">
-        <h2 id="${r.id}-t"><a href="#${r.id}" data-hl>${esc(r.title)}</a></h2>
-        <div class="rc-actions">
-          <button type="button" class="rc-act" data-print aria-label="Print ${esc(r.title)}" title="Print">${icon("printer")}</button>
-          <button type="button" class="rc-act" data-share aria-label="Share ${esc(r.title)} as an image" title="Share as an image">${icon("share")}</button>
-        </div>
-      </div>
+      <h2 id="${r.id}-t"><a href="#${r.id}" data-hl>${esc(r.title)}</a></h2>
       <p class="rc-blurb" data-hl>${esc(r.blurb)}</p>
       <div class="rc-meta-row">
         <ul class="rc-meta">

@@ -87,8 +87,8 @@ body { background: var(--page); }
 }
 
 /* ---------- card actions: print and share ---------- */
-.rc-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.rc-actions { position: relative; flex: none; display: flex; gap: 8px; }
+/* in the upper right of the photo */
+.rc-actions { position: absolute; top: 16px; right: 16px; display: flex; gap: 8px; }
 .rc-act { width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; }
 .rc-act .ic { width: 20px; height: 20px; }
 .rc-act:hover { background: var(--ink); color: var(--white); }
