@@ -39,13 +39,13 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   const POUCH_ASPECT = 798 / 656, ARC_A = -60 * Math.PI / 180;   // pouch sizes as before the corner bowl
   const LAYOUTS = {
     desktop: { W: 1440, H: 810, maxW: 1340, copy: { x: 146, w: 384 },
-               pouch: { fromRight: 656, dy: -49, h: 488 }, bowl: { w: 1055, fromRight: 180, rimUp: 320 }, block: { scale: 0.75, dx: 0, dy: 0 },
+               pouch: { fromRight: 656, dy: -49, h: 488 }, bowl: { w: 1000, fromRight: 223, rimUp: 195 }, block: { scale: 0.75, dx: 0, dy: 0 },
                ring: 894, nw: 148, chili: 175 },
     laptop:  { W: 1024, H: 768, maxW: 1024, copy: { x: 118, w: 296 },
-               pouch: { fromRight: 424, dy: 9, h: 373 }, bowl: { w: 990, fromRight: 50, rimUp: 270 }, block: { scale: 0.75, dx: 0, dy: 0 },
+               pouch: { fromRight: 424, dy: 9, h: 373 }, bowl: { w: 825, fromRight: 91, rimUp: 182 }, block: { scale: 0.75, dx: 0, dy: 0 },
                ring: 683, nw: 118, chili: 140 },
     phone:   { W: 390, H: 844, copy: { x: 72, top: 112, w: 246 },
-               pouch: { x: 132, up: 290, h: 220 }, bowl: { w: 520, x: 400, rimUp: 155 }, block: { scale: 0.75, dx: -50, dy: 0 },
+               pouch: { x: 132, up: 290, h: 220 }, bowl: { w: 510, x: 400, rimUp: 184 }, block: { scale: 0.75, dx: -50, dy: 0 },
                ring: 441, nw: 72, chili: 100 },
   };
   const copyEl = hero.querySelector(".copy");
