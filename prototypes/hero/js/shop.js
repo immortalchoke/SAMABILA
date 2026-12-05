@@ -16,12 +16,12 @@ import { FLAVORS } from "./hero.js";
 import { mountPouch } from "./pouch3d.js";
 import { badgeHTML, wireBadges } from "./badges.js";
 import { glideTo } from "./nav.js";
+import { DETAILS, photoURL, productURL } from "./product-details.js";
 
 // The products, from samabila.com's Shopify store (checked Dec 4, 2026): each one's Shopify
 // variant id (used to send the bag to checkout), price and stock. The label says what it is; the
 // title is the flavor; the description is a short version of the store's own copy. color: the
 // flavor packet's (used behind the pouch in the bag). flavor: links to the hero flavor (for the diet badges).
-const STORE = "https://www.samabila.com";
 const PRODUCTS = [
   { id: "korean", flavor: "korean", variant: 42180700340412, label: "Instant ramen seasoning", name: "Korean", price: 14.99, color: "#DF5E42",
     note: "Bold and beefy, with a little heat. Great on noodles, tofu, rice and veggies, or as a base for stews and fried rice.", pouch: ["korean-front", "korean-back"] },
@@ -36,6 +36,7 @@ const PRODUCTS = [
   { id: "stickers", variant: 42374341558460, label: "Merch", name: "Sticker Pack No. 1", price: 6, color: "#231F20", labelLight: true,
     note: "A limited-edition sticker pack.", art: "shop/smile-character.webp", soldOut: true },
 ];
+import { STORE } from "./product-details.js";
 // checkout: Shopify's cart link opens the store's checkout with these items already in the cart
 const checkoutLink = items => `${STORE}/cart/${items.map(([id, q]) => `${PRODUCTS.find(p => p.id === id).variant}:${q}`).join(",")}`;
 
@@ -117,8 +118,9 @@ export function initShop(root) {
         : `<img class="s-flat" src="${p.art}" alt="" loading="lazy">`}</div>
       <div class="s-info">
         <span class="s-chip">${esc(p.label)}</span>
-        <div class="s-title"><h3>${esc(p.name)}</h3><span class="s-price" data-price>$${p.price.toFixed(2)}</span></div>
+        <div class="s-title"><h3><a href="#product-${p.id}" data-detail="${p.id}">${esc(p.name)}</a></h3><span class="s-price" data-price>$${p.price.toFixed(2)}</span></div>
         <p class="s-note">${esc(p.note)}</p>
+        <a class="s-more" href="#product-${p.id}" data-detail="${p.id}">Details and ingredients</a>
         ${badges.length ? `<div class="badges s-badges">${badgeHTML(badges)}</div>` : ""}
         <div class="s-buy">
           ${p.soldOut ? "" : `<div class="s-qty" role="group" aria-label="${esc(p.name)} quantity">
@@ -135,18 +137,20 @@ export function initShop(root) {
     card.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
       out.textContent = Math.max(1, Math.min(24, +out.textContent + +b.dataset.step));
     }));
-    card.querySelector(".s-add").addEventListener("click", e => { add(e.currentTarget.dataset.add, out ? +out.textContent : 1, card); if (out) out.textContent = 1; });
+    card.querySelector(".s-add").addEventListener("click", e => { add(e.currentTarget.dataset.add, out ? +out.textContent : 1, card.querySelector(".s-art"), e.currentTarget); if (out) out.textContent = 1; });
+    // a mouse click on the pouch (or the sticker art) opens its details; touch and keyboard still flip it
+    card.querySelector(".s-art").addEventListener("click", e => { if (e.pointerType === "mouse") openDetail(card.id.slice(5), true); });
   });
 
   // the 3D pouches load as they come near the screen (the flat picture shows until then)
-  const pio = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    pio.unobserve(e.target);
-    const el = e.target;
+  function mountOnce(el) {
+    if (el.dataset.mounted) return;
+    el.dataset.mounted = 1; pio.unobserve(el);
     mountPouch(el, { front: el.dataset.front, back: el.dataset.back, label: el.getAttribute("aria-label") })
-      .then(() => el.querySelector(".s-fallback")?.remove()).catch(() => {});
+      .then(state => { el.pouch = state; el.querySelector(".s-fallback")?.remove(); }).catch(() => {});
     el.addEventListener("bagflip", ev => el.setAttribute("aria-pressed", ev.detail));
-  }), { rootMargin: "300px" });
+  }
+  const pio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mountOnce(e.target); }), { rootMargin: "300px" });
   grid.querySelectorAll(".s-pouch3d").forEach(el => pio.observe(el));
 
   // scroll-linked entrance: each product starts lower, tipped back and leaning outward, then settles
@@ -183,11 +187,11 @@ export function initShop(root) {
   });
 
   // ---------- bag ----------
-  function add(id, qty, card) {
+  function add(id, qty, art, b) {
     bag[id] = (bag[id] || 0) + qty;
     store.set("samabila-bag", bag);
-    if (!still) flyToBag(card.querySelector(".s-art"), PRODUCTS.find(p => p.id === id));
-    const b = card.querySelector(".s-add"); b.textContent = "Added"; b.classList.add("done");
+    if (!still) flyToBag(art, PRODUCTS.find(p => p.id === id));
+    b.textContent = "Added"; b.classList.add("done");
     setTimeout(() => { b.textContent = "Add"; b.classList.remove("done"); }, 1400);
     render(); push();
   }
@@ -224,6 +228,11 @@ export function initShop(root) {
       if (p) el.textContent = fmt(p.price.amount, p.price.currencyCode);
       if (p && !p.available) { btn.disabled = true; btn.textContent = "Sold out"; }
     });
+    if (shown) {
+      const p = products[shown], el = sheet.querySelector("[data-price]"), btn = sheet.querySelector(".s-add");
+      if (p && el) el.textContent = fmt(p.price.amount, p.price.currencyCode);
+      if (p && !p.available && btn) { btn.disabled = true; btn.textContent = "Sold out"; }
+    }
     list.innerHTML = ids.length ? ids.map(id => {
       const f = PRODUCTS.find(x => x.id === id), p = products[id];
       const line = p ? fmt(p.price.amount * bag[id], p.price.currencyCode) : fmt(f.price * bag[id]);
@@ -250,7 +259,10 @@ export function initShop(root) {
   bagBtn.addEventListener("click", open);
   drawer.querySelector(".b-close").addEventListener("click", close);
   drawer.querySelector(".b-scrim").addEventListener("click", close);
-  addEventListener("keydown", e => { if (e.key === "Escape" && drawer.classList.contains("open")) close(); });
+  addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (drawer.classList.contains("open")) close(); else if (shown) closeDetail();
+  });
   foot.querySelector(".b-checkout").addEventListener("click", async () => {
     const items = Object.entries(bag).filter(([, q]) => q > 0);
     if (!items.length) return;
@@ -258,6 +270,131 @@ export function initShop(root) {
     location.href = checkoutLink(items);         // the store's checkout, with these items in the cart
   });
 
+
+  // ---------- product detail sheet ----------
+  // Opens from a product's title, its "Details" link, a mouse click on its pouch, or the address
+  // #product-<id> (so a detail can be linked to and the back button closes it). The product's own
+  // 3D pouch moves into the sheet while it's open and back to its card after, so no second copy runs.
+  const sheet = document.getElementById("pd"), stage = sheet.querySelector(".pd-stage"), info = sheet.querySelector(".pd-info");
+  let shown = null, moved = null, home = null, pushed = false, from = null;
+
+  function fill(p) {
+    const d = DETAILS[p.id] || {}, badges = FLAVORS.find(f => f.id === p.flavor)?.badges || [];
+    const i = PRODUCTS.indexOf(p), prev = PRODUCTS[(i + PRODUCTS.length - 1) % PRODUCTS.length], next = PRODUCTS[(i + 1) % PRODUCTS.length];
+    const url = d.handle ? productURL(p.id) : STORE;
+    const ingredients = d.ingredients ? esc(d.ingredients)
+      : p.soldOut || !d.handle || p.id === "stickers" ? "" : `See the full list on <a class="pd-ext" href="${url}" target="_blank" rel="noopener">the ${esc(p.name)} page at samabila.com</a>.`;
+    const facts = [
+      d.uses?.length && ["Good on", `<ul class="pd-uses">${d.uses.map(u => `<li>${esc(u)}</li>`).join("")}</ul>`],
+      ingredients && ["Ingredients", ingredients],
+      d.allergens && ["Allergens", esc(d.allergens)],
+      d.facility && ["Made in", esc(d.facility)],
+      d.reviews && ["Reviews", `<a class="pd-ext" href="${url}" target="_blank" rel="noopener">Read ${d.reviews} reviews on samabila.com</a>`],
+    ].filter(Boolean);
+    info.innerHTML = `
+      <a class="pd-back" href="#shop" data-close><span aria-hidden="true">←</span> All products</a>
+      <span class="s-chip">${esc(p.label)}</span>
+      <h2 id="pd-title">${esc(p.name)}</h2>
+      <span class="pd-price" data-price>$${p.price.toFixed(2)}</span>
+      <p class="pd-about">${esc(d.about || p.note)}</p>
+      ${badges.length ? `<div class="badges s-badges">${badgeHTML(badges)}</div>` : ""}
+      <div class="s-buy">
+        ${p.soldOut ? "" : `<div class="s-qty" role="group" aria-label="${esc(p.name)} quantity">
+          <button type="button" data-step="-1" aria-label="One fewer">−</button><output aria-live="polite">1</output><button type="button" data-step="1" aria-label="One more">+</button>
+        </div>`}
+        <button type="button" class="s-add" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Sold out" : "Add to bag"}</button>
+      </div>
+      ${facts.length ? `<dl class="pd-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
+      <div class="pd-photos" aria-label="Photos from samabila.com"></div>
+      <nav class="pd-nav" aria-label="Other products">
+        <button type="button" data-go="${prev.id}"><small>Previous</small><strong>${esc(prev.name)}</strong></button>
+        <button type="button" data-go="${next.id}"><small>Next</small><strong>${esc(next.name)}</strong></button>
+      </nav>`;
+    // the store's photos load from Shopify's image server; any that can't load just drop out
+    const strip = info.querySelector(".pd-photos");
+    (d.photos || []).slice(p.pouch ? 1 : 0).forEach(src => {
+      const img = new Image(); img.alt = ""; img.loading = "lazy"; img.decoding = "async"; img.referrerPolicy = "no-referrer";
+      img.onerror = () => img.remove(); img.src = photoURL(src) + (src.includes("?") ? "&" : "?") + "width=480";
+      strip.append(img);
+    });
+    info.querySelector(".s-badges") && wireBadges(info.querySelector(".s-badges"));
+    const out = info.querySelector("output");
+    info.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { out.textContent = Math.max(1, Math.min(24, +out.textContent + +b.dataset.step)); }));
+    info.querySelector(".s-add").addEventListener("click", e => {
+      add(p.id, out ? +out.textContent : 1, stage, e.currentTarget);
+      setTimeout(() => { if (shown === p.id) e.currentTarget.textContent = "Add to bag"; }, 1450);
+      if (out) out.textContent = 1;
+    });
+    info.querySelector("[data-close]").addEventListener("click", e => { e.preventDefault(); closeDetail(); });
+    info.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => openDetail(b.dataset.go, false, true)));
+  }
+
+  // the pouch (or sticker picture) goes into the sheet, and back to its card when done
+  function borrow(p) {
+    giveBack();
+    const card = document.getElementById(`shop-${p.id}`);
+    home = card.querySelector(".s-art");
+    moved = home.querySelector(".s-pouch3d, .s-flat");
+    if (moved.classList.contains("s-pouch3d")) { mountOnce(moved); moved.pouch?.set?.(false); }   // front side first
+    stage.style.setProperty("--i", PRODUCTS.indexOf(p));
+    stage.append(moved);
+  }
+  function giveBack() { if (moved && home) home.append(moved); moved = home = null; }
+
+  function openDetail(id, push, swap) {
+    const p = PRODUCTS.find(x => x.id === id);
+    if (!p) return;
+    if (!shown) from = id;
+    fill(p); borrow(p);
+    shown = id;
+    sheet.scrollTop = 0;
+    if (push) { history.pushState({ pd: id }, "", `#product-${id}`); pushed = true; }
+    else if (swap || location.hash !== `#product-${id}`) history.replaceState(history.state, "", `#product-${id}`);
+    if (!sheet.classList.contains("open")) {
+      sheet.classList.add("open"); sheet.removeAttribute("inert"); sheet.setAttribute("aria-hidden", "false");
+      document.documentElement.classList.add("pd-open"); dispatchEvent(new Event("pdtoggle"));
+      lastSheetFocus = document.activeElement;
+    }
+    info.querySelector("h2").setAttribute("tabindex", "-1");
+    info.querySelector(swap ? "h2" : ".pd-back").focus({ preventScroll: true });
+    document.title = `${p.name} · SAMABILA`;
+    render();
+  }
+  let lastSheetFocus = null;
+  const baseTitle = document.title;
+  function closeDetail(fromHistory) {
+    if (!shown) return;
+    const id = shown;
+    shown = null;
+    sheet.classList.remove("open"); sheet.setAttribute("inert", ""); sheet.setAttribute("aria-hidden", "true");
+    document.documentElement.classList.remove("pd-open"); dispatchEvent(new Event("pdtoggle"));
+    document.title = baseTitle;
+    // if you browsed to another product in the sheet, the page waits at that product's card
+    const card = document.getElementById(`shop-${id}`);
+    if (id !== from && card) {
+      let top = 0; for (let el = card; el; el = el.offsetParent) top += el.offsetTop;
+      setTimeout(() => scrollTo({ top: top - innerHeight * 0.18, behavior: "instant" }));   // after the back button's own scroll restore
+    }
+    setTimeout(() => { if (!shown) giveBack(); }, still ? 0 : 320);   // after the sheet fades
+    if (!fromHistory) { if (pushed) history.back(); else history.replaceState(null, "", "#shop"); }
+    pushed = false;
+    (id === from ? lastSheetFocus : card?.querySelector("h3 a"))?.focus?.({ preventScroll: true });
+  }
+
+  grid.addEventListener("click", e => {
+    const a = e.target.closest("[data-detail]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); openDetail(a.dataset.detail, true);
+  });
+  const route = () => {
+    const m = location.hash.match(/^#product-([\w-]+)$/);
+    if (m && m[1] !== shown) openDetail(m[1]);
+    else if (!m && shown) closeDetail(true);
+  };
+  addEventListener("popstate", () => { pushed = false; route(); });
+  addEventListener("hashchange", route);
+
   render();
+  route();
   if (live()) loadProducts().then(() => { render(); return syncCart(); }).then(render).catch(err => { console.warn("shop", err); });
 }

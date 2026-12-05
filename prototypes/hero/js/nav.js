@@ -14,7 +14,9 @@ function draw() {
 // the bar (wordmark included) stays plain white over the hero, and blends everywhere else
 const brand = document.getElementById("tnBrand"), bar = document.querySelector(".tn"), hero = document.getElementById("hero"), menu = document.getElementById("tnPanel");
 function tone() {
-  const r = brand.getBoundingClientRect(), overHero = hero.getBoundingClientRect().bottom > r.top + r.height / 2;
+  // the product detail sheet covers the hero, so the bar blends over it too
+  const r = brand.getBoundingClientRect(), sheet = document.documentElement.classList.contains("pd-open");
+  const overHero = !sheet && hero.getBoundingClientRect().bottom > r.top + r.height / 2;
   const blend = !overHero && !menu.classList.contains("open");
   brand.classList.toggle("blend", blend); bar.classList.toggle("blend", blend);
 }
@@ -24,6 +26,7 @@ addEventListener("scroll", () => {
   requestAnimationFrame(() => { draw(); tone(); });
 }, { passive: true });
 addEventListener("resize", tone);
+addEventListener("pdtoggle", tone);
 draw(); tone();
 
 // phone menu
