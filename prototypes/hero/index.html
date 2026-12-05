@@ -429,7 +429,69 @@
   .b-checkout { height: 52px; padding: 0 28px; margin-left: auto; border: 0; border-radius: 99px; background: var(--red, #E23200); color: var(--white); font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
   .b-checkout:disabled { opacity: .45; cursor: not-allowed; }
 
-  .after { min-height: 60vh; display: grid; place-items: center; text-align: center; padding: var(--space-l); opacity: .6; }
+  /* ---------- FAQ, contact, footer ---------- */
+  .sec-head { text-align: center; margin: 0 auto clamp(32px, 5vw, 56px); }
+  .sec-head h2, .ct-side h2 { margin: 0; font-size: clamp(48px, 34px + 4.2vw, 112px); line-height: 1; font-weight: 600; }
+  .faq { padding: clamp(72px, 9vw, 128px) clamp(20px, 6vw, 112px); background: #F3EEE6; }
+  .faq-list { max-width: 820px; margin: 0 auto; border-top: 2px solid var(--ink); }
+  .faq details { border-bottom: 2px solid var(--ink); }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 24px 0; cursor: pointer; list-style: none;
+                 font-weight: 600; font-size: clamp(20px, 1.4vw + 12px, 28px); line-height: 1.25; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: ""; flex: none; width: 40px; height: 40px; border: 2px solid var(--ink); border-radius: 50%;
+                        background: linear-gradient(var(--ink), var(--ink)) center / 14px 2px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 2px 14px no-repeat;
+                        transition: rotate .3s cubic-bezier(.3, 1.4, .5, 1), background-color .2s; }
+  .faq details[open] summary::after { rotate: 135deg; background-color: var(--white); }
+  .faq summary:hover::after { background-color: var(--white); }
+  .faq summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+  .faq details > div { padding: 0 64px 28px 0; }
+  .faq p { margin: 0; font-size: 17px; line-height: 1.6; max-width: 40rem; }
+  .faq details[open] > div { animation: faq-in .35s ease; }
+  @keyframes faq-in { from { opacity: 0; translate: 0 -6px; } }
+
+  .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(40px, 7vw, 120px); max-width: 1240px; margin: 0 auto;
+             padding: clamp(72px, 9vw, 128px) clamp(20px, 6vw, 112px); }
+  .ct-lead { margin: 18px 0 32px; font-size: 18px; line-height: 1.5; max-width: 26rem; }
+  .ct-mail { display: flex; flex-direction: column; gap: 2px; padding: 16px 0; border-top: 1px solid rgba(35, 31, 32, .18); color: inherit; text-decoration: none; max-width: 26rem; }
+  .ct-mail:last-of-type { border-bottom: 1px solid rgba(35, 31, 32, .18); }
+  .ct-mail small { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .6; }
+  .ct-mail strong { font-size: clamp(20px, 1.2vw + 12px, 26px); font-weight: 600; }
+  .ct-mail:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+  .ct-form { display: flex; flex-direction: column; gap: 16px; align-self: start; }
+  .ct-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ct-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+  .ct-form label i { font-style: normal; opacity: .5; }
+  .ct-form input, .ct-form textarea { width: 100%; box-sizing: border-box; padding: 14px 16px; border: 2px solid var(--ink); border-radius: 14px; background: var(--white);
+                                      color: var(--ink); font: inherit; font-size: 17px; font-weight: 400; }
+  .ct-form textarea { resize: vertical; min-height: 140px; }
+  .ct-form input:focus-visible, .ct-form textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .ct-send { align-self: flex-start; height: 52px; padding: 0 40px; border: 2px solid var(--ink); border-radius: 99px; background: var(--ink); color: var(--white);
+             font: inherit; font-weight: 600; font-size: 17px; cursor: pointer; }
+  .ct-send:hover { background: transparent; color: var(--ink); }
+  .ct-send:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .ft { background: var(--ink); color: var(--white); padding: clamp(56px, 7vw, 96px) clamp(20px, 6vw, 112px) 28px; }
+  .ft a { color: inherit; text-decoration: none; }
+  .ft a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .ft a:focus-visible, .ft button:focus-visible, .ft input:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; border-radius: 4px; }
+  .ft-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(40px, 6vw, 96px); max-width: 1240px; margin: 0 auto; }
+  .ft-wordmark { height: clamp(32px, 3vw, 44px); width: auto; display: block; filter: brightness(0) invert(1); }
+  .ft-brand p { margin: 14px 0 32px; font-size: 16px; opacity: .75; }
+  .ft-news label { display: block; margin-bottom: 10px; font-weight: 600; font-size: 15px; }
+  .ft-news div { display: flex; max-width: 360px; border: 2px solid var(--white); border-radius: 99px; overflow: hidden; }
+  .ft-news input { flex: 1; min-width: 0; padding: 0 18px; height: 48px; border: 0; background: none; color: var(--white); font: inherit; font-size: 16px; }
+  .ft-news input::placeholder { color: rgba(255, 255, 255, .55); }
+  .ft-news button { width: 52px; border: 0; background: var(--white); color: var(--ink); font-size: 20px; cursor: pointer; }
+  .ft-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .ft-cols h3 { margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+  .ft-cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
+  .ft-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: 1240px; margin: clamp(48px, 6vw, 80px) auto 0;
+               padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .2); font-size: 14px; opacity: .7; }
+  @media (max-width: 900px) {
+    .contact, .ft-top { grid-template-columns: minmax(0, 1fr); }
+    .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  }
+  @media (max-width: 560px) { .ct-row { grid-template-columns: minmax(0, 1fr); } .faq details > div { padding-right: 0; } }
 
   @media (max-width: 760px) {
     .glove { width: 72px; }
@@ -461,7 +523,7 @@
   </nav>
 </header>
 <div class="tn-panel" id="tnPanel" aria-label="Menu">
-  <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#story">Our story</a><a href="#find-us">Find us</a><a href="https://play.samabila.com">Play</a>
+  <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#story">Our story</a><a href="#find-us">Find us</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="https://play.samabila.com">Play</a>
 </div>
 
 <span id="top"></span>
@@ -527,7 +589,82 @@
   </header>
   <div class="s-grid"></div>
 </section>
-<div class="after"><p>Rest of the page</p></div>
+<!-- FAQ: SAMABILA's own answers from samabila.com/pages/faq, tightened -->
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <header class="sec-head"><h2 id="faq-title">FAQ</h2></header>
+  <div class="faq-list">
+    <details name="faq" open>
+      <summary>Do you test your products for gluten?</summary>
+      <div><p>Yes, every production run is tested. To be labeled “Certified Gluten Free,” a product must contain less than 20 parts per million (ppm) of gluten. Ours regularly tests below 5 ppm, which makes it safe for people with celiac disease and gluten sensitivities.</p></div>
+    </details>
+    <details name="faq">
+      <summary>Is SAMABILA a healthy alternative to instant ramen?</summary>
+      <div><p>We don’t call it health food. Every once in a while, you gotta indulge. But every ingredient was chosen to keep the flavors of instant ramen while minimizing health risks. Our seasonings contain no artificial flavoring, no added MSG, no TBHQ (a synthetic preservative), and none of the carcinogens found in mass-produced instant ramen spice packets.</p></div>
+    </details>
+    <details name="faq">
+      <summary>Do your products contain MSG?</summary>
+      <div><p>We don’t add MSG. Some of our ingredients, like mushroom extract and torula yeast, contain naturally occurring glutamates, but nowhere near the concentration in MSG, a synthetically made flavor booster. If you’re sensitive to yeast extracts or other glutamates, go carefully.</p></div>
+    </details>
+    <details name="faq">
+      <summary>How long do your products last?</summary>
+      <div><p>Spices don’t really expire; they slowly lose flavor. For the best taste, use SAMABILA seasonings within two years of purchase. Keep the pouch sealed, store it somewhere cool, and keep moisture out while it’s open.</p></div>
+    </details>
+    <details name="faq">
+      <summary>Where can I find your products?</summary>
+      <div><p>Right here, on Amazon (United States), and at Berkeley Bowl West in Berkeley, CA.</p></div>
+    </details>
+  </div>
+</section>
+
+<!-- Contact: the store's own contact form (Shopify), which opens samabila.com in a new tab to send -->
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="ct-side">
+    <h2 id="contact-title">Contact</h2>
+    <p class="ct-lead">Questions about an order, a product or wholesale? Send a note here or email us.</p>
+    <a class="ct-mail" href="mailto:info@samabila.com"><small>Customer support</small><strong>info@samabila.com</strong></a>
+    <a class="ct-mail" href="mailto:wholesale@samabila.com"><small>Wholesale</small><strong>wholesale@samabila.com</strong></a>
+  </div>
+  <form class="ct-form" method="post" action="https://www.samabila.com/contact#contact_form" target="_blank" accept-charset="UTF-8">
+    <input type="hidden" name="form_type" value="contact"><input type="hidden" name="utf8" value="✓">
+    <div class="ct-row">
+      <label><span>Name</span><input name="contact[name]" autocomplete="name"></label>
+      <label><span>Email <i aria-hidden="true">*</i></span><input name="contact[email]" type="email" autocomplete="email" required></label>
+    </div>
+    <label><span>Phone number</span><input name="contact[phone]" type="tel" autocomplete="tel"></label>
+    <label><span>Message</span><textarea name="contact[body]" rows="5"></textarea></label>
+    <button type="submit" class="ct-send">Send</button>
+  </form>
+</section>
+
+<!-- footer -->
+<footer class="ft">
+  <div class="ft-top">
+    <div class="ft-brand">
+      <a href="#top"><img class="ft-wordmark" src="nav/wordmark-solid.png" alt="SAMABILA home"></a>
+      <p>Vegan, gluten-free instant ramen seasoning.</p>
+      <!-- the store's email signup (Shopify): opens samabila.com in a new tab to confirm -->
+      <form class="ft-news" method="post" action="https://www.samabila.com/contact#newsletter" target="_blank" accept-charset="UTF-8">
+        <input type="hidden" name="form_type" value="customer"><input type="hidden" name="utf8" value="✓"><input type="hidden" name="contact[tags]" value="newsletter">
+        <label for="ft-email">Subscribe to our emails</label>
+        <div><input id="ft-email" name="contact[email]" type="email" placeholder="Email" autocomplete="email" required><button type="submit" aria-label="Subscribe">→</button></div>
+      </form>
+    </div>
+    <nav class="ft-cols" aria-label="Footer">
+      <div><h3>Shop</h3><ul>
+        <li><a href="#product-korean">Korean</a></li><li><a href="#product-chicken">Chicken</a></li><li><a href="#product-lite">Chicken Lite</a></li>
+        <li><a href="#product-pho">Pho</a></li><li><a href="#product-multigrain">Multigrain ramen</a></li><li><a href="#product-stickers">Stickers</a></li></ul></div>
+      <div><h3>Explore</h3><ul>
+        <li><a href="#recipes">Recipes</a></li><li><a href="#story">Our story</a></li><li><a href="#find-us">Find us</a></li><li><a href="https://play.samabila.com">Play</a></li></ul></div>
+      <div><h3>Help</h3><ul>
+        <li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li>
+        <li><a href="https://www.samabila.com/policies/shipping-policy">Shipping policy</a></li><li><a href="mailto:wholesale@samabila.com">Wholesale</a></li></ul></div>
+      <div><h3>Follow</h3><ul>
+        <li><a href="https://www.instagram.com/samabila88/">Instagram</a></li><li><a href="https://www.tiktok.com/@samabila88">TikTok</a></li>
+        <li><a href="https://www.facebook.com/samabila88/">Facebook</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="ft-bottom"><span>© 2026 SAMABILA</span><!--bench--><a href="#top" class="ft-up">Back to top ↑</a></div>
+</footer>
 
 <!-- product detail sheet (js/shop.js fills it in) -->
 <div class="pd" id="pd" role="dialog" aria-modal="true" aria-labelledby="pd-title" aria-hidden="true" inert>
