@@ -64,9 +64,8 @@ body { background: var(--page); }
 .rc-ing .amt { opacity: .7; white-space: nowrap; }
 .rc-ing .ic { flex: none; width: 22px; height: 22px; }
 .rc-ing .ic-gap { flex: none; width: 22px; }
-.rc-uses { margin: 18px 0 0; font-size: 15px; }
-.rc-uses span { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .55; margin-right: 6px; }
-.rc-uses a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.rc-ing a.rc-shop { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.rc-ing a.rc-shop:hover { text-decoration-color: transparent; background: var(--ink); color: var(--white); border-radius: 4px; box-shadow: 0 0 0 3px var(--ink); }
 .rc-steps ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
 .rc-steps li { counter-increment: step; display: grid; grid-template-columns: 2.2em 1fr; font-size: 17px; line-height: 1.55; }
 .rc-steps li::before { content: counter(step) "."; font-weight: 600; }
@@ -121,6 +120,6 @@ body { background: var(--page); }
   .rc-photo:has(.ph) { display: none; }            /* no placeholder art on paper; a real photo still prints */
   .rc-body { padding: 0; }
   .rc-cols { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
-  .rc-uses a { text-decoration: none; }
+  .rc-ing a.rc-shop { text-decoration: none; }
   .rc mark { background: none; }
 }

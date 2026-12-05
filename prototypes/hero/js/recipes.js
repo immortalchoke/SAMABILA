@@ -20,6 +20,12 @@ const TYPES = ["Noodles", "Soups", "Rice", "Sides & snacks"];
 const list = document.getElementById("rpList"), empty = document.getElementById("rpEmpty"), count = document.getElementById("rpCount");
 const query = document.getElementById("rpQuery"), made = document.getElementById("rpMade"), type = document.getElementById("rpType"), reset = document.getElementById("rpReset");
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// a SAMABILA product in the ingredients links to it in the shop ("any SAMABILA seasoning" links to the shop)
+function shopLink(item, inner) {
+  const m = item.match(/samabila (chicken lite|korean|chicken|pho|multigrain)/i);
+  const href = m ? `index.html#product-${{ "chicken lite": "lite" }[m[1].toLowerCase()] || m[1].toLowerCase()}` : /samabila/i.test(item) ? "index.html#shop" : "";
+  return href ? `<a class="rc-shop" href="${href}">${inner}</a>` : inner;
+}
 const mins = m => m >= 60 ? `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`;
 
 // ---------- cards ----------
@@ -59,8 +65,7 @@ list.innerHTML = RECIPES.map(r => {
         </div>
         <ul>${r.ingredients.map(([a, i]) => `<li>
           <span class="amt" data-amt="${esc(a)}">${esc(a)}</span>
-          <span>${icon(itemIcon(i)) || '<i class="ic-gap"></i>'}<span data-hl>${esc(i)}</span></span></li>`).join("")}</ul>
-        <p class="rc-uses"><span>Made with</span>${r.products.map(p => `<a href="index.html#product-${p}">${PRODUCTS[p].name}</a>`).join(", ")}</p>
+          <span>${icon(itemIcon(i)) || '<i class="ic-gap"></i>'}${shopLink(i, `<span data-hl>${esc(i)}</span>`)}</span></li>`).join("")}</ul>
       </div>
       <div class="rc-steps">
         <h3>Steps</h3>
