@@ -214,14 +214,27 @@ hero.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") { step(1); e.preventDefault(); }
 });
 
-// The title uses the fluid size unless one of its words is wider than the copy column; then it
-// shrinks just enough to fit.
+// Every flavor's title is the same size: the fluid size, unless the longest word among all the
+// flavor names wouldn't fit between the copy's left edge and the window's right edge (it may run
+// past the copy column into the scene, since the copy sits in front); then all of them shrink to
+// the size where that word fits.
 const titleEl = document.getElementById("flavorName");
+const titleProbe = document.createElement("span");
+titleProbe.setAttribute("aria-hidden", "true");
+titleProbe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;left:0;top:0";
 function fitTitle() {
   titleEl.style.fontSize = "";
-  const over = titleEl.scrollWidth / titleEl.clientWidth;
-  if (over > 1.001) titleEl.style.fontSize = `${parseFloat(getComputedStyle(titleEl).fontSize) / over}px`;
+  if (!titleProbe.isConnected) titleEl.parentElement.append(titleProbe);
+  const cs = getComputedStyle(titleEl);
+  titleProbe.style.font = cs.font; titleProbe.style.letterSpacing = cs.letterSpacing;
+  let widest = 0;
+  for (const f of FLAVORS) for (const w of f.name.split(/\s+/)) { titleProbe.textContent = w; widest = Math.max(widest, titleProbe.getBoundingClientRect().width); }
+  const room = innerWidth - titleEl.getBoundingClientRect().left - 24;
+  const over = widest / room;
+  if (over > 1.001) titleEl.style.fontSize = `${parseFloat(cs.fontSize) / over}px`;
+  titleEl.style.maxWidth = `${room}px`;
 }
+addEventListener("resize", fitTitle);
 new ResizeObserver(fitTitle).observe(document.querySelector(".copy"));
 
 // ---------- diet badges ----------
