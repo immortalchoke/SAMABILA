@@ -14,7 +14,7 @@
 
 import { FLAVORS } from "./hero.js";
 import { mountPouch } from "./pouch3d.js";
-import { badgeHTML, wireBadges } from "./badges.js";
+import { BADGES, badgeHTML, wireBadges } from "./badges.js";
 import { glideTo } from "./nav.js";
 import { DETAILS, photoURL, productURL } from "./product-details.js";
 
@@ -275,21 +275,25 @@ export function initShop(root) {
   // Opens from a product's title, its "Details" link, a mouse click on its pouch, or the address
   // #product-<id> (so a detail can be linked to and the back button closes it). The product's own
   // 3D pouch moves into the sheet while it's open and back to its card after, so no second copy runs.
-  const sheet = document.getElementById("pd"), stage = sheet.querySelector(".pd-stage"), info = sheet.querySelector(".pd-info");
+  const sheet = document.getElementById("pd"), stage = sheet.querySelector(".pd-stage"), info = sheet.querySelector(".pd-info"), tail = sheet.querySelector(".pd-tail");
+  // stars: five outlines, filled to the rating (4.5 fills four and a half)
+  const STAR = `<path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z"/>`;
+  const stars = n => `<span class="pd-stars" role="img" aria-label="${(+n).toFixed(1)} out of 5 stars">
+    <span class="pd-stars-off">${`<svg viewBox="0 0 24 24">${STAR}</svg>`.repeat(5)}</span>
+    <span class="pd-stars-on" style="width:${n / 5 * 100}%">${`<svg viewBox="0 0 24 24">${STAR}</svg>`.repeat(5)}</span></span>`;
+  const when = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   let shown = null, moved = null, home = null, pushed = false, from = null;
 
   function fill(p) {
     const d = DETAILS[p.id] || {}, badges = FLAVORS.find(f => f.id === p.flavor)?.badges || [];
     const i = PRODUCTS.indexOf(p), prev = PRODUCTS[(i + PRODUCTS.length - 1) % PRODUCTS.length], next = PRODUCTS[(i + 1) % PRODUCTS.length];
     const url = d.handle ? productURL(p.id) : STORE;
-    const ingredients = d.ingredients ? esc(d.ingredients)
-      : p.soldOut || !d.handle || p.id === "stickers" ? "" : `See the full list on <a class="pd-ext" href="${url}" target="_blank" rel="noopener">the ${esc(p.name)} page at samabila.com</a>.`;
+    const ingredients = d.ingredients ? esc(d.ingredients) : "";
     const facts = [
       d.uses?.length && ["Good on", `<ul class="pd-uses">${d.uses.map(u => `<li>${esc(u)}</li>`).join("")}</ul>`],
       ingredients && ["Ingredients", ingredients],
       d.allergens && ["Allergens", esc(d.allergens)],
       d.facility && ["Made in", esc(d.facility)],
-      d.reviews && ["Reviews", `<a class="pd-ext" href="${url}" target="_blank" rel="noopener">Read ${d.reviews} reviews on samabila.com</a>`],
     ].filter(Boolean);
     info.innerHTML = `
       <a class="pd-back" href="#shop" data-close><span aria-hidden="true">←</span> All products</a>
@@ -297,19 +301,57 @@ export function initShop(root) {
       <h2 id="pd-title">${esc(p.name)}</h2>
       <span class="pd-price" data-price>$${p.price.toFixed(2)}</span>
       <p class="pd-about">${esc(d.about || p.note)}</p>
-      ${badges.length ? `<div class="badges s-badges">${badgeHTML(badges)}</div>` : ""}
+      ${badges.length ? `<ul class="pd-diet" aria-label="Diet">${badges.map(b => `
+        <li><img src="icons/${b}.svg" alt=""><div><strong>${BADGES[b].title}</strong><span>${esc(d.diet?.[b] || BADGES[b].text)}</span></div></li>`).join("")}
+      </ul>` : ""}
       <div class="s-buy">
         ${p.soldOut ? "" : `<div class="s-qty" role="group" aria-label="${esc(p.name)} quantity">
           <button type="button" data-step="-1" aria-label="One fewer">−</button><output aria-live="polite">1</output><button type="button" data-step="1" aria-label="One more">+</button>
         </div>`}
         <button type="button" class="s-add" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Sold out" : "Add to bag"}</button>
       </div>
+      ${d.reviews ? `<a class="pd-rating" href="#pd-reviews" data-to-reviews>${stars(d.reviews.average)}<span>${d.reviews.average.toFixed(1)} · ${d.reviews.count} reviews</span></a>` : ""}
       ${facts.length ? `<dl class="pd-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
-      <div class="pd-photos" aria-label="Photos from samabila.com"></div>
+      <div class="pd-photos" aria-label="Photos from samabila.com"></div>`;
+    // reviews and the previous/next links run the full width, under both columns
+    tail.innerHTML = `
+      ${d.reviews ? `<section class="pd-reviews" id="pd-reviews" aria-labelledby="pd-rev-title">
+        <div class="pd-rev-sum">
+          <h3 id="pd-rev-title">Reviews</h3>
+          <p class="pd-rev-avg">${d.reviews.average.toFixed(1)}</p>
+          ${stars(d.reviews.average)}
+          <p class="pd-rev-count">${d.reviews.count} reviews on samabila.com</p>
+          <a class="pd-rev-btn" href="${url}" target="_blank" rel="noopener">Read all ${d.reviews.count}</a>
+          <a class="pd-ext pd-rev-write" href="${url}" target="_blank" rel="noopener">Write a review</a>
+        </div>
+        <ul class="pd-rev-list">${d.reviews.latest.map(r => `
+          <li>
+            <div class="pd-rev-top">${stars(r.stars)}<time datetime="${r.date}">${when(r.date)}</time></div>
+            ${r.title && !r.text.startsWith(r.title.replace(/[.!]+$/, "")) ? `<strong>${esc(r.title)}</strong>` : ""}
+            <p>${esc(r.text)}</p>
+            <span class="pd-rev-name">${esc(r.name)}</span>
+          </li>`).join("")}
+        </ul>
+      </section>` : ""}
       <nav class="pd-nav" aria-label="Other products">
         <button type="button" data-go="${prev.id}"><small>Previous</small><strong>${esc(prev.name)}</strong></button>
         <button type="button" data-go="${next.id}"><small>Next</small><strong>${esc(next.name)}</strong></button>
       </nav>`;
+    tail.querySelectorAll(".pd-rev-list li").forEach(li => {
+      const t = li.querySelector("p");
+      li.classList.add("long");            // long reviews fold at 5 lines, with a button to read the rest
+      if (t.scrollHeight <= t.clientHeight + 2) li.classList.remove("long");
+      else {
+        const more = document.createElement("button"); more.type = "button"; more.className = "pd-rev-more"; more.textContent = "Read more";
+        more.addEventListener("click", () => { li.classList.toggle("open"); more.textContent = li.classList.contains("open") ? "Show less" : "Read more"; });
+        t.after(more);
+      }
+    });
+    info.querySelector("[data-to-reviews]")?.addEventListener("click", e => {
+      e.preventDefault();
+      const r = sheet.querySelector("#pd-reviews"), cap = sheet.querySelector(".pd-cap").offsetHeight;
+      sheet.scrollTo({ top: r.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop - cap, behavior: still ? "auto" : "smooth" });
+    });
     // the store's photos load from Shopify's image server; any that can't load just drop out
     const strip = info.querySelector(".pd-photos");
     (d.photos || []).slice(p.pouch ? 1 : 0).forEach(src => {
@@ -317,7 +359,6 @@ export function initShop(root) {
       img.onerror = () => img.remove(); img.src = photoURL(src) + (src.includes("?") ? "&" : "?") + "width=480";
       strip.append(img);
     });
-    info.querySelector(".s-badges") && wireBadges(info.querySelector(".s-badges"));
     const out = info.querySelector("output");
     info.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => { out.textContent = Math.max(1, Math.min(24, +out.textContent + +b.dataset.step)); }));
     info.querySelector(".s-add").addEventListener("click", e => {
@@ -326,7 +367,7 @@ export function initShop(root) {
       if (out) out.textContent = 1;
     });
     info.querySelector("[data-close]").addEventListener("click", e => { e.preventDefault(); closeDetail(); });
-    info.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => openDetail(b.dataset.go, false, true)));
+    tail.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => openDetail(b.dataset.go, false, true)));
   }
 
   // the pouch (or sticker picture) goes into the sheet, and back to its card when done
@@ -356,7 +397,7 @@ export function initShop(root) {
       lastSheetFocus = document.activeElement;
     }
     info.querySelector("h2").setAttribute("tabindex", "-1");
-    info.querySelector(swap ? "h2" : ".pd-back").focus({ preventScroll: true });
+    info.querySelector("h2").focus({ preventScroll: true });   // screen readers start at the product name
     document.title = `${p.name} · SAMABILA`;
     render();
   }
