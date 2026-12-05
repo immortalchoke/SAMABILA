@@ -85,3 +85,42 @@ body { background: var(--page); }
   .rc-cols { grid-template-columns: minmax(0, 1fr); }
   .rc-photo { aspect-ratio: 16 / 10; }
 }
+
+/* ---------- card actions: print and share ---------- */
+.rc-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.rc-actions { position: relative; flex: none; display: flex; gap: 8px; }
+.rc-act { width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; }
+.rc-act .ic { width: 20px; height: 20px; }
+.rc-act:hover { background: var(--ink); color: var(--white); }
+.rc-act:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rc-act.busy { opacity: .5; cursor: progress; }
+.rc-flash { position: absolute; right: 0; top: calc(100% + 8px); padding: 6px 12px; border-radius: 8px; background: var(--ink); color: var(--white);
+            font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+/* ---------- servings ---------- */
+.rc-ing-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.rc-ing-head h3 { margin: 0; }
+.rc-serves { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.rc-serves > .ic { width: 17px; height: 17px; }
+.rc-serves button { width: 32px; height: 32px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; }
+.rc-serves button .ic { width: 16px; height: 16px; }
+.rc-serves button:hover:not(:disabled) { background: var(--ink); color: var(--white); }
+.rc-serves button:disabled { opacity: .3; cursor: default; }
+.rc-serves button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rc-serves output { min-width: 1.6em; text-align: center; font-size: 17px; font-variant-numeric: tabular-nums; }
+
+/* ---------- printing: just the recipe (or, from the browser's own Print, every recipe shown) ---------- */
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; }
+  .tn, .tn-dragon-link, .tn-brand, .tn-panel, .ft, .rp-head, .rp-bar, .rp-empty, .rp::before, .rc-actions, .rc-serves button { display: none !important; }
+  .print-one .rc:not(.print-me) { display: none !important; }
+  .rp { padding: 0; }
+  .rp-list { gap: 0; }
+  .rc { border: 0; border-radius: 0; break-after: page; }
+  .rc-photo:has(.ph) { display: none; }            /* no placeholder art on paper; a real photo still prints */
+  .rc-body { padding: 0; }
+  .rc-cols { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); }
+  .rc-uses a { text-decoration: none; }
+  .rc mark { background: none; }
+}

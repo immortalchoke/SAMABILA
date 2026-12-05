@@ -8,7 +8,8 @@
 //
 // Each recipe: id, title, blurb, products (SAMABILA products it uses: korean, chicken, lite, pho,
 // multigrain), type (Noodles, Soups, Rice, Sides & snacks), minutes, serves, ingredients as
-// [amount, item] pairs, and steps. photo: an image path (leave out to show the placeholder).
+// [amount, item] pairs, and steps. In steps, an amount in {braces} scales with the servings like the
+// ingredients do. photo: an image path (leave out to show the placeholder).
 
 export const RECIPES = [
   {
@@ -67,10 +68,10 @@ export const RECIPES = [
       ["3 Tbsp", "neutral oil (divided)"], ["3", "scallions, finely chopped"], ["½", "cucumber, sliced"],
     ],
     steps: [
-      "Warm 1 Tbsp oil in a pot and cook the garlic and half the ginger for 1 minute.",
+      "Warm {1 Tbsp} oil in a pot and cook the garlic and half the ginger for 1 minute.",
       "Add the rice, water and seasoning. Bring to a boil, cover, and cook on low for 15 minutes. Rest 10 minutes, covered.",
-      "Meanwhile, sear the tofu in 1 Tbsp oil until golden on both sides.",
-      "For the sauce, heat the last 1 Tbsp oil until shimmering and pour it over the scallions and the rest of the ginger.",
+      "Meanwhile, sear the tofu in {1 Tbsp} oil until golden on both sides.",
+      "For the sauce, heat the last {1 Tbsp} oil until shimmering and pour it over the scallions and the rest of the ginger.",
       "Serve the rice with the tofu, cucumber and scallion sauce.",
     ],
   },

@@ -5,6 +5,7 @@
 // shared or bookmarked, and #<recipe id> links to a single recipe.
 import { RECIPES } from "./recipes-data.js";
 import { icon, itemIcon } from "./icons.js";
+import { scaleAmount, scaleStep, recipeImage } from "./recipe-tools.js";
 
 // SAMABILA products: name, and packet color (used for the photo placeholders)
 const PRODUCTS = {
@@ -32,34 +33,98 @@ list.innerHTML = RECIPES.map(r => {
     </div>
     <div class="rc-body">
     <header class="rc-head">
-      <h2 id="${r.id}-t"><a href="#${r.id}" data-hl>${esc(r.title)}</a></h2>
+      <div class="rc-title">
+        <h2 id="${r.id}-t"><a href="#${r.id}" data-hl>${esc(r.title)}</a></h2>
+        <div class="rc-actions">
+          <button type="button" class="rc-act" data-print aria-label="Print ${esc(r.title)}" title="Print">${icon("printer")}</button>
+          <button type="button" class="rc-act" data-share aria-label="Share ${esc(r.title)} as an image" title="Share as an image">${icon("share")}</button>
+        </div>
+      </div>
       <p class="rc-blurb" data-hl>${esc(r.blurb)}</p>
       <ul class="rc-meta">
         <li>${icon("clock")}${mins(r.minutes)}</li>
-        <li>${icon("users")}Serves ${r.serves}</li>
         <li>${icon("list")}${esc(r.type)}</li>
       </ul>
     </header>
     <div class="rc-cols">
       <div class="rc-ing">
-        <h3>Ingredients</h3>
+        <div class="rc-ing-head">
+          <h3>Ingredients</h3>
+          <div class="rc-serves" role="group" aria-label="Servings">
+            ${icon("users")}<span>Serves</span>
+            <button type="button" data-serve="-1" aria-label="Fewer servings">${icon("minus")}</button>
+            <output aria-live="polite">${r.serves}</output>
+            <button type="button" data-serve="1" aria-label="More servings">${icon("plus")}</button>
+          </div>
+        </div>
         <ul>${r.ingredients.map(([a, i]) => `<li>
-          <span class="amt">${esc(a)}</span>
+          <span class="amt" data-amt="${esc(a)}">${esc(a)}</span>
           <span>${icon(itemIcon(i)) || '<i class="ic-gap"></i>'}<span data-hl>${esc(i)}</span></span></li>`).join("")}</ul>
         <p class="rc-uses"><span>Made with</span>${r.products.map(p => `<a href="index.html#product-${p}">${PRODUCTS[p].name}</a>`).join(", ")}</p>
       </div>
       <div class="rc-steps">
         <h3>Steps</h3>
-        <ol>${r.steps.map(s => `<li><span data-hl>${esc(s)}</span></li>`).join("")}</ol>
+        <ol>${r.steps.map(s => `<li><span data-hl data-step="${esc(s)}">${esc(scaleStep(s, 1))}</span></li>`).join("")}</ol>
       </div>
     </div>
     </div>
   </article>`;
 }).join("");
 const cards = RECIPES.map(r => ({ r, el: document.getElementById(r.id),
-  text: [r.title, r.blurb, r.type, ...r.ingredients.map(i => i[1]), ...r.steps, ...r.products.map(p => PRODUCTS[p].name)].join(" ").toLowerCase() }));
+  text: [r.title, r.blurb, r.type, ...r.ingredients.map(i => i[1]), ...r.steps.map(s => scaleStep(s, 1)), ...r.products.map(p => PRODUCTS[p].name)].join(" ").toLowerCase() }));
 // remember each highlightable element's plain text, so highlights can be redrawn from it
 const hlEls = [...list.querySelectorAll("[data-hl]")].map(el => ({ el, text: el.textContent }));
+let lastWords = [];
+
+// ---------- servings: rescale every amount in the card, steps included ----------
+const serves = new Map(RECIPES.map(r => [r.id, r.serves]));
+function setServes(r, el, n) {
+  n = Math.min(24, Math.max(1, n)); serves.set(r.id, n);
+  const k = n / r.serves;
+  el.querySelector(".rc-serves output").textContent = n;
+  el.querySelector('[data-serve="-1"]').disabled = n === 1;
+  el.querySelectorAll("[data-amt]").forEach(a => { a.textContent = scaleAmount(a.dataset.amt, k); });
+  el.querySelectorAll("[data-step]").forEach(sp => { hlEls.find(h => h.el === sp).text = scaleStep(sp.dataset.step, k); });
+  highlight(lastWords);
+}
+
+// ---------- print (just this card) and share (an image of it) ----------
+function printCard(el) {
+  document.body.classList.add("print-one"); el.classList.add("print-me");
+  const done = () => { document.body.classList.remove("print-one"); el.classList.remove("print-me"); removeEventListener("afterprint", done); };
+  addEventListener("afterprint", done);
+  print();
+}
+async function shareCard(r, btn) {
+  btn.disabled = true; btn.classList.add("busy");
+  try {
+    const blob = await recipeImage(r, { serves: serves.get(r.id), color: PRODUCTS[r.products[0]]?.color || "#F3EEE6", minutes: mins(r.minutes).toUpperCase() });
+    const file = new File([blob], `samabila-${r.id}.png`, { type: "image/png" });
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: r.title }).catch(() => {});   // phones: the share sheet
+    } else {   // desktops: save the image
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: file.name });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      flash(btn, "Image saved");
+    }
+  } catch (e) { flash(btn, "Couldn't make the image"); }
+  btn.disabled = false; btn.classList.remove("busy");
+}
+function flash(btn, msg) {
+  const t = Object.assign(document.createElement("span"), { className: "rc-flash", textContent: msg });
+  t.setAttribute("role", "status");
+  btn.parentElement.append(t); setTimeout(() => t.remove(), 2200);
+}
+
+list.addEventListener("click", e => {
+  const el = e.target.closest(".rc"); if (!el) return;
+  const r = RECIPES.find(x => x.id === el.id), b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.serve) setServes(r, el, serves.get(r.id) + +b.dataset.serve);
+  else if (b.hasAttribute("data-print")) printCard(el);
+  else if (b.hasAttribute("data-share")) shareCard(r, b);
+});
+cards.forEach(({ r, el }) => setServes(r, el, r.serves));
 
 // ---------- filters ----------
 const state = { q: "", made: "", type: "" };
@@ -71,6 +136,7 @@ document.getElementById("rpSearchIc").outerHTML = icon("search");
 document.querySelectorAll(".rp-chev").forEach(c => c.innerHTML = icon("chevron-down"));
 
 function highlight(words) {
+  lastWords = words;
   const re = words.length ? new RegExp(`(${words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi") : null;
   for (const { el, text } of hlEls) el.innerHTML = re ? esc(text).replace(re, "<mark>$1</mark>") : esc(text);
 }
