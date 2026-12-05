@@ -6,6 +6,9 @@
 <title>SAMABILA hero prototype</title>
 <link rel="stylesheet" href="../../styles/tokens.css">
 <style>
+  /* the page never scrolls sideways: things that hang off the edge on purpose (bowls, bags, the
+     shop's 3D pouches mid-turn) get clipped. "clip" (not "hidden") keeps the sticky sections working. */
+  html, body { overflow-x: clip; }
   /* the thick black outline around white display type: the letters' shapes copied in a ring of
      offsets, not a text stroke (a thick stroke folds over itself in small holes like the eye of an
      "e" and leaves gaps; solid copies fill them). Used on the shop heading. */
@@ -203,7 +206,7 @@
      No panels: 3D stand-up pouches float over a soft shadow (js/pouch3d.js; hover turns one around,
      the pointer tilts it). Color lives in each product's flavor chip. Products rise in on scroll,
      tipped back and leaning outward, then settle. */
-  .shop { position: relative; padding: clamp(64px, 9vw, 128px) clamp(20px, 6vw, 112px) clamp(64px, 8vw, 112px); background: var(--white); color: var(--ink); }
+  .shop { position: relative; overflow-x: clip; padding: clamp(64px, 9vw, 128px) clamp(20px, 6vw, 112px) clamp(64px, 8vw, 112px); background: var(--white); color: var(--ink); }
   .s-head { text-align: center; margin: 0 auto clamp(32px, 5vw, 64px); }
   .s-head h2 { margin: 0; font-size: clamp(48px, 34px + 4.2vw, 112px); line-height: 1; font-weight: 600; color: var(--white); text-shadow: var(--outline); }
   .s-head p { margin: var(--space-m) auto 0; max-width: 32rem; font-size: var(--hero-lead); line-height: var(--leading-body); }
