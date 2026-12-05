@@ -6,7 +6,9 @@
 <title>SAMABILA hero prototype</title>
 <link rel="stylesheet" href="../../styles/tokens.css">
 <style>
-  /* the thick black outline around white display type (offset copies, so letter holes fill) */
+  /* the thick black outline around white display type: the letters' shapes copied in a ring of
+     offsets, not a text stroke (a thick stroke folds over itself in small holes like the eye of an
+     "e" and leaves gaps; solid copies fill them). Used on the shop heading. */
   :root { --outline: 0.100em 0.000em 0 var(--ink), 0.099em 0.016em 0 var(--ink), 0.095em 0.031em 0 var(--ink), 0.089em 0.045em 0 var(--ink), 0.081em 0.059em 0 var(--ink), 0.071em 0.071em 0 var(--ink), 0.059em 0.081em 0 var(--ink), 0.045em 0.089em 0 var(--ink), 0.031em 0.095em 0 var(--ink), 0.016em 0.099em 0 var(--ink), 0.000em 0.100em 0 var(--ink), -0.016em 0.099em 0 var(--ink), -0.031em 0.095em 0 var(--ink), -0.045em 0.089em 0 var(--ink), -0.059em 0.081em 0 var(--ink), -0.071em 0.071em 0 var(--ink), -0.081em 0.059em 0 var(--ink), -0.089em 0.045em 0 var(--ink), -0.095em 0.031em 0 var(--ink), -0.099em 0.016em 0 var(--ink), -0.100em 0.000em 0 var(--ink), -0.099em -0.016em 0 var(--ink), -0.095em -0.031em 0 var(--ink), -0.089em -0.045em 0 var(--ink), -0.081em -0.059em 0 var(--ink), -0.071em -0.071em 0 var(--ink), -0.059em -0.081em 0 var(--ink), -0.045em -0.089em 0 var(--ink), -0.031em -0.095em 0 var(--ink), -0.016em -0.099em 0 var(--ink), -0.000em -0.100em 0 var(--ink), 0.016em -0.099em 0 var(--ink), 0.031em -0.095em 0 var(--ink), 0.045em -0.089em 0 var(--ink), 0.059em -0.081em 0 var(--ink), 0.071em -0.071em 0 var(--ink), 0.081em -0.059em 0 var(--ink), 0.089em -0.045em 0 var(--ink), 0.095em -0.031em 0 var(--ink), 0.099em -0.016em 0 var(--ink), 0.069em 0.011em 0 var(--ink), 0.062em 0.032em 0 var(--ink), 0.049em 0.049em 0 var(--ink), 0.032em 0.062em 0 var(--ink), 0.011em 0.069em 0 var(--ink), -0.011em 0.069em 0 var(--ink), -0.032em 0.062em 0 var(--ink), -0.049em 0.049em 0 var(--ink), -0.062em 0.032em 0 var(--ink), -0.069em 0.011em 0 var(--ink), -0.069em -0.011em 0 var(--ink), -0.062em -0.032em 0 var(--ink), -0.049em -0.049em 0 var(--ink), -0.032em -0.062em 0 var(--ink), -0.011em -0.069em 0 var(--ink), 0.011em -0.069em 0 var(--ink), 0.032em -0.062em 0 var(--ink), 0.049em -0.049em 0 var(--ink), 0.062em -0.032em 0 var(--ink), 0.069em -0.011em 0 var(--ink); }
   @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
   @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
@@ -47,11 +49,7 @@
   .copy { position: absolute; z-index: 5; left: 0; top: 0; }
   .copy h1 { margin: 0; font-weight: 600; line-height: var(--leading-display); letter-spacing: 0;
              font-size: var(--hero-title);
-             color: var(--white);
-             /* Outline: the letters' shapes copied in a ring of offsets around them, not a text stroke.
-                A thick stroke folds over itself inside small holes (the eye of an "e", the bowl of
-                an "a") and leaves gaps; solid copies fill those holes completely. */
-             text-shadow: var(--outline); }
+             color: var(--white); }
   .sub { margin: var(--space-m) 0 0; font-weight: 500; font-size: var(--hero-lead); line-height: var(--leading-body); }
   /* the Shop pill; screen readers hear "Shop Korean" */
   /* Shop pill with the diet badges beside it; the badges are the pill's height */
