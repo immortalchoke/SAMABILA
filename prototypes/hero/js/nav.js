@@ -36,7 +36,7 @@ draw(); tone();
 // phone menu
 const btn = document.getElementById("menuBtn"), panel = document.getElementById("tnPanel"), icon = document.getElementById("menuIcon");
 function setMenu(open) {
-  panel.classList.toggle("open", open); tone();
+  panel.classList.toggle("open", open); document.documentElement.classList.toggle("menu-open", open); tone();
   btn.setAttribute("aria-expanded", open);
   btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   icon.setAttribute("d", open ? "M6 6l12 12M18 6L6 18" : "M4 8h16M4 16h16");

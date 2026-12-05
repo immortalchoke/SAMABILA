@@ -3,7 +3,7 @@
 // dragon and wordmark (moved and scaled with a transform), so they land exactly where the nav has them.
 // While big, the dragon is the brand's animated "in love" character (hearts for eyes, on a loop) and the
 // wordmark is the white-with-black-outline version; each cross-fades into the nav's own (the eating
-// dragon, the solid white wordmark) just before it lands.
+// dragon, the white wordmark with the red outline) just before it lands.
 const intro = document.getElementById("intro");
 const link = document.querySelector(".tn-dragon-link"), mark = document.querySelector(".tn-mark");
 const tag = intro?.querySelector(".in-tag"), cue = intro?.querySelector(".in-cue"), menu = document.getElementById("tnPanel");

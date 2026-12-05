@@ -22,7 +22,7 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
             display: flex; align-items: center; min-height: 44px; text-decoration: none; color: #fff; }
 .tn-brand.blend { mix-blend-mode: difference; }
 .tn-brand:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
-.tn-wordmark { height: clamp(18px, 1.9vw, 26px); width: auto; display: block; }
+.tn-wordmark { height: clamp(21.6px, 2.28vw, 31.2px); width: auto; display: block; margin-left: -1.47%; }   /* the outline version: white fill, red outline */
 .tn-dragon-link { position: fixed; z-index: 60; top: var(--nav-top); left: var(--nav-x); width: var(--dragon); height: var(--dragon); display: block; border-radius: 50%; }
 .tn-dragon { display: block; width: 100%; height: 100%; background: url("../nav/dragon-eating-sprite.webp") 0 0 / 1000% 1000% no-repeat; }
 .tn-links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); list-style: none; margin: 0; padding: 0; }
@@ -95,7 +95,7 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
 /* the wordmark: solid white in the nav; while it's big in the intro, the white-with-black-outline version shows instead */
 .tn-mark { position: relative; display: block; }
 .tn-mark .tn-wordmark { opacity: calc(1 - var(--big, 0)); }
-.tn-wordmark-big { position: absolute; left: -1.512%; top: -10.151%; width: 103.011%; height: auto; opacity: var(--big, 0); pointer-events: none; }
+.tn-wordmark-big { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: var(--big, 0); pointer-events: none; }
 /* while big, the brand's smiling dragon (sharp at any size); it cross-fades into the nav's eating dragon as it lands */
 .tn-smile { position: absolute; left: -15.03%; top: -6.21%; width: 131.46%; height: auto; opacity: var(--smile, 0); pointer-events: none; }
 .tn-dragon { opacity: calc(1 - var(--smile, 0)); }
@@ -146,3 +146,9 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
 .ft a.ft-soc { display: flex; width: fit-content; align-items: center; gap: 10px; }
 .ft a.ft-soc:hover { text-decoration: none; }
 .ft-ic { flex: none; width: 18px; height: 18px; margin-block: -4px; }   /* keeps rows the same height as the text-only columns */
+
+/* Menu open (black panel): the wordmark and the dragon switch to white fill with black outlines */
+.tn-wordmark-menu { position: absolute; left: 0; top: 0; width: 100%; height: auto; visibility: hidden; pointer-events: none; }
+.menu-open .tn-mark .tn-wordmark { visibility: hidden; }
+.menu-open .tn-wordmark-menu { visibility: visible; }
+.menu-open .tn-dragon { background-image: url("../nav/dragon-eating-sprite-mono.webp"); }
