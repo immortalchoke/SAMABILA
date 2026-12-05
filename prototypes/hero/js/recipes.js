@@ -47,22 +47,22 @@ list.innerHTML = RECIPES.map(r => {
         </div>
       </div>
       <p class="rc-blurb" data-hl>${esc(r.blurb)}</p>
-      <ul class="rc-meta">
-        <li>${icon("clock")}${mins(r.minutes)}</li>
-        <li>${icon("list")}${esc(r.type)}</li>
-      </ul>
+      <div class="rc-meta-row">
+        <ul class="rc-meta">
+          <li>${icon("clock")}${mins(r.minutes)}</li>
+          <li>${icon("list")}${esc(r.type)}</li>
+        </ul>
+            <div class="rc-serves" role="group" aria-label="Servings">
+          ${icon("users")}<span>Serves</span>
+          <button type="button" data-serve="-1" aria-label="Fewer servings">${icon("minus")}</button>
+          <output aria-live="polite">${r.serves}</output>
+          <button type="button" data-serve="1" aria-label="More servings">${icon("plus")}</button>
+        </div>
+      </div>
     </header>
     <div class="rc-cols">
       <div class="rc-ing">
-        <div class="rc-ing-head">
-          <h3>Ingredients</h3>
-          <div class="rc-serves" role="group" aria-label="Servings">
-            ${icon("users")}<span>Serves</span>
-            <button type="button" data-serve="-1" aria-label="Fewer servings">${icon("minus")}</button>
-            <output aria-live="polite">${r.serves}</output>
-            <button type="button" data-serve="1" aria-label="More servings">${icon("plus")}</button>
-          </div>
-        </div>
+        <h3>Ingredients</h3>
         <ul>${r.ingredients.map(([a, i]) => `<li>
           <span class="amt" data-amt="${esc(a)}">${esc(a)}</span>
           <span>${icon(itemIcon(i)) || '<i class="ic-gap"></i>'}${shopLink(i, `<span data-hl>${esc(i)}</span>`)}</span></li>`).join("")}</ul>
