@@ -38,3 +38,40 @@ function setMenu(open) {
 btn.addEventListener("click", () => setMenu(!panel.classList.contains("open")));
 panel.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
 addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+
+// ---------- in-page links glide instead of jumping ----------
+// A quick eased scroll (about half a second, a little longer for long distances). A wheel, touch or
+// key press takes over; reduced motion jumps straight there.
+const stillScroll = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let glide = 0;
+export function glideTo(y, onDone) {
+  cancelAnimationFrame(glide);
+  y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
+  const from = scrollY, dist = y - from;
+  if (stillScroll || Math.abs(dist) < 2) { scrollTo(0, y); onDone?.(); return; }
+  const dur = Math.min(900, 420 + Math.sqrt(Math.abs(dist)) * 4), t0 = performance.now();
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const stop = () => { cancelAnimationFrame(glide); off(); };
+  const off = () => ["wheel", "touchstart", "keydown"].forEach(ev => removeEventListener(ev, stop));
+  ["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, stop, { passive: true, once: true }));
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur);
+    scrollTo(0, from + dist * ease(t));
+    if (t < 1) glide = requestAnimationFrame(step); else { off(); onDone?.(); }
+  };
+  glide = requestAnimationFrame(step);
+}
+export const glideToEl = (el, block = "start") => {
+  const r = el.getBoundingClientRect();
+  glideTo(scrollY + r.top - (block === "center" ? (innerHeight - r.height) / 2 : 0));
+};
+document.addEventListener("click", e => {
+  if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  const id = a.getAttribute("href").slice(1), el = id ? document.getElementById(id) : null;
+  if (!el && id !== "top" && id !== "") return;
+  e.preventDefault();
+  if (id === "top" || id === "" || el.id === "top") glideTo(0); else glideToEl(el);
+  history.replaceState(null, "", id && id !== "top" ? `#${id}` : location.pathname + location.search);
+});

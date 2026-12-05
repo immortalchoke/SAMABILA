@@ -15,6 +15,7 @@
 import { FLAVORS } from "./hero.js";
 import { mountPouch } from "./pouch3d.js";
 import { badgeHTML, wireBadges } from "./badges.js";
+import { glideToEl } from "./nav.js";
 
 // The products, from samabila.com's Shopify store (checked Dec 4, 2026): each one's Shopify
 // variant id (used to send the bag to checkout), price and stock. The label says what it is; the
@@ -170,7 +171,7 @@ export function initShop(root) {
     const id = e.currentTarget.dataset.flavor, card = id && document.getElementById(`shop-${id}`);
     if (!card) return;
     e.preventDefault();
-    card.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+    glideToEl(card, "center");
     card.classList.remove("ping"); void card.offsetWidth; card.classList.add("ping");
   });
 
