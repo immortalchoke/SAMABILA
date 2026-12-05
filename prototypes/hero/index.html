@@ -428,7 +428,7 @@
             color: var(--ink); text-decoration: none; font-weight: 600; font-size: 18px; }
   .online-logo { display: grid; place-items: center; width: 64px; height: 44px; flex: none; }
   .online-logo img { max-width: 100%; max-height: 44px; width: auto; height: auto; }
-  .online-type { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+  .online-ph { width: 28px; height: 28px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }   /* placeholder until an approved Amazon logo is added */
   .online .find-ar { margin-left: auto; }
   .online:hover .find-ar, .online:focus-visible .find-ar, .store-dir:hover .find-ar, .store-dir:focus-visible .find-ar { translate: 3px -3px; }
   .online:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
@@ -615,7 +615,7 @@
     <h3 class="find-h">Online</h3>
     <ul class="find-online">
       <li><a class="online" href="#shop"><span class="online-logo"><img src="nav/dragon-smile.svg" alt=""></span><span class="online-name">samabila.com</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
-      <li><a class="online" href="https://www.amazon.com/s?srs=39040541011&amp;rh=p_89%3ASAMABILA" target="_blank" rel="noopener"><span class="online-logo"><img src="stores/amazon.svg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'online-type',textContent:'amazon'}))"></span><span class="online-name">Amazon</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+      <li><a class="online" href="https://www.amazon.com/s?srs=39040541011&amp;rh=p_89%3ASAMABILA" target="_blank" rel="noopener"><span class="online-logo"><svg class="online-ph" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8M7.5 5.5l9 5"/></svg></span><span class="online-name">Amazon</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
       <li><a class="online" href="https://theramenbae.com/" target="_blank" rel="noopener"><span class="online-logo"><img src="stores/ramen-bae.webp" alt="" width="311" height="290"></span><span class="online-name">Ramen Bae</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
     </ul>
     <p class="find-note"><strong>Are you a retailer?</strong> Write to <a href="mailto:wholesale@samabila.com">wholesale@samabila.com</a>.</p>
