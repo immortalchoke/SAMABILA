@@ -1,0 +1,240 @@
+// About page: the story of the name, played by scrolling. Every step is a pure function of how far
+// the visitor has scrolled (u, counted in "beats" of about one screen), so scrolling back plays it
+// in reverse. Steps:
+//   1. "SAMHWA VILLA" in the sky; its letters slide together into SAMABILA (H, W and one L drop out,
+//      V turns into B), then the real wordmark takes over.
+//   2. The view pans down the building and one window lights up.
+//   3. We zoom into that window and land inside the room (1988).
+//   4. Five photos: each appears big with its words, then flies into a frame in the room.
+//   5. The years count up to 2026 while the room changes around the photos.
+//   6. A bag of SAMABILA drops onto the table. Shop and recipe links.
+import { makeFilter } from "./motionblur.js";
+
+const $ = id => document.getElementById(id);
+const run = $("abRun"), ext = $("abExt"), lit = ext.querySelector(".ab-lit"), nameBox = $("abName"), letters = $("abLetters");
+const mark = nameBox.querySelector(".ab-mark"), sub = nameBox.querySelector(".ab-sub"), ko = nameBox.querySelector(".ab-ko");
+const hint = $("abHint"), room = $("abRoom"), now = room.querySelector(".ab-now"), framesBox = room.querySelector(".ab-frames");
+const frames = [...room.querySelectorAll(".ab-frame")], cards = [...document.querySelectorAll(".ab-card")];
+const scrim = $("abScrim"), year = $("abYear"), bag = $("abBag"), bagImg = bag.querySelector("img"), shadow = bag.querySelector(".ab-shadow"), end = $("abEnd");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---- the pictures, in their own pixels ----
+const EXT = { w: 744, h: 1172, win: { x: 308, y: 657, w: 70 }, roof: 300 };
+const ROOM = { w: 1376, h: 768, table: { x: 688, y: 520 } };
+// each frame's picture corners: top-left, top-right, bottom-right, bottom-left (found from the green areas)
+const QUADS = [
+  [[95, 494], [139, 488], [161, 578], [116, 589]],      // on the TV stand
+  [[328, 213], [417, 212], [418, 338], [328, 338]],     // back wall, left
+  [[585, 372], [645, 372], [642, 446], [581, 445]],     // windowsill
+  [[957, 214], [1047, 213], [1047, 339], [957, 339]],   // back wall, right
+  [[1264, 424], [1321, 427], [1301, 527], [1245, 517]], // on the shelf
+];
+
+// ---- timeline, in beats ----
+const BEAT = 1.3, B0 = 4.0;                       // photo beats: start, length
+const T = { morph: [0.15, 0.85], mark: [0.85, 1.15], pan: [1.2, 2.2], light: [2.2, 2.5], zoom: [2.55, 3.6],
+            years: [B0 + 5 * BEAT, B0 + 5 * BEAT + 1.2] };
+T.drop = [T.years[1], T.years[1] + 1.0]; T.end = [T.drop[1], T.drop[1] + 0.5];
+const TOTAL = T.end[1] + 0.6;
+
+// ---- easing ----
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (u, [a, b]) => clamp((u - a) / (b - a));
+function bezier(x1, y1, x2, y2) {                // CSS cubic-bezier, solved for x
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = t => ((ax * t + bx) * t + cx) * t, dX = t => (3 * ax * t + 2 * bx) * t + cx, Y = t => ((ay * t + by) * t + cy) * t;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let t = x; for (let i = 0; i < 6; i++) t -= (X(t) - x) / (dX(t) || 1e-6); return Y(clamp(t)); };
+}
+const ease = bezier(.2, .8, .3, 1), spring = bezier(.3, 1.4, .5, 1), inOut = bezier(.6, 0, .3, 1), inQ = t => t * t;
+const blur = px => (still || px < .05 ? "none" : `blur(${px.toFixed(2)}px)`);
+
+// ---- the name: one span per letter, slid between the two spellings ----
+const SRC = "SAMHWA VILLA", DST = "SAMABILA";
+const MAP = { 0: 0, 1: 1, 2: 2, 5: 3, 7: 4, 8: 5, 9: 6, 11: 7 };      // source letter -> target slot (V at 7 becomes B)
+const spans = [...SRC].map(ch => { const s = document.createElement("span"); s.textContent = ch; letters.append(s); return s; });
+const bSpan = Object.assign(document.createElement("span"), { textContent: "B" }); bSpan.style.opacity = 0; letters.append(bSpan);
+let srcX = [], dstX = [], lettersW = 0;
+function measure(text) {
+  const m = document.createElement("div"); m.className = "ab-letters"; m.style.cssText = "position:absolute;visibility:hidden;white-space:pre;height:auto";
+  m.innerHTML = [...text].map(c => `<b style="font-weight:inherit">${c}</b>`).join(""); nameBox.append(m);
+  const r0 = m.getBoundingClientRect(), xs = [...m.children].map(b => b.getBoundingClientRect().left - r0.left), w = r0.width; m.remove();
+  return { xs, w };
+}
+
+// ---- sizes (recomputed on resize) ----
+let vw, vh, unit, s0, tx0, ty0, ty1, kFrame = [], r0;
+function layout() {
+  vw = innerWidth; vh = innerHeight; unit = vh * 0.9;
+  run.style.height = `${TOTAL * unit + vh}px`;
+  s0 = Math.max(vw / EXT.w, vh / EXT.h);
+  tx0 = (vw - EXT.w * s0) / 2;
+  ty0 = Math.max(0, 0.58 * vh - EXT.roof * s0);                     // leave the top of the screen to the sky
+  ty1 = clamp(vh * 0.5 - EXT.win.y * s0, vh - EXT.h * s0, ty0);
+  r0 = Math.max(vw / ROOM.w, vh / ROOM.h);
+  kFrame = QUADS.map(q => clamp(0.24 * vh / ((q[2][1] - q[0][1]) * r0), 1, 2.2));
+  const a = measure(SRC), b = measure(DST); lettersW = a.w;
+  srcX = a.xs.map(x => x - a.w / 2); dstX = b.xs.map(x => x - b.w / 2);
+  const lh = letters.getBoundingClientRect().height; mark.style.height = `${lh * 0.92}px`; mark.style.top = `${letters.offsetTop + lh * 0.04}px`;
+  QUADS.forEach((q, i) => warp(frames[i], q));
+  draw();
+}
+
+// ---- matrix3d that maps a w x h box onto four corners (a perspective warp) ----
+function warp(el, q) {
+  const pad = 3, cx = q.reduce((s, p) => s + p[0], 0) / 4, cy = q.reduce((s, p) => s + p[1], 0) / 4;
+  const p = q.map(([x, y]) => { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); return [x + dx / d * pad, y + dy / d * pad]; });
+  const w = 200, h = 200 * (q[2][1] - q[0][1]) / (q[1][0] - q[0][0]);
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = p;
+  const sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, den = dx1 * dy2 - dx2 * dy1;
+  const g = (sx * dy2 - dx2 * sy) / den, k = (dx1 * sy - sx * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + k * x3, d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
+  el.style.width = `${w}px`; el.style.height = `${h}px`;
+  el.style.transform = `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${k / h},0,0,1,0,${x0},${y0},0,1)`;
+}
+
+// ---- the room camera: a point to look at and a zoom; always keeps the room covering the screen ----
+function cam(fx, fy, k) {
+  const S = r0 * k;
+  return { S, x: clamp(vw / 2 - fx * S, vw - ROOM.w * S, 0), y: clamp(vh / 2 - fy * S, vh - ROOM.h * S, 0) };
+}
+const center = q => [q.reduce((s, p) => s + p[0], 0) / 4, q.reduce((s, p) => s + p[1], 0) / 4];
+function shots() {                                 // [time, x, y, zoom]
+  const list = [[B0 - 0.4, ROOM.w / 2, ROOM.h / 2, 1]];
+  QUADS.forEach((q, i) => { const [x, y] = center(q), t = B0 + i * BEAT; list.push([t, ...list.at(-1).slice(1)]); list.push([t + 0.32, x, y, kFrame[i]]); });
+  list.push([T.years[0], ...list.at(-1).slice(1)], [T.years[0] + 0.35, ROOM.w / 2, ROOM.h / 2, 1]);
+  list.push([T.drop[0], ROOM.w / 2, ROOM.h / 2, 1], [T.drop[0] + 0.35, ROOM.table.x, ROOM.table.y, vw < 700 ? 1.5 : 1.35]);
+  return list;
+}
+function camAt(u) {
+  const L = shots();
+  if (u <= L[0][0]) return L[0].slice(1);
+  for (let i = 1; i < L.length; i++) if (u <= L[i][0]) {
+    const [t0, ...a] = L[i - 1], [t1, ...b] = L[i], t = inOut(clamp((u - t0) / (t1 - t0 || 1)));
+    return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), t))];
+  }
+  return L.at(-1).slice(1);
+}
+
+// ---- photo cards ----
+const pics = cards.map(c => c.querySelector(".ab-pic")), caps = cards.map(c => c.querySelector("figcaption"));
+const imgs = pics.map(p => p.querySelector("img"));
+function bigRect(i) {
+  const im = imgs[i], ar = (im.naturalWidth || 4) / (im.naturalHeight || 3), wide = vw >= 860;
+  const maxW = wide ? vw * 0.46 : vw - 48, maxH = wide ? vh * 0.62 : vh * 0.44;
+  let w = maxW, h = w / ar; if (h > maxH) { h = maxH; w = h * ar; }
+  const x = wide ? vw * 0.42 - w : (vw - w) / 2, y = wide ? (vh - h) / 2 : Math.max(84, vh * 0.12);
+  return { x, y, w, h, wide };
+}
+function frameRect(i, c) {
+  const xs = QUADS[i].map(p => p[0] * c.S + c.x), ys = QUADS[i].map(p => p[1] * c.S + c.y);
+  return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+}
+
+// ---- the bag's motion blur, along the fall only ----
+const mb = makeFilter();
+
+let lastU = -1;
+function draw() {
+  const u = clamp((scrollY - run.offsetTop) / unit, 0, TOTAL);
+  lastU = u;
+
+  // 1. the name
+  hint.style.opacity = 0.7 * (1 - seg(u, [0, 0.12]));
+  ko.style.opacity = 0.7 * (1 - seg(u, [0.25, 0.6]));
+  const e = seg(u, T.morph);
+  spans.forEach((s, i) => {
+    const j = MAP[i], st = ease(clamp(e * 1.25 - i * 0.022));
+    if (j === undefined) {                       // H, W, the second L (and the space) drop away
+      const d = ease(clamp(e * 2.2));
+      s.style.transform = `translate(${vw / 2 + srcX[i]}px, ${d * 0.5}em)`;
+      s.style.opacity = 1 - d; s.style.filter = blur(d * 6);
+      return;
+    }
+    s.style.transform = `translate(${vw / 2 + lerp(srcX[i], dstX[j], st)}px, 0)`;
+    if (i === 7) { s.style.opacity = 1 - seg(st, [0.35, 0.7]); bSpan.style.transform = s.style.transform; bSpan.style.opacity = seg(st, [0.35, 0.7]); }
+  });
+  const m = seg(u, T.mark);
+  letters.style.opacity = 1 - seg(u, [0.9, 1.08]); letters.style.filter = blur(seg(u, [0.9, 1.08]) * 6);
+  mark.style.opacity = ease(m); mark.style.filter = blur((1 - ease(m)) * 8); mark.style.scale = lerp(0.94, 1, ease(m));
+  const sb = ease(seg(u, [1.0, 1.25])); sub.style.opacity = sb; sub.style.transform = `translateY(${(1 - sb) * 14}px)`;
+
+  // 2. pan down the building, light the window
+  const p = inOut(seg(u, T.pan)), ty = lerp(ty0, ty1, p);
+  const roofOnScreen = EXT.roof * s0 + ty0, nh = nameBox.offsetHeight;
+  const nameTop = Math.max(84, (76 + roofOnScreen) / 2 - nh / 2);
+  nameBox.style.transform = `translateY(${nameTop + (ty - ty0) - p * vh * 0.25}px)`;
+  nameBox.style.opacity = 1 - seg(u, [1.3, 1.9]);
+  const L = seg(u, T.light);                     // a little flicker as the lamp comes on
+  lit.style.opacity = L < 0.25 ? L * 2.4 : L < 0.45 ? 0.6 - (L - 0.25) * 2.2 : clamp(0.16 + (L - 0.45) * 1.6);
+
+  // 3. zoom into the window
+  const z = seg(u, T.zoom), zi = Math.pow(z, 1.6), Z = Math.max(vw, vh) * 1.6 / (EXT.win.w * s0);
+  const S = s0 * Math.pow(Z, zi), wx0 = tx0 + EXT.win.x * s0, wy0 = ty + EXT.win.y * s0;
+  const cx = lerp(wx0, vw / 2, inOut(z)), cy = lerp(wy0, vh / 2, inOut(z));
+  ext.style.transform = z > 0 ? `translate(${cx - EXT.win.x * S}px, ${cy - EXT.win.y * S}px) scale(${S})` : `translate(${tx0}px, ${ty}px) scale(${s0})`;
+  ext.style.opacity = 1 - seg(u, [3.3, 3.6]);
+  ext.style.visibility = u > 3.62 ? "hidden" : "";
+
+  // 4. the room
+  const inR = seg(u, [3.25, 3.6]), settle = ease(seg(u, [3.25, B0]));
+  room.style.opacity = inR; room.style.visibility = inR ? "" : "hidden";
+  let [fx, fy, k] = camAt(u); k *= lerp(1.5, 1, settle);
+  const c = cam(fx, fy, k);
+  room.style.transform = `translate(${c.x}px, ${c.y}px) scale(${c.S})`;
+  room.style.filter = blur((1 - settle) * 10);
+
+  let sc = 0;
+  cards.forEach((card, i) => {
+    const t = (u - (B0 + i * BEAT)) / BEAT, done = t > 0.94;
+    frames[i].querySelector("img").style.opacity = seg(t, [0.86, 0.94]);
+    if (t < 0.15 || done) { card.style.opacity = 0; card.style.visibility = "hidden"; return; }
+    card.style.visibility = "";
+    const a = ease(seg(t, [0.16, 0.36])), f = inOut(seg(t, [0.64, 0.9]));
+    const B = bigRect(i), F = frameRect(i, c);
+    const x = lerp(B.x, F.x, f), y = lerp(B.y, F.y, f) + (1 - a) * 40, w = lerp(B.w, F.w, f), h = lerp(B.h, F.h, f);
+    const pic = pics[i];
+    pic.style.width = `${w}px`; pic.style.height = `${h}px`;
+    pic.style.transform = `translate(${x}px, ${y}px) scale(${lerp(0.96, 1, a)})`;
+    pic.style.filter = blur((1 - a) * 8); pic.style.borderRadius = `${lerp(6, 1, f)}px`;
+    card.style.opacity = a * (1 - seg(t, [0.88, 0.95]));
+    const ca = ease(seg(t, [0.24, 0.42])) * (1 - seg(t, [0.58, 0.7])), cap = caps[i];
+    const capX = B.wide ? B.x + B.w + 44 : 24, capY = B.wide ? vh / 2 - cap.offsetHeight / 2 : B.y + B.h + 24;
+    cap.style.width = B.wide ? `${Math.min(420, vw - capX - 40)}px` : `${vw - 48}px`;
+    cap.style.transform = `translate(${capX}px, ${capY + (1 - ca) * 16}px)`; cap.style.opacity = ca; cap.style.filter = blur((1 - ca) * 5);
+    sc = Math.max(sc, a * (1 - seg(t, [0.6, 0.86])));
+  });
+  scrim.style.opacity = sc;
+
+  // 5. the years
+  const yr = seg(u, T.years);
+  year.textContent = Math.round(lerp(1988, 2026, inOut(seg(yr, [0.2, 0.75]))));
+  year.style.opacity = seg(yr, [0.05, 0.2]) * (1 - seg(yr, [0.85, 1]));
+  now.style.opacity = inOut(seg(yr, [0.25, 0.75]));
+  framesBox.style.filter = yr > 0 ? `sepia(${(0.45 * seg(yr, [0.25, 0.75])).toFixed(2)})` : "";
+  const ys = seg(yr, [0.05, 0.85]); scrim.style.opacity = Math.max(sc, 0.35 * Math.sin(Math.PI * ys));
+
+  // 6. the bag drops onto the table
+  const d = seg(u, [T.drop[0] + 0.3, T.drop[0] + 0.85]), fall = clamp(d / 0.6), land = seg(d, [0.6, 1]);
+  bag.style.opacity = d > 0 ? 1 : 0;
+  const lift = (vh / c.S + 400) * (1 - inQ(fall));
+  const squash = land > 0 ? lerp(0.86, 1, spring(land)) : 1;
+  bag.style.transform = `translateY(${-lift}px) rotate(${(1 - fall) * -10}deg) scale(${2 - squash}, ${squash})`;
+  bag.style.transformOrigin = "50% 100%";
+  const speed = fall < 1 && d > 0 ? fall : 0;
+  mb.g.setAttribute("stdDeviation", `0 ${still ? 0 : (speed * 9).toFixed(1)}`);
+  bagImg.style.filter = speed > 0.05 ? `${mb.url}` : "";
+  shadow.style.opacity = seg(fall, [0.4, 1]);
+  shadow.style.transform = `scale(${lerp(0.4, 1, seg(fall, [0.4, 1]))})`;
+
+  // the end
+  const en = ease(seg(u, T.end));
+  end.style.opacity = en; end.style.transform = `translateY(${(1 - en) * 24}px)`; end.classList.toggle("on", en > 0.5);
+}
+
+let queued = false;
+addEventListener("scroll", () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; draw(); }); }, { passive: true });
+addEventListener("resize", layout);
+imgs.forEach(im => im.complete || im.addEventListener("load", draw, { once: true }));
+document.fonts.ready.then(layout);
+layout();

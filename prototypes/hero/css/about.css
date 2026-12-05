@@ -1,0 +1,68 @@
+/* About: one long scroll that plays a story on a pinned stage (js/about.js sets every position) */
+body { background: #2a4468; }
+.ab-run { position: relative; height: 1400vh; }          /* about.js sets the real height */
+.ab-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #2a4468; }
+.ab-stage img { display: block; user-select: none; -webkit-user-drag: none; }
+
+/* layers placed in their own picture's pixels; about.js moves them with one transform each */
+.ab-ext, .ab-room { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.ab-ext img, .ab-room > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ab-ext { width: 744px; height: 1172px; }
+.ab-room { width: 1376px; height: 768px; opacity: 0; }
+.ab-lit, .ab-now { opacity: 0; }
+
+/* the five frames: each photo is warped onto its frame's corners (about.js sets a matrix3d) */
+.ab-frame { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #e8dfcc;
+            box-shadow: inset 0 0 6px rgba(35, 31, 32, .35); }
+.ab-frame img { width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+
+/* the bag on the table; its shadow grows as it lands */
+.ab-bag { position: absolute; width: 118px; left: 629px; top: 439px; opacity: 0; will-change: transform; }
+.ab-bag img { width: 100%; height: auto; position: relative; filter: drop-shadow(0 4px 6px rgba(35, 31, 32, .25)); }
+.ab-shadow { position: absolute; left: 6%; right: 6%; bottom: -4px; height: 14px; border-radius: 50%;
+             background: radial-gradient(closest-side, rgba(35, 31, 32, .45), transparent); opacity: 0; }
+
+/* the name in the sky */
+.ab-name { position: absolute; left: 0; right: 0; top: 0; text-align: center; color: #fff; will-change: transform, opacity; }
+.ab-ko { margin: 0 0 10px; font-size: clamp(16px, 13px + .8vw, 22px); letter-spacing: .3em; opacity: .7; }
+.ab-letters { position: relative; height: 1.1em; font-weight: 600; font-size: clamp(40px, 20px + 6vw, 104px); line-height: 1; }
+.ab-letters span { position: absolute; left: 0; top: 0; white-space: pre; will-change: transform, opacity, filter; }
+.ab-mark { position: absolute; left: 50%; translate: -50% 0; opacity: 0; }
+.ab-sub { margin: 22px auto 0; max-width: 30ch; padding: 0 24px; font-size: clamp(16px, 14px + .5vw, 20px); line-height: 1.45; opacity: 0; }
+.ab-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ab-hint { position: absolute; left: 50%; bottom: 28px; translate: -50% 0; margin: 0; color: #fff; font-size: 13px; letter-spacing: .14em;
+           text-transform: uppercase; opacity: .7; }
+.ab-hint::after { content: ""; display: block; width: 2px; height: 28px; margin: 10px auto 0; background: currentColor; border-radius: 2px;
+                  animation: ab-hint 1.6s cubic-bezier(.2, .8, .3, 1) infinite; transform-origin: top; }
+@keyframes ab-hint { 0% { scale: 1 0; } 50% { scale: 1 1; } 100% { scale: 1 1; opacity: 0; } }
+
+/* photo cards: a big photo with its words, which then flies into its frame */
+.ab-scrim { position: absolute; inset: 0; background: rgba(23, 20, 21, .55); opacity: 0; pointer-events: none; }
+.ab-cards { position: absolute; inset: 0; pointer-events: none; }
+.ab-card { position: absolute; left: 0; top: 0; margin: 0; opacity: 0; }
+.ab-pic { position: absolute; left: 0; top: 0; overflow: hidden; border-radius: 6px; background: #e8dfcc;
+          box-shadow: 0 18px 40px rgba(0, 0, 0, .35); will-change: transform, width, height; }
+.ab-pic img { width: 100%; height: 100%; object-fit: cover; }
+.ab-card figcaption { position: absolute; left: 0; top: 0; color: #fff; will-change: transform, opacity; }
+.ab-card h2 { margin: 0 0 8px; font-size: clamp(24px, 18px + 1.6vw, 40px); font-weight: 600; line-height: 1.1; }
+.ab-card p { margin: 0; font-size: clamp(16px, 14px + .4vw, 19px); line-height: 1.5; max-width: 34ch; opacity: .9; }
+
+/* time passing */
+.ab-year { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; color: #fff; font-weight: 600;
+           font-size: clamp(72px, 40px + 10vw, 200px); font-variant-numeric: tabular-nums; opacity: 0;
+           text-shadow: 0 6px 30px rgba(0, 0, 0, .35); pointer-events: none; }
+
+/* the end */
+.ab-end { position: absolute; left: 0; right: 0; bottom: 0; padding: 120px 24px clamp(36px, 6vh, 64px); text-align: center; color: #fff;
+          background: linear-gradient(transparent, rgba(23, 20, 21, .72)); opacity: 0; pointer-events: none; }
+.ab-end.on { pointer-events: auto; }
+.ab-end p { margin: 0; font-weight: 600; font-size: clamp(26px, 18px + 2vw, 48px); line-height: 1.1; }
+.ab-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+.ab-end .cta { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 99px; border: 2px solid #fff;
+               background: #fff; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 17px;
+               transition: background .2s, color .2s; }
+.ab-end .cta:hover, .ab-end .cta:focus-visible { background: transparent; color: #fff; }
+.ab-end .ab-ghost { background: transparent; color: #fff; }
+.ab-end .ab-ghost:hover, .ab-end .ab-ghost:focus-visible { background: #fff; color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { .ab-hint::after { animation: none; } }
