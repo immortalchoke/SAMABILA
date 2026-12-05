@@ -1,6 +1,6 @@
 // Top nav (from the home prototype): the dragon eats as you scroll (its sprite sheet frames advance
-// with scroll distance, and run backward when you scroll up), the bar turns white over the hero
-// and ink over the light sections, and the phone menu opens and closes.
+// with scroll distance, and run backward when you scroll up), and the phone menu opens and closes.
+// The bar's colors come from CSS (a difference blend inverts whatever is behind it).
 const FRAMES = 97, COLS = 10, ROWS = 10, PX_PER_FRAME = 7;
 const dragon = document.getElementById("tnDragon");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11,25 +11,16 @@ function draw() {
   shown = i;
   dragon.style.backgroundPosition = `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / (ROWS - 1) * 100}%`;
 }
-// white while the hero is under the bar, ink once a light section is
-const bar = document.querySelector(".tn"), hero = document.getElementById("hero");
-let menuOpen = false;
-function tone() {
-  const overHero = hero.getBoundingClientRect().bottom > bar.getBoundingClientRect().bottom - 20;
-  bar.classList.toggle("on-light", !overHero && !menuOpen);
-}
 addEventListener("scroll", () => {
   if (!still) f += (scrollY - lastY) / PX_PER_FRAME;
   lastY = scrollY;
-  requestAnimationFrame(() => { draw(); tone(); });
+  requestAnimationFrame(draw);
 }, { passive: true });
-addEventListener("resize", tone);
-draw(); tone();
+draw();
 
 // phone menu
 const btn = document.getElementById("menuBtn"), panel = document.getElementById("tnPanel"), icon = document.getElementById("menuIcon");
 function setMenu(open) {
-  menuOpen = open; tone();
   panel.classList.toggle("open", open);
   btn.setAttribute("aria-expanded", open);
   btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
