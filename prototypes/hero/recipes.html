@@ -47,12 +47,8 @@
       <span class="rp-search-ic" id="rpSearchIc"></span>
       <input id="rpQuery" type="search" placeholder="Search recipes or ingredients" autocomplete="off">
     </label>
-    <label class="rp-select"><span class="sr-only">Made with</span>
-      <select id="rpMade"><option value="">Made with: any</option></select><span class="rp-chev"></span>
-    </label>
-    <label class="rp-select"><span class="sr-only">Type</span>
-      <select id="rpType"><option value="">Type: all</option></select><span class="rp-chev"></span>
-    </label>
+    <div class="rp-select"><select id="rpMade"><option value="" data-short="Any product">Made with: any</option></select></div>
+    <div class="rp-select"><select id="rpType"><option value="" data-short="All types">Type: all</option></select></div>
     <button type="button" class="rp-reset" id="rpReset" hidden>Clear</button>
     <p class="rp-count" id="rpCount" aria-live="polite"></p>
   </div>

@@ -5,6 +5,7 @@
 // shared or bookmarked, and #<recipe id> links to a single recipe.
 import { RECIPES } from "./recipes-data.js";
 import { icon, itemIcon } from "./icons.js";
+import { enhance } from "./dropdown.js";
 import { scaleAmount, scaleStep, recipeImage } from "./recipe-tools.js";
 
 // SAMABILA products: name, and packet color (used for the photo placeholders)
@@ -131,12 +132,12 @@ cards.forEach(({ r, el }) => setServes(r, el, r.serves));
 
 // ---------- filters ----------
 const state = { q: "", made: "", type: "" };
-made.insertAdjacentHTML("beforeend", Object.entries(PRODUCTS).map(([id, p]) => `<option value="${id}">Made with ${esc(p.name)}</option>`).join(""));
-type.insertAdjacentHTML("beforeend", TYPES.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join(""));
+made.insertAdjacentHTML("beforeend", Object.entries(PRODUCTS).map(([id, p]) => `<option value="${id}" data-short="${esc(p.name)}">Made with ${esc(p.name)}</option>`).join(""));
+type.insertAdjacentHTML("beforeend", TYPES.map(t => `<option value="${esc(t)}" data-short="${esc(t)}">Type: ${esc(t)}</option>`).join(""));
+enhance(made, { label: "Made with" }); enhance(type, { label: "Type" });
 made.addEventListener("change", () => { state.made = made.value; apply(true); });
 type.addEventListener("change", () => { state.type = type.value; apply(true); });
 document.getElementById("rpSearchIc").outerHTML = icon("search");
-document.querySelectorAll(".rp-chev").forEach(c => c.innerHTML = icon("chevron-down"));
 
 function highlight(words) {
   lastWords = words;
@@ -153,7 +154,7 @@ function apply(push) {
   }
   highlight(words);
   made.value = state.made; type.value = state.type;
-  made.classList.toggle("on", !!state.made); type.classList.toggle("on", !!state.type);   // a dropdown in use is filled in
+  made.dd.refresh(); type.dd.refresh();
   reset.hidden = !(state.q || state.made || state.type);
   count.textContent = shown === RECIPES.length ? `${shown} recipes` : `${shown} of ${RECIPES.length} recipes`;
   empty.hidden = shown > 0;

@@ -21,14 +21,8 @@ body { background: var(--page); }
 .rp-search .ic { position: absolute; left: 16px; top: 50%; translate: 0 -50%; width: 20px; height: 20px; pointer-events: none; }
 .rp-search input { width: 100%; box-sizing: border-box; height: 48px; padding: 0 16px 0 46px; border: 2px solid var(--ink); border-radius: 99px;
                    background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
-.rp-select { position: relative; flex: 0 0 auto; }
-.rp-select select { appearance: none; -webkit-appearance: none; height: 48px; padding: 0 44px 0 18px; border: 2px solid var(--ink); border-radius: 99px;
-                    background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-.rp-select select.on { background: var(--ink); color: var(--white); }
-.rp-select select.on + .rp-chev { color: var(--white); }
-.rp-chev { display: block; position: absolute; right: 16px; top: 50%; translate: 0 -50%; width: 18px; height: 18px; pointer-events: none; color: var(--ink); }
-.rp-chev .ic { width: 100%; height: 100%; }
-.rp-search input:focus-visible, .rp-select select:focus-visible, .rp-reset:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rp-select { flex: 0 0 auto; }
+.rp-search input:focus-visible, .rp-reset:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .rp-reset { height: 48px; padding: 0 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600;
             text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .rp-count { margin: 0 0 0 auto; font-size: 14px; opacity: .65; }
@@ -79,9 +73,10 @@ body { background: var(--page); }
 @media (max-width: 800px) {
   .rp-bar { position: static; }   /* on phones the bar would cover too much while scrolling */
   .rp-search { flex-basis: 100%; max-width: none; }
-  .rp-select { flex: 1 1 0; min-width: 0; }
-  .rp-select select { width: 100%; }
-  .rp-count { flex-basis: 100%; margin: 0; }
+  .rp-select { flex: 1 1 40%; min-width: 0; }   /* the two dropdowns share a row */
+  .rp-select .dd, .rp-select .dd-btn { width: 100%; }
+  .rp-count { order: 5; flex: 1 0 60%; margin: 0; }
+  .rp-reset { order: 6; height: 32px; }   /* on phones, Clear sits at the end of the count line */
   .rc-cols { grid-template-columns: minmax(0, 1fr); }
   .rc-photo { aspect-ratio: 16 / 10; }
 }

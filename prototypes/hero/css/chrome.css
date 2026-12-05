@@ -110,3 +110,30 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
 .ct-mail:hover strong, .rc-head h2 a:hover { background-size: 100% var(--u, 2px); }
 .rc-head h2 a { --u: 3px; }
 @media (prefers-reduced-motion: reduce) { .ft a, .pd-back, .pd-nav button strong, .s-info h3 a, .pd-rating span, .ct-mail strong, .rc-head h2 a { transition: none; } }
+
+/* ---------- dropdowns (js/dropdown.js): a pill button and a list that drops open under it ---------- */
+.dd { position: relative; }
+.dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; min-width: 11rem; padding: 0 16px 0 20px;
+          border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.dd-btn:hover { background: #F7F3EC; }
+.dd-btn.on { background: var(--ink); color: var(--white); }
+.dd-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.dd-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dd-chev { flex: none; width: 20px; height: 20px; transition: rotate .4s cubic-bezier(.3, 1.5, .5, 1); }
+.dd.open .dd-chev { rotate: 180deg; }
+.dd-list { position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; min-width: 100%; box-sizing: border-box; max-height: min(60vh, 360px); overflow-y: auto;
+           margin: 0; padding: 6px; list-style: none; background: #fff; border: 2px solid var(--ink); border-radius: 20px;
+           box-shadow: 0 18px 40px -12px rgba(35, 31, 32, .28); transform-origin: top center; outline: none; }
+.dd-list [role=option] { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 0 12px 0 14px;
+                         border-radius: 14px; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.dd-list [role=option].active { background: rgba(35, 31, 32, .08); }
+.dd-list [role=option][aria-selected="true"] { font-weight: 700; }
+.dd-check { width: 18px; height: 18px; opacity: 0; }
+.dd-list [role=option][aria-selected="true"] .dd-check { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .dd-chev { transition: none; } }
+.dd-short { display: none; }
+@media (max-width: 560px) {
+  .dd-btn { min-width: 0; width: 100%; padding: 0 14px 0 18px; }
+  .dd-btn.on .dd-full { display: none; }
+  .dd-btn.on .dd-short { display: inline; }
+}

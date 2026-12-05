@@ -3,6 +3,9 @@
 // (24px grid, 2px stroke, round ends, no fill); also saved as files in icons/kitchen/ for a designer
 // to replace later.
 const P = {
+  "check": "<path d=\"M20 6L9 17L4 12\"/>",
+  "chevron": "<path d=\"M6 9.5l6 6 6-6\"/>",
+  "ginger": "<path d=\"M3 16c0-2 1.5-3.2 3.3-3.2.3-2.6 1.6-4.3 3.3-4.3s2.6 1.6 2.6 3.4c.9-.6 1.7-2.9 1.7-4.6C13.9 5.6 15 4 16.8 4S20 5.7 19.5 8c-.4 1.8-1.6 3-1.6 4.4 1.8.4 3.1 1.6 3.1 3.4 0 2.4-2.1 3.9-4.6 3.9H7.2C4.8 19.7 3 18.3 3 16z\"/><path d=\"M8.6 11.7c.7.5 1.6.5 2.2 0M15.4 7.8c.7.5 1.6.5 2.2 0M10.5 16c.9.6 2 .6 2.9 0\"/>",
   "printer": "<path d=\"M6 9V2H18V9\"/> <path d=\"M6 18H4C3.46957 18 2.96086 17.7893 2.58579 17.4142C2.21071 17.0391 2 16.5304 2 16V11C2 10.4696 2.21071 9.96086 2.58579 9.58579C2.96086 9.21071 3.46957 9 4 9H20C20.5304 9 21.0391 9.21071 21.4142 9.58579C21.7893 9.96086 22 10.4696 22 11V16C22 16.5304 21.7893 17.0391 21.4142 17.4142C21.0391 17.7893 20.5304 18 20 18H18\"/> <path d=\"M6 14H18V22H6V14Z\"/>",
   "share": "<path d=\"M4 12V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V12\"/> <path d=\"M16 6L12 2L8 6\"/> <path d=\"M12 2V15\"/>",
   "minus": "<path d=\"M5 12H19\"/>",
@@ -53,7 +56,7 @@ const ITEM = [
   [/mushroom/i, "mushroom"], [/popcorn/i, "popcorn"], [/corn/i, "corn"], [/nori/i, "nori"], [/sprouts/i, "sprout"],
   [/lime|lemon/i, "citrus"], [/jalape|gochugaru|chili/i, "chili"], [/\brice\b(?! cakes)/i, "rice-bowl"], [/rice cakes/i, "rice-cake"],
   [/garlic/i, "garlic"], [/onion/i, "onion"], [/cucumber|zucchini/i, "cucumber"], [/beans/i, "can"], [/cabbage/i, "cabbage"],
-  [/potato/i, "potato"], [/sesame seeds/i, "seeds"], [/scallion|bok choy|basil|cilantro|parsley|herbs/i, "leaf"],
+  [/potato/i, "potato"], [/ginger/i, "ginger"], [/sesame seeds/i, "seeds"], [/scallion|bok choy|basil|cilantro|parsley|herbs/i, "leaf"],
 ];
 const UNIT = [[/tbsp/i, "tablespoon"], [/tsp/i, "teaspoon"], [/cup/i, "measuring-cup"], [/\b(oz|lb)\b/i, "weight"]];
 export const itemIcon = text => ITEM.find(([re]) => re.test(text))?.[1];
