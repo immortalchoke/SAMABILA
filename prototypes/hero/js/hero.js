@@ -25,7 +25,7 @@ export const FLAVORS = [
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
   // blocks are the regular golden ones until multigrain blocks are generated).
   { id: "multigrain", name: "Multigrain", sub: "Multigrain instant ramen noodles, ready in 6 minutes.", badges: [], color: "#B4A178", light: true,   // no badges: vegan / gluten free unconfirmed for this one
-    ingredients: { ramen: 4 }, rim: 0.45, scale: 0.75, phoneDx: -50, steam: false, alt: "Stack of dried ramen blocks" },
+    ingredients: { ramen: 4 }, rim: 0.45, block: true, steam: false, alt: "Stack of dried ramen blocks" },
 ];
 // Longest side of each whole ingredient on the desktop layout, in px (the bowl is 610 wide).
 // Roughly true to life against a 20 cm bowl, with the small ones (star anise, garlic) oversized
@@ -41,7 +41,7 @@ const fine = matchMedia("(pointer: fine)").matches;
 const pouchWrap = document.getElementById("pouches"), bowlWrap = document.getElementById("bowls");
 const bowlEls = {}, bowlBlur = {};
 for (const f of FLAVORS) {
-  const b = document.createElement("div"); b.className = "bowl"; b.style.setProperty("--rim", f.rim); b.style.setProperty("--s", f.scale ?? 1);
+  const b = document.createElement("div"); b.className = "bowl"; b.style.setProperty("--rim", f.rim); b.style.setProperty("--s", 1);
   b.innerHTML = `<img src="bowls/${f.id}.webp" alt="${f.alt ?? `Bowl of ramen made with SAMABILA ${f.name} seasoning`}">`;
   bowlWrap.append(b); bowlEls[f.id] = b;
   bowlBlur[f.id] = streak(b);                               // motion blur as it turns with the ring
@@ -496,8 +496,11 @@ function placeArrows() {
   // Bowl photo: lined up on its widest row (the rim), pinned to the bottom-right corner.
   bowlWrap.style.width = `${g.bw}px`;
   bowlWrap.style.transform = `translate(${g.cx - g.bw / 2}px, ${g.rimY}px)`;
-  // phone: the bowls sit further right to leave landing room; the Multigrain stack stays put
-  for (const f of FLAVORS) bowlEls[f.id].style.setProperty("--dx", g.name === "phone" && f.phoneDx ? `${f.phoneDx * g.k}px` : "0px");
+  // the Multigrain ramen stack stands in the bowl's place, with its own size and nudge per layout
+  for (const f of FLAVORS) if (f.block) {
+    const s = bowlEls[f.id].style;
+    s.setProperty("--s", g.block.scale); s.setProperty("--dx", `${g.block.dx * g.k}px`); s.setProperty("--dy", `${g.block.dy * g.k}px`);
+  }
   // Bowls turn with the ring, like dishes on a lazy Susan seen from your seat at the table: the
   // next one comes in from the right and a little up (further away, so a bit smaller); the
   // current one swings out to the lower left (toward you, so a bit bigger), along an oval.
@@ -653,3 +656,15 @@ new IntersectionObserver(([e]) => {
 window.__hero = { world, setFlavor };     // for testing
 
 initValues(document.getElementById("values"));
+
+// The hero layout bench (a separate page) drives this hero in frames: it sends layout overrides
+// for the bowl and the ramen block, and which flavor to show.
+addEventListener("message", e => {
+  const m = e.data;
+  if (!m || typeof m !== "object") return;
+  if (m.type === "hero-tune") { window.HERO_TUNE = m.tune; ring.remeasure(); }
+  if (m.type === "hero-flavor") {
+    const to = FLAVORS.findIndex(f => f.id === m.id), from = pending ?? liveIndex;
+    if (to >= 0 && to !== from) step(((to - from) % FLAVORS.length + FLAVORS.length) % FLAVORS.length);
+  }
+});

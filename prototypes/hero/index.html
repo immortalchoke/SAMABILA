@@ -36,7 +36,7 @@
   /* no image in the hero can be dragged or clicked: the pointer always goes to the ingredients */
   .hero img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
   .bowl { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 50% 0; }   /* hero.js turns these with the ring */
-  .bowl img { display: block; width: calc(100% * var(--s, 1)); margin: 0 auto; transform: translate(var(--dx, 0px), calc(var(--rim) * -100%));
+  .bowl img { display: block; width: calc(100% * var(--s, 1)); margin: 0 auto; transform: translate(var(--dx, 0px), calc(var(--dy, 0px) + var(--rim) * -100%));
               filter: drop-shadow(6px 14px 18px rgba(35, 31, 32, .3)); }
 
   /* Physics layer: above the bowl, under the copy */

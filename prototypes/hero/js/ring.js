@@ -30,6 +30,8 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   //    sits on the same floor the ingredients fall to;
   //  - desktop and laptop: copy pinned left, pouch pinned right, both centered vertically;
   //  - phone: copy pinned to the top, pouch and bowl to the bottom.
+  // block: the Multigrain ramen stack, which stands where the bowl does: its size (scale of the bowl's
+  // width) and a nudge (design px).
   // Numbers are measured from the mockups (positions are pouch centers; bowl rim = its widest row).
   //
   // Bags sit on one circle (radius ring) whose center is off to the lower right. The selected
@@ -37,19 +39,21 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   const POUCH_ASPECT = 798 / 656, ARC_A = -60 * Math.PI / 180;   // pouch sizes as before the corner bowl
   const LAYOUTS = {
     desktop: { W: 1440, H: 810, maxW: 1340, copy: { x: 146, w: 384 },
-               pouch: { fromRight: 656, dy: -49, h: 488 }, bowl: { w: 1055, fromRight: 180, rimUp: 320 },
+               pouch: { fromRight: 656, dy: -49, h: 488 }, bowl: { w: 1055, fromRight: 180, rimUp: 320 }, block: { scale: 0.75, dx: 0, dy: 0 },
                ring: 894, nw: 148, chili: 175 },
     laptop:  { W: 1024, H: 768, maxW: 1024, copy: { x: 118, w: 296 },
-               pouch: { fromRight: 424, dy: 9, h: 373 }, bowl: { w: 990, fromRight: 50, rimUp: 270 },
+               pouch: { fromRight: 424, dy: 9, h: 373 }, bowl: { w: 990, fromRight: 50, rimUp: 270 }, block: { scale: 0.75, dx: 0, dy: 0 },
                ring: 683, nw: 118, chili: 140 },
     phone:   { W: 390, H: 844, copy: { x: 72, top: 112, w: 246 },
-               pouch: { x: 132, up: 290, h: 220 }, bowl: { w: 520, x: 400, rimUp: 155 },
+               pouch: { x: 132, up: 290, h: 220 }, bowl: { w: 520, x: 400, rimUp: 155 }, block: { scale: 0.75, dx: -50, dy: 0 },
                ring: 441, nw: 72, chili: 100 },
   };
   const copyEl = hero.querySelector(".copy");
   function measure() {
     const W = hero.clientWidth, H = hero.clientHeight;
-    const name = W / H < 0.85 ? "phone" : W >= 1200 ? "desktop" : "laptop", L = LAYOUTS[name];
+    const name = W / H < 0.85 ? "phone" : W >= 1200 ? "desktop" : "laptop", L0 = LAYOUTS[name];
+    // the hero layout bench can override the bowl and the ramen block (window.HERO_TUNE, per layout)
+    const T = window.HERO_TUNE?.[name] || {}, L = { ...L0, bowl: { ...L0.bowl, ...T.bowl }, block: { ...L0.block, ...T.block } };
     let k, copyLeft, copyTop, center, bagX, bagY, cx, rimY, arrowY;
     const c = L.copy;
     if (name === "phone") {
@@ -71,7 +75,7 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
       transform: center ? "translateY(-50%)" : "none" });
     const pouchH = L.pouch.h * k, pw = pouchH / POUCH_ASPECT;   // pw: the selected pouch's width
     geo = { W, H, k, name, arrowY, pw, sel: pw / (L.nw * k), bw: L.bowl.w * k, cx, rimY,
-            bagX, bagY, chili: L.chili * k };
+            bagX, bagY, chili: L.chili * k, block: L.block };
     geo.arcR = L.ring * k; geo.arcA = ARC_A;
     geo.gap = geo.arcR * STEP;                                   // drag distance for one bag
     geo.ox = bagX - geo.arcR * Math.sin(ARC_A);                  // circle center, lower right
@@ -138,6 +142,7 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
   }
   return {
     offsetOf,
+    remeasure() { measure(); },
     get dragging() { return dragging; },
     start(x) { dragging = true; dragA = x; dragRot = rot; vel = 0; hist = [[performance.now(), rot]]; },
     move(x) {
