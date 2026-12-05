@@ -56,6 +56,7 @@
   /* Diet badges on their own line under the title (hidden when a flavor has none) */
   .badges { display: flex; gap: var(--space-s); margin-top: var(--space-m); font-size: var(--hero-pill); }
   .badges:empty { display: none; }
+  .hero .badges { display: none; }        /* hidden for now, to keep the hero simple (remove this line to bring them back) */
   /* A badge is an icon button. Opening one widens it (the icon stays put, the next badge slides
      over) and its card grows down over the description, so nothing below it moves. */
   .badges { height: 2.4em; align-items: flex-start; }

@@ -11,14 +11,14 @@ import { streak } from "./motionblur.js";
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
 // as a share of its image height, so they all line up on the same rim line.
 export const FLAVORS = [
-  { id: "korean", name: "Korean", sub: "A medium-spicy Korean ramen seasoning with a beefy flavor.", badges: ["vegan", "gluten-free"], color: "#E23200",
+  { id: "korean", name: "Korean", sub: "A medium-spicy Korean ramen seasoning with a beefy flavor.", badges: ["vegan", "gluten-free"], color: "#E23200", dark: true,
     ingredients: { chili: 3, ramen: 1 }, rim: 0.3821 },
   { id: "chicken", name: "Chicken", sub: "A mild, chicken-flavored ramen seasoning.", badges: ["vegan", "gluten-free"], color: "#E69000", light: true,
     ingredients: { shiitake: 1, "green-onion": 1, ginger: 1, ramen: 1 }, rim: 0.327 },
   { id: "lite", name: "Chicken Lite", sub: "Our chicken-flavored ramen seasoning, with 35% less sodium.", badges: ["vegan", "gluten-free"], color: "#B8C34C", light: true,
     ingredients: { lime: 1, garlic: 1, ginger: 1, ramen: 1 }, rim: 0.3276 },
   // Placeholder pouches for these two until real photos exist. "Pho" without the Vietnamese
-  // diacritic for now: Gooper has no ở glyph. Purple is dark, so this one uses white body text.
+  // diacritic for now: Gooper has no ở glyph. Purple is dark, so this one uses white body text (dark: true; Korean's red too).
   { id: "pho", name: "Pho", sub: "A ramen seasoning with the flavor of Vietnamese beef pho broth.", badges: ["vegan", "gluten-free"], color: "#814184", dark: true,
     ingredients: { "star-anise": 2, cilantro: 1, lime: 1 }, rim: 0.3516 },
   // Multigrain is a noodle, so a stack of dried blocks stands in for the bowl (placeholder: the
