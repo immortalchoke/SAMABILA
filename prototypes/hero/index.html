@@ -209,7 +209,8 @@
   .s-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(96px, 10vw, 160px) clamp(56px, 7vw, 120px); max-width: 1320px; margin: 0 auto; }
   @media (max-width: 1000px) { .s-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .s-grid { grid-template-columns: minmax(0, 1fr); row-gap: 96px; } }
-  .s-item { transform-origin: 50% 100%; will-change: transform; }
+  /* every item in a row is as tall as the row, so the quantity and Add line up along the bottom */
+  .s-item { display: flex; flex-direction: column; transform-origin: 50% 100%; will-change: transform; }
   .s-art { position: relative; aspect-ratio: 1; display: grid; place-items: center; }
   .s-art::before { content: ""; position: absolute; left: 26%; right: 26%; bottom: 7%; height: 8%;
                    background: radial-gradient(closest-side, rgba(35, 31, 32, .28), transparent);
@@ -224,19 +225,16 @@
   .s-pouch3d:focus-visible { outline: 3px solid var(--ink); outline-offset: -12%; border-radius: 24px; }
   .s-flat { width: 50%; height: auto; animation: s-float 4.6s ease-in-out infinite; animation-delay: calc(var(--i) * -.77s); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
   .s-item:hover .s-flat { transform: scale(1.06) rotate(-3deg); }
-  .s-hint { position: absolute; z-index: 2; left: 0; right: 0; bottom: -1.1rem; text-align: center; font-weight: 600; font-size: 11px;
-            letter-spacing: .08em; text-transform: uppercase; opacity: .45; pointer-events: none; }
-  .s-hint .tap { display: none; }
-  @media (hover: none) { .s-hint .hover { display: none; } .s-hint .tap { display: inline; } }
-  .s-info { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 4px 16px; padding: 24px 2px 0; }
-  .s-chip { grid-column: 1 / -1; justify-self: start; margin-bottom: 4px; padding: 7px 11px; border-radius: 99px; background: var(--c); color: var(--chip-ink, var(--ink));
-            font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .s-info { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 24px 2px 0; }
+  .s-chip { margin-bottom: 4px; padding: 4px 7px; border-radius: 5px; background: rgba(35, 31, 32, .07); color: var(--ink);
+            font-weight: 600; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .s-title { align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
   .s-info h3 { margin: 0; font-weight: 600; font-size: clamp(26px, 2.4vw, 34px); line-height: 1.1; }
   .s-price { font-weight: 600; font-size: 18px; white-space: nowrap; }
-  .s-note { grid-column: 1 / -1; margin: 4px 0 0; font-size: 15px; line-height: 1.45; opacity: .75; }
-  .s-badges { grid-column: 1 / -1; display: flex; gap: 8px; margin: 8px 0 0; }
+  .s-note { margin: 4px 0 0; font-size: 15px; line-height: 1.45; opacity: .75; }
+  .s-badges { display: flex; gap: 8px; margin: 8px 0 0; }
   .s-badges img { width: 30px; height: 30px; }
-  .s-buy { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+  .s-buy { align-self: stretch; display: flex; gap: 10px; align-items: center; margin-top: auto; padding-top: 18px; }
   .s-qty { display: inline-flex; align-items: center; border: var(--pill-border, 2px) solid currentColor; border-radius: 99px; height: 44px; }
   .s-qty button { width: 38px; height: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 20px; cursor: pointer; border-radius: 99px; }
   .s-qty button:hover { background: rgba(35, 31, 32, .08); }

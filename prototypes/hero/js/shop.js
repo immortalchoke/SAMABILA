@@ -1,5 +1,5 @@
 // The shop: SAMABILA's products floating on the page as 3D stand-up pouches (no color panels;
-// hover turns a pouch around, the pointer tilts it), each with a colored label, name, price, badges,
+// hover turns a pouch around, the pointer tilts it), each with a label, name, price, badges,
 // quantity and Add to bag, and a bag (cart) that checks out through SAMABILA's Shopify store.
 //
 // Connecting the store: fill in SHOPIFY.domain with the store's myshopify.com address and each
@@ -17,8 +17,8 @@ import { mountPouch } from "./pouch3d.js";
 
 // The products, from samabila.com's Shopify store (checked Dec 4, 2026): each one's Shopify
 // variant id (used to send the bag to checkout), price and stock. The label says what it is; the
-// title is the flavor; the description is a short version of the store's own copy. Label colors
-// are the flavor packets'. flavor: links to the hero flavor (for the diet badges).
+// title is the flavor; the description is a short version of the store's own copy. color: the
+// flavor packet's (used behind the pouch in the bag). flavor: links to the hero flavor (for the diet badges).
 const STORE = "https://www.samabila.com";
 const PRODUCTS = [
   { id: "korean", flavor: "korean", variant: 42180700340412, label: "Instant ramen seasoning", name: "Korean", price: 14.99, color: "#DF5E42",
@@ -108,22 +108,21 @@ export function initShop(root) {
   grid.innerHTML = PRODUCTS.map((p, i) => {
     const badges = FLAVORS.find(f => f.id === p.flavor)?.badges || [];
     return `
-    <article class="s-item" id="shop-${p.id}" style="--c:${p.color};--i:${i}${p.labelLight ? ";--chip-ink:#FBFBFB" : ""}">
+    <article class="s-item" id="shop-${p.id}" style="--i:${i}">
       <div class="s-art">${p.pouch
         ? `<button class="s-pouch3d" type="button" data-front="packets/${p.pouch[0]}.webp" data-back="packets/${p.pouch[1]}.webp" aria-pressed="false"
-             aria-label="SAMABILA ${esc(p.name)} packet. Flip to see the back."><img class="s-fallback" src="packets/${p.pouch[0]}.webp" alt=""></button>
-           <span class="s-hint"><span class="hover">Hover to flip</span><span class="tap">Tap to flip</span></span>`
+             aria-label="SAMABILA ${esc(p.name)} packet. Flip to see the back."><img class="s-fallback" src="packets/${p.pouch[0]}.webp" alt=""></button>`
         : `<img class="s-flat" src="${p.art}" alt="" loading="lazy">`}</div>
       <div class="s-info">
         <span class="s-chip">${esc(p.label)}</span>
-        <h3>${esc(p.name)}</h3><span class="s-price" data-price>$${p.price.toFixed(2)}</span>
+        <div class="s-title"><h3>${esc(p.name)}</h3><span class="s-price" data-price>$${p.price.toFixed(2)}</span></div>
         <p class="s-note">${esc(p.note)}</p>
         ${badges.length ? `<p class="s-badges">${badges.map(b => `<img src="icons/${b}.svg" alt="${b === "vegan" ? "Vegan" : "Gluten free"}" title="${b === "vegan" ? "Vegan" : "Gluten free"}">`).join("")}</p>` : ""}
         <div class="s-buy">
           ${p.soldOut ? "" : `<div class="s-qty" role="group" aria-label="${esc(p.name)} quantity">
             <button type="button" data-step="-1" aria-label="One fewer">−</button><output aria-live="polite">1</output><button type="button" data-step="1" aria-label="One more">+</button>
           </div>`}
-          <button type="button" class="s-add" data-add="${p.id}" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Sold out" : "Add to bag"}</button>
+          <button type="button" class="s-add" data-add="${p.id}" ${p.soldOut ? "disabled" : ""}>${p.soldOut ? "Sold out" : "Add"}</button>
         </div>
       </div>
     </article>`;
@@ -179,7 +178,7 @@ export function initShop(root) {
     store.set("samabila-bag", bag);
     if (!still) flyToBag(card.querySelector(".s-art"), PRODUCTS.find(p => p.id === id));
     const b = card.querySelector(".s-add"); b.textContent = "Added"; b.classList.add("done");
-    setTimeout(() => { b.textContent = "Add to bag"; b.classList.remove("done"); }, 1400);
+    setTimeout(() => { b.textContent = "Add"; b.classList.remove("done"); }, 1400);
     render(); push();
   }
   function setQty(id, q) { if (q <= 0) delete bag[id]; else bag[id] = q; store.set("samabila-bag", bag); render(); push(); }

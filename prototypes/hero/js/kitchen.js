@@ -361,10 +361,12 @@ export async function initKitchen(stage, pour) {
       if (mode === "open" && nearBowl()) mode = "spoon";
       vel.vx = lerp(vel.vx, (ptr.x - vel.lx) / Math.max(dt, 1e-3), 0.3); vel.lx = ptr.x;
       // left or right hand, like the hero's glove: it faces the middle of the scene, and at the
-      // button it faces the button (from whichever side the pointer is on); a small dead zone stops flicker
+      // button it faces the button (from whichever side the pointer is on); a small dead zone stops
+      // flicker. Holding the spoon it never flips.
       const pivot = mode === "point" ? g.btn.x : W / 2, dz = mode === "point" ? 8 : 30;
       if (ptr.x > pivot + dz) mirrored = true; else if (ptr.x < pivot - dz) mirrored = false;
       if (mode === "point" && !pressing) mirrored = ptr.x > pivot;
+      if (mode === "spoon") mirrored = true;     // with the spoon it always faces one way: hand on the right, pouring to the left
       const sx = mirrored ? -1 : 1;
       let ax = ptr.x, ay = ptr.y, pose;
       if (mode === "point") {
