@@ -10,7 +10,7 @@
 </head>
 <body>
 <span id="top"></span>
-<a class="tn-dragon-link" href="index.html" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span><img class="tn-smile" src="nav/dragon-smile.svg" alt=""></a>
+<a class="tn-dragon-link" href="index.html" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span></a>
 <a class="tn-brand" id="tnBrand" href="index.html"><img class="tn-wordmark" src="nav/wordmark.svg" alt="SAMABILA home"></a>
 <header class="tn" aria-label="Main">
   <span></span>
@@ -43,13 +43,14 @@
 
   <!-- search and filters (js/recipes.js); on wide screens they stay at the top while you scroll -->
   <div class="rp-bar" role="search">
-    <label class="rp-search"><span class="sr-only">Search recipes</span>
+    <div class="rp-search">
+      <label for="rpQuery" class="sr-only">Search recipes</label>
       <span class="rp-search-ic" id="rpSearchIc"></span>
       <input id="rpQuery" type="search" placeholder="Search recipes or ingredients" autocomplete="off">
-    </label>
+      <button type="button" class="rp-clear" id="rpReset" hidden>Clear</button>
+    </div>
     <div class="rp-select"><select id="rpMade"><option value="" data-short="Any product">Made with: any</option></select></div>
     <div class="rp-select"><select id="rpType"><option value="" data-short="All types">Type: all</option></select></div>
-    <button type="button" class="rp-reset" id="rpReset" hidden>Clear</button>
     <p class="rp-count" id="rpCount" aria-live="polite"></p>
   </div>
 

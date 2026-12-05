@@ -121,7 +121,6 @@ export function initShop(root) {
         <span class="s-chip">${esc(p.label)}</span>
         <div class="s-title"><h3><a href="#product-${p.id}" data-detail="${p.id}">${esc(p.name)}</a></h3><span class="s-price" data-price>$${p.price.toFixed(2)}</span></div>
         <p class="s-note">${esc(p.note)}</p>
-        <a class="s-more" href="#product-${p.id}" data-detail="${p.id}">Details and ingredients</a>
         ${badges.length ? `<div class="badges s-badges">${badgeHTML(badges)}</div>` : ""}
         <div class="s-buy">
           ${p.soldOut ? "" : `<div class="s-qty" role="group" aria-label="${esc(p.name)} quantity">

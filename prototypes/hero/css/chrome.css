@@ -90,10 +90,14 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
              padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .2); font-size: 14px; opacity: .7; }
 @media (max-width: 900px) { .ft-top { grid-template-columns: minmax(0, 1fr); } .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; } }
 .tn, .tn-brand, .tn-dragon-link { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-/* the intro's big smiling dragon (home page only, js/intro.js) cross-fades into the eating dragon as it lands */
-.tn-dragon-link, .tn-wordmark { transform-origin: 0 0; }
+/* the intro's big dragon (the animated "in love" one, home page only, js/intro.js) cross-fades into the eating dragon as it lands */
+.tn-dragon-link, .tn-mark { transform-origin: 0 0; }
+/* the wordmark: solid white in the nav; while it's big in the intro, the white-with-black-outline version shows instead */
+.tn-mark { position: relative; display: block; }
+.tn-mark .tn-wordmark { opacity: calc(1 - var(--big, 0)); }
+.tn-wordmark-big { position: absolute; left: -1.512%; top: -10.151%; width: 103.011%; height: auto; opacity: var(--big, 0); pointer-events: none; }
 /* while big, the brand's smiling dragon (sharp at any size); it cross-fades into the nav's eating dragon as it lands */
-.tn-smile { position: absolute; left: 4.07%; top: -.47%; width: 91.51%; height: auto; opacity: var(--smile, 0); pointer-events: none; }
+.tn-smile { position: absolute; left: -15.03%; top: -6.21%; width: 131.46%; height: auto; opacity: var(--smile, 0); pointer-events: none; }
 .tn-dragon { opacity: calc(1 - var(--smile, 0)); }
 .tn-links > li { display: flex; align-items: center; }   /* links and buttons line up the same way */
 .tn-links a.tn-icon { padding: 0; }   /* the bag as a link (recipes page) skips the text links' padding and underline */
@@ -137,3 +141,4 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
   .dd-btn.on .dd-full { display: none; }
   .dd-btn.on .dd-short { display: inline; }
 }
+.tn-dragon-link.landed .tn-smile { display: none; }

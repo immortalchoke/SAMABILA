@@ -1,14 +1,15 @@
 // Intro: the page opens on the dragon and the SAMABILA wordmark, big and centered, with the tagline
 // under them. Scrolling shrinks both into their places in the top nav. These are the nav's own
 // dragon and wordmark (moved and scaled with a transform), so they land exactly where the nav has them.
-// While big, the dragon is the brand's smiling character; it cross-fades into the nav's eating
-// dragon just before it lands.
+// While big, the dragon is the brand's animated "in love" character (hearts for eyes, on a loop) and the
+// wordmark is the white-with-black-outline version; each cross-fades into the nav's own (the eating
+// dragon, the solid white wordmark) just before it lands.
 const intro = document.getElementById("intro");
-const link = document.querySelector(".tn-dragon-link"), mark = document.querySelector(".tn-wordmark");
+const link = document.querySelector(".tn-dragon-link"), mark = document.querySelector(".tn-mark");
 const tag = intro?.querySelector(".in-tag"), cue = intro?.querySelector(".in-cue"), menu = document.getElementById("tnPanel");
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const HEAD = 0.77;   // the smiling head fills the top 77% of the dragon's square (the bowl sits below it in the nav)
+const HEAD = 0.76;   // the head fills the top 76% of the dragon's square (the bowl sits below it in the nav)
 let from = null;
 
 function measure() {
@@ -40,11 +41,26 @@ function frame() {
     const r = 1 - e;
     el.style.transform = e >= 1 ? "" : `translate(${f.x * r}px, ${f.y * r}px) scale(${Math.exp(Math.log(f.k) * r)})`;
   }
-  link.style.setProperty("--smile", clamp((0.85 - ed) / 0.25));
+  const smile = clamp((0.85 - ed) / 0.25);
+  link.style.setProperty("--smile", smile);
+  link.classList.toggle("landed", smile === 0);         // stops the animated dragon once it's fully faded
+  mark.style.setProperty("--big", clamp((0.85 - ew) / 0.25));
   // the tagline and the scroll cue hold their place on screen while they fade, instead of scrolling up into the wordmark
   tag.style.opacity = cue.style.opacity = 1 - clamp(p * 2.5);
   tag.style.translate = cue.style.transform = `0 ${Math.min(scrollY, intro.offsetHeight)}px`;
 }
+
+// the dragon starts as a still of the animation's first frame (small, so it shows right away); the
+// animation itself (about 1 MB) loads once the page has, then takes over on the same frame
+function animateDragon() {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, img = link?.querySelector(".tn-smile");
+  if (still || !img) return;
+  const anim = new Image();
+  anim.onload = () => { img.src = anim.src; };
+  anim.src = "nav/dragon-love.webp";
+}
+if (document.readyState === "complete") setTimeout(animateDragon, 300);
+else addEventListener("load", () => setTimeout(animateDragon, 300), { once: true });
 
 window.introFrame = frame;
 if (intro && link && mark) {

@@ -8,9 +8,9 @@
 //                steam off the water, powder in the air, dust, and spilled piles on the floor
 //  glove: follows the pointer.
 //
-// The glove: near the pot's button (a large target) it points, and snaps its fingertip to the
-// button; press and hold to pour. Near the bowl it picks up a spoon of powder and keeps it until
-// it goes back to the button; click to tip the spoon. A fresh spoonful appears after each pour.
+// The glove: it holds a spoon of powder anywhere in the scene (the default cursor here); click to tip
+// it. Near the pot's button (a large target) it points instead, and snaps its fingertip to the
+// button; press and hold to pour. A fresh spoonful appears after each pour.
 //
 // The powder: clumps and fine grains fall from the spoon tip. In the bowl they sink and dissolve,
 // turning the water to broth (or wait on the dry noodles until water arrives). Anything that
@@ -355,8 +355,7 @@ export async function initKitchen(stage, pour) {
     // glove: which pose, and where
     if (ptr.inside) {
       if (nearButton()) { if (mode !== "point") { mode = "point"; spoonT = -1; refilled = true; } }
-      else if (mode === "point" && !pressing) mode = "open";
-      if (mode === "open" && nearBowl()) mode = "spoon";
+      else if (!(mode === "point" && pressing)) mode = "spoon";   // the spoon is the default cursor here
       vel.vx = lerp(vel.vx, (ptr.x - vel.lx) / Math.max(dt, 1e-3), 0.3); vel.lx = ptr.x;
       // left or right hand, like the hero's glove: it faces the middle of the scene, and at the
       // button it faces the button (from whichever side the pointer is on); a small dead zone stops

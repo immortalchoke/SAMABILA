@@ -155,7 +155,7 @@ function apply(push) {
   highlight(words);
   made.value = state.made; type.value = state.type;
   made.dd.refresh(); type.dd.refresh();
-  reset.hidden = !(state.q || state.made || state.type);
+  reset.hidden = !state.q;   // Clear, inside the search box, shows once there is something to clear
   count.textContent = shown === RECIPES.length ? `${shown} recipes` : `${shown} of ${RECIPES.length} recipes`;
   empty.hidden = shown > 0;
   if (push) {   // keep the view in the address, without adding a history step per keystroke
@@ -166,9 +166,9 @@ function apply(push) {
 }
 
 query.addEventListener("input", () => { state.q = query.value.trim(); apply(true); });
-const clear = () => { state.q = state.made = state.type = ""; query.value = ""; apply(true); query.focus(); };
-document.getElementById("rpClear").addEventListener("click", clear);
-reset.addEventListener("click", clear);
+// the empty state's button clears everything; Clear in the search box clears just the search
+document.getElementById("rpClear").addEventListener("click", () => { state.q = state.made = state.type = ""; query.value = ""; apply(true); query.focus(); });
+reset.addEventListener("click", () => { state.q = ""; query.value = ""; apply(true); query.focus(); });
 
 // start from the address: ?q=&made=&type=
 const p = new URLSearchParams(location.search);

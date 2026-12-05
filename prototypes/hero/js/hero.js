@@ -292,6 +292,8 @@ function showFlavor(f) {
   hero.style.setProperty("--bg", f.color);
   hero.classList.toggle("dark", !!f.dark);
   hero.classList.toggle("light", !!f.light);          // light backgrounds get a dark title
+  const intro = document.getElementById("intro");      // the intro shares the hero's backdrop
+  if (intro) { intro.style.setProperty("--bg", f.color); intro.classList.toggle("light", !!f.light); }
   // which way did the ring turn? the flavor we're leaving is now on the left (-) or right (+)
   const prev = liveIndex; liveIndex = FLAVORS.indexOf(f);
   let dir = 1;

@@ -20,6 +20,9 @@
   /* Backdrop: the flavor color, fading between flavors, under a cinematic vignette. */
   .hero { position: relative; user-select: none; -webkit-user-select: none; height: 100vh; height: 100svh; min-height: 480px;
           overflow: hidden; touch-action: pan-y; background: var(--bg); transition: --bg .8s ease; }
+  /* everything moving in the hero fades out over its top 90px, so anything crossing the seam with the intro dissolves
+     instead of being cut off in a straight line (the backdrop and vignette run on unbroken) */
+  .hero > .pouches, .hero > .phys, .hero > .steam { -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px); }
   /* Cinematic vignette over the backdrop (under the pouches): the flavor color darkens toward the
      edges and corners, and a soft pool of light sits behind the pouch and bowl. */
   .vignette { position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -290,7 +293,6 @@
   .pd-nav strong { font-size: 22px; font-weight: 600; }
   .pd :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .s-info h3 a { color: inherit; text-decoration: none; }
-  .s-more { margin-top: 6px; font-size: 14px; font-weight: 600; color: inherit; text-underline-offset: 3px; }
   @media (max-width: 800px) {
     .pd-main { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .pd-art { position: relative; top: 0; height: auto; margin-top: 36px; }
@@ -357,11 +359,19 @@
 
 
   /* ---------- intro (js/intro.js) ---------- */
-  .intro { position: relative; height: 100svh; background: var(--white); color: var(--ink); overflow: hidden; }
+  /* The intro shares the hero's backdrop: the current flavor color (hero.js sets --bg on both) under the
+     hero's own vignette, continued upward from the same center (45% down the hero = 145% down the intro), so
+     color and shading run on unbroken across the seam. A soft pool of light sits behind the logo. */
+  .intro { position: relative; height: 100svh; min-height: 480px; background: var(--bg); color: var(--white); overflow: hidden; transition: --bg .8s ease; }
+  .intro::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+                   background:
+                     radial-gradient(ellipse 60% 44% at 50% 50%, color-mix(in srgb, var(--bg) 82%, #fff) 0%, color-mix(in srgb, var(--bg) 92%, #fff) 40%, transparent 100%),   /* light behind the logo, gone before the seam */
+                     radial-gradient(ellipse 110% 95% at 58% 145%, transparent 38%, color-mix(in srgb, var(--bg) 70%, #000) 72%, color-mix(in srgb, var(--bg) 40%, #000) 108%); }
+  .intro.light { color: var(--ink); }       /* light flavors (like Chicken Lite) get dark text, as in the hero */
   .in-tag { position: absolute; left: 0; right: 0; top: 70%; margin: 0; padding: 0 24px; text-align: center; font-weight: 600;
             font-size: clamp(18px, 12px + 1.1vw, 28px); line-height: 1.3; }
   .in-cue { position: absolute; left: 50%; bottom: clamp(20px, 4vh, 40px); translate: -50% 0; width: 32px; height: 32px; animation: in-bob 1.8s ease-in-out infinite; }
-  .in-cue svg { width: 100%; height: 100%; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .in-cue svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   @keyframes in-bob { 50% { translate: -50% 6px; } }
   @media (prefers-reduced-motion: reduce) { .in-cue { animation: none; } }
   /* ---------- FAQ, contact, footer ---------- */
@@ -417,8 +427,8 @@
 </head>
 <body>
 <!-- Top nav -->
-<a class="tn-dragon-link" href="#top" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span><img class="tn-smile" src="nav/dragon-smile.svg" alt=""></a>
-<a class="tn-brand" id="tnBrand" href="#top"><img class="tn-wordmark" src="nav/wordmark.svg" alt="SAMABILA home"></a>
+<a class="tn-dragon-link" href="#top" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span><img class="tn-smile" src="nav/dragon-love-still.webp" alt=""></a>
+<a class="tn-brand" id="tnBrand" href="#top"><span class="tn-mark"><img class="tn-wordmark" src="nav/wordmark.svg" alt="SAMABILA home"><img class="tn-wordmark-big" src="nav/wordmark-outline.svg" alt=""></span></a>
 <header class="tn" aria-label="Main">
   <span></span>
   <nav>

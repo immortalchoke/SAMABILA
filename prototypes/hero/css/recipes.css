@@ -22,9 +22,14 @@ body { background: var(--page); }
 .rp-search input { width: 100%; box-sizing: border-box; height: 48px; padding: 0 16px 0 46px; border: 2px solid var(--ink); border-radius: 99px;
                    background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
 .rp-select { flex: 0 0 auto; }
-.rp-search input:focus-visible, .rp-reset:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.rp-reset { height: 48px; padding: 0 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600;
-            text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.rp-search input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* Clear, inside the right end of the search box */
+.rp-search input { padding-right: 76px; }
+.rp-search input::-webkit-search-cancel-button { display: none; }
+.rp-clear { position: absolute; right: 8px; top: 50%; translate: 0 -50%; height: 34px; padding: 0 12px; border: 0; border-radius: 99px; background: none;
+            color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.rp-clear:hover { background: rgba(35, 31, 32, .08); }
+.rp-clear:focus-visible { outline: 3px solid var(--ink); outline-offset: 0; }
 .rp-count { margin: 0 0 0 auto; font-size: 14px; opacity: .65; }
 .ic { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -75,8 +80,7 @@ body { background: var(--page); }
   .rp-search { flex-basis: 100%; max-width: none; }
   .rp-select { flex: 1 1 40%; min-width: 0; }   /* the two dropdowns share a row */
   .rp-select .dd, .rp-select .dd-btn { width: 100%; }
-  .rp-count { order: 5; flex: 1 0 60%; margin: 0; }
-  .rp-reset { order: 6; height: 32px; }   /* on phones, Clear sits at the end of the count line */
+  .rp-count { flex: 1 0 60%; margin: 0; }
   .rc-cols { grid-template-columns: minmax(0, 1fr); }
   .rc-photo { aspect-ratio: 16 / 10; }
 }
