@@ -428,7 +428,6 @@
             color: var(--ink); text-decoration: none; font-weight: 600; font-size: 18px; }
   .online-logo { display: grid; place-items: center; width: 64px; height: 44px; flex: none; }
   .online-logo img { max-width: 100%; max-height: 44px; width: auto; height: auto; }
-  .online-logo img.online-mark { max-height: 18px; filter: brightness(0) saturate(100%) invert(10%) sepia(6%) saturate(600%) hue-rotate(300deg); }   /* the white wordmark, in ink */
   .online-type { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
   .online .find-ar { margin-left: auto; }
   .online:hover .find-ar, .online:focus-visible .find-ar, .store-dir:hover .find-ar, .store-dir:focus-visible .find-ar { translate: 3px -3px; }
@@ -439,17 +438,21 @@
   /* Stores: horizontal cards, logo box on the left */
   .find-stores { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
   .store { display: grid; grid-template-columns: clamp(112px, 12vw, 168px) 1fr; background: #fff; border: 2px solid var(--ink); border-radius: 22px; overflow: hidden; }
-  .store-logo { display: grid; place-items: center; padding: 16px; border-right: 2px solid var(--ink); min-height: 148px; }
+  .store-logo { display: grid; place-items: center; padding: 20px 8px 20px 20px; min-height: 148px; }
   .store-logo img { max-width: 100%; max-height: 96px; width: auto; height: auto; }
   .store-type { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; line-height: 1.05; text-align: center; }
   .store-info { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 20px clamp(18px, 2.4vw, 28px); }
   .store-info strong { font-size: clamp(20px, 1.8vw, 24px); font-weight: 600; }
   .store-info span { font-size: 15px; line-height: 1.4; opacity: .75; }
   .store-dir { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 10px; color: inherit; font-weight: 600; font-size: 15px; text-decoration: none; }
+  /* Small screens: one column, with the title and ask first, then the stores, then online */
   @media (max-width: 860px) {
-    .find { grid-template-columns: 1fr; }
-    .find-side { position: static; }
-    .find-main { order: 0; }
+    .find { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+    .find-side { display: contents; }
+    .find-side > * { order: 2; }
+    .find-side > h2, .find-lead, .cta.find-ask { order: 0; }
+    .cta.find-ask { align-self: flex-start; }
+    .find-main { order: 1; margin-top: 48px; }
   }
   @media (max-width: 480px) { .store { grid-template-columns: 96px 1fr; } .store-logo { min-height: 124px; padding: 12px; } }
   @media (prefers-reduced-motion: reduce) { .find-ar { transition: none; } }
@@ -609,8 +612,8 @@
     <a class="cta find-ask" href="mailto:admin@samabila.com?subject=SAMABILA%20near%20me">Ask for a store near you</a>
     <h3 class="find-h">Online</h3>
     <ul class="find-online">
-      <li><a class="online" href="#shop"><span class="online-logo"><img class="online-mark" src="nav/wordmark.svg" alt=""></span><span class="online-name">samabila.com</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
-      <li><a class="online" href="https://www.amazon.com/s?srs=39040541011&amp;rh=p_89%3ASAMABILA" target="_blank" rel="noopener"><span class="online-logo"><span class="online-type">amazon</span></span><span class="online-name">Amazon</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+      <li><a class="online" href="#shop"><span class="online-logo"><img src="nav/dragon-smile.svg" alt=""></span><span class="online-name">samabila.com</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+      <li><a class="online" href="https://www.amazon.com/s?srs=39040541011&amp;rh=p_89%3ASAMABILA" target="_blank" rel="noopener"><span class="online-logo"><img src="stores/amazon.svg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'online-type',textContent:'amazon'}))"></span><span class="online-name">Amazon</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
       <li><a class="online" href="https://theramenbae.com/" target="_blank" rel="noopener"><span class="online-logo"><img src="stores/ramen-bae.webp" alt="" width="311" height="290"></span><span class="online-name">Ramen Bae</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
     </ul>
     <p class="find-note"><strong>Are you a retailer?</strong> Write to <a href="mailto:wholesale@samabila.com">wholesale@samabila.com</a>.</p>
