@@ -18,6 +18,7 @@ import { BADGES, badgeHTML, wireBadges } from "./badges.js";
 import { glideTo } from "./nav.js";
 import { DETAILS, photoURL, productURL } from "./product-details.js";
 import { REVIEWS } from "./reviews.js";
+import { RECIPES } from "./recipes-data.js";
 
 // The products, from samabila.com's Shopify store (checked Dec 4, 2026): each one's Shopify
 // variant id (used to send the bag to checkout), price and stock. The label says what it is; the
@@ -277,10 +278,28 @@ export function initShop(root) {
   // 3D pouch moves into the sheet while it's open and back to its card after, so no second copy runs.
   const sheet = document.getElementById("pd"), stage = sheet.querySelector(".pd-stage"), info = sheet.querySelector(".pd-info"), tail = sheet.querySelector(".pd-tail");
   // stars: five outlines, filled to the rating (4.5 fills four and a half)
-  const STAR = `<path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.3l-5.8 3.1 1.2-6.5L2.6 9.4l6.5-.8z"/>`;
-  const stars = n => `<span class="pd-stars" role="img" aria-label="${(+n).toFixed(1)} out of 5 stars">
-    <span class="pd-stars-off">${`<svg viewBox="0 0 24 24">${STAR}</svg>`.repeat(5)}</span>
-    <span class="pd-stars-on" style="width:${n / 5 * 100}%">${`<svg viewBox="0 0 24 24">${STAR}</svg>`.repeat(5)}</span></span>`;
+  // stars: the Feather star (the site's icon set), as outlines that fill with ink to the rating, a
+  // half star filling its left half. The first time a row of stars comes into view, the ink sweeps
+  // in from the left, star by star, and each full star gives a little pop as it fills.
+  const STAR = `<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>`;
+  const stars = n => `<span class="pd-stars" role="img" aria-label="${(+n).toFixed(1)} out of 5 stars">${[0, 1, 2, 3, 4].map(i => {
+    const f = Math.min(1, Math.max(0, n - i));
+    return `<i class="st"><svg class="st-off" viewBox="0 0 24 24">${STAR}</svg><b style="width:${f * 100}%"><svg class="st-on" viewBox="0 0 24 24">${STAR}</svg></b></i>`;
+  }).join("")}</span>`;
+  const starIO = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    starIO.unobserve(e.target);
+    let delay = 80;
+    e.target.querySelectorAll(".st").forEach(st => {
+      const b = st.querySelector("b"), f = parseFloat(b.style.width) / 100;
+      if (!f) return;
+      const d = 210 * f;
+      b.animate([{ width: "0%" }, { width: b.style.width }], { duration: d, delay, easing: "ease-in-out", fill: "backwards" });
+      if (f === 1) st.animate([{ scale: 1 }, { scale: 1.22 }, { scale: 1 }], { duration: 360, delay: delay + d * 0.7, easing: "cubic-bezier(.3, 1.4, .5, 1)" });
+      delay += d * 0.8;
+    });
+  }), { threshold: 0.6 });
+  const watchStars = root => { if (!still) root.querySelectorAll(".pd-stars").forEach(el => starIO.observe(el)); };
   const when = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   let shown = null, moved = null, home = null, pushed = false, from = null;
 
@@ -314,7 +333,26 @@ export function initShop(root) {
       ${facts.length ? `<dl class="pd-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
       <div class="pd-photos" aria-label="Photos from samabila.com"></div>`;
     // reviews and the previous/next links run the full width, under both columns
+    // recipes that use this product (only shown when there are some)
+    const recipes = RECIPES.filter(r => r.products.includes(p.id));
+    const recipeColor = r => PRODUCTS.find(x => x.id === r.products[0])?.color || "#F3EEE6";
     tail.innerHTML = `
+      ${recipes.length ? `<section class="pd-recipes" aria-labelledby="pd-rc-title">
+        <div class="pd-sec-head">
+          <h3 id="pd-rc-title">Recipes</h3>
+          ${recipes.length > 3 ? `<a class="pd-all" href="recipes.html?made=${p.id}">All ${recipes.length} ${esc(p.name)} recipes</a>` : ""}
+        </div>
+        <ul class="pd-rc-list">${recipes.slice(0, 3).map(r => `
+          <li><a class="pd-rc" href="recipes.html#${r.id}">
+            <span class="pd-rc-photo" style="--c:${recipeColor(r)}">${r.photo ? `<img class="photo" src="${esc(r.photo)}" alt="">` : `<img src="recipes/placeholder.svg" alt="">`}</span>
+            <span class="pd-rc-body">
+              <strong>${esc(r.title)}</strong>
+              <span class="pd-rc-meta">${r.minutes} min · ${esc(r.type)}</span>
+              <span class="pd-rc-blurb">${esc(r.blurb)}</span>
+            </span>
+          </a></li>`).join("")}
+        </ul>
+      </section>` : ""}
       ${d.reviews ? `<section class="pd-reviews" id="pd-reviews" aria-labelledby="pd-rev-title">
         <div class="pd-rev-sum">
           <h3 id="pd-rev-title">Reviews</h3>
@@ -337,6 +375,7 @@ export function initShop(root) {
         <button type="button" data-go="${next.id}"><small>Next</small><strong>${esc(next.name)}</strong></button>
       </nav>`;
     if (d.reviews) showReviews(p.id, 1, false);
+    watchStars(info); watchStars(tail);
     info.querySelector("[data-to-reviews]")?.addEventListener("click", e => {
       e.preventDefault();
       const r = sheet.querySelector("#pd-reviews"), cap = sheet.querySelector(".pd-cap").offsetHeight;
@@ -392,6 +431,7 @@ export function initShop(root) {
         <button type="button" data-page="${page + 1}" aria-label="Next page" ${page === pages ? "disabled" : ""}>›</button>
       </div>`;
     nav.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => showReviews(id, +b.dataset.page, true)));
+    watchStars(list);
     if (jump) {   // keep the top of the reviews in view when the page changes, and move focus to the new page
       const sec = tail.querySelector(".pd-reviews"), cap = sheet.querySelector(".pd-cap").offsetHeight;
       const top = sec.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop - cap;

@@ -18,7 +18,7 @@ function measure() {
   if (!w.width) return;
   const vw = innerWidth, vh = intro.offsetHeight;
   const S = Math.min(vh * 0.4, vw * 0.62, 420);            // the dragon's square
-  const W = Math.min(vw * 0.84, S * 1.6, 760);             // the wordmark's width
+  const W = Math.min(vw * 0.72, S * 1.3, 600);             // the wordmark's width
   const H = W * w.height / w.width;
   const gap = S * 0.07, tagGap = Math.max(14, H * 0.3), tagH = tag.offsetHeight;
   const top = (vh - (S * HEAD + gap + H + tagGap + tagH)) / 2 - vh * 0.03;   // the group sits a touch above center

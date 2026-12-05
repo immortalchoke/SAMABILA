@@ -19,13 +19,16 @@
 
   /* Backdrop: the flavor color, fading between flavors, under a cinematic vignette. */
   .hero { position: relative; user-select: none; -webkit-user-select: none; height: 100vh; height: 100svh; min-height: 480px;
-          overflow: hidden; touch-action: pan-y; background: var(--bg); transition: --bg .8s ease; }
+          overflow: hidden; clip-path: inset(0); touch-action: pan-y; background: var(--bg); transition: --bg .8s ease; }
   /* everything moving in the hero fades out over its top 90px, so anything crossing the seam with the intro dissolves
      instead of being cut off in a straight line (the backdrop and vignette run on unbroken) */
   .hero > .pouches, .hero > .phys, .hero > .steam { -webkit-mask-image: linear-gradient(transparent, #000 90px); mask-image: linear-gradient(transparent, #000 90px); }
   /* Cinematic vignette over the backdrop (under the pouches): the flavor color darkens toward the
      edges and corners, and a soft pool of light sits behind the pouch and bowl. */
-  .vignette { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  /* The vignette is drawn against the screen (position: fixed), and the hero and the intro each clip their copy
+     to themselves (clip-path), so across the join it is one continuous vignette at every scroll position;
+     js/seams.js raises its strength as the hero arrives. */
+  .vignette { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: var(--vt, 1);
               background:
                 radial-gradient(ellipse 60% 55% at 62% 48%, color-mix(in srgb, var(--white) 14%, transparent) 0%, transparent 70%),
                 radial-gradient(ellipse 110% 95% at 58% 45%, transparent 38%, color-mix(in srgb, var(--bg) 70%, #000) 72%, color-mix(in srgb, var(--bg) 40%, #000) 108%); }
@@ -127,7 +130,7 @@
   .hero img, .values img { -webkit-user-drag: none; }
   .v-stage { --bg: #F7F5F2; --pot-h: 90; --pot-y: 6; --spout-x: 18; --content-x: 28; --s: .88;
              --big: min(calc(28svh * var(--s)), 30vw); --w: min(38rem, calc((54 - var(--content-x)) * 2vw));
-             position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--bg); color: var(--ink); }
+             position: sticky; top: 0; height: 100svh; overflow: hidden; clip-path: inset(0); background: var(--bg); color: var(--ink); }
   @media (max-width: 600px)                         { .v-stage { --pot-h: 81.4; --pot-y: 11.5; --spout-x: 24.5; --content-x: 36; --s: .62; } }
   @media (min-width: 601px) and (max-width: 920px)  { .v-stage { --pot-h: 83.4; --pot-y: 9;    --spout-x: 21.5; --content-x: 34; --s: .80; } }
   @media (min-width: 921px) and (max-width: 1240px) { .v-stage { --pot-h: 88;   --pot-y: 8;    --spout-x: 20;   --content-x: 30; --s: .82; } }
@@ -139,7 +142,8 @@
            pointer-events: none; }
   .v-pot img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
   /* a subtle cinematic vignette over the scene */
-  .v-stage::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  /* it fades out as the shop scrolls up (js/seams.js), so the values scene meets the shop's flat white without a seam */
+  .v-stage::after { content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: var(--vig, 1);
                     background: radial-gradient(ellipse 120% 95% at 50% 46%, rgba(35, 31, 32, 0) 29%, rgba(35, 31, 32, .119) 74.5%, rgba(35, 31, 32, .34) 100%); }
   /* easter egg: hold the pot's button and hot water pours (js/pour.js). The hit area sits over
      the photo's button; it gives no hint beyond the pointer cursor. */
@@ -205,7 +209,12 @@
      No panels: 3D stand-up pouches float over a soft shadow (js/pouch3d.js; hover turns one around,
      the pointer tilts it). Color lives in each product's flavor chip. Products rise in on scroll,
      tipped back and leaning outward, then settle. */
-  .shop { position: relative; overflow-x: clip; padding: clamp(64px, 9vw, 128px) clamp(20px, 6vw, 112px) clamp(64px, 8vw, 112px); background: var(--white); color: var(--ink); }
+  .shop { position: relative; overflow-x: clip; padding: clamp(64px, 9vw, 128px) clamp(20px, 6vw, 112px) clamp(64px, 8vw, 112px); background: #F7F5F2; color: var(--ink); }   /* the values scene's white */
+  /* the values scene's vignette, continued into the shop against the screen (clipped to the shop) and fading out as
+     the shop scrolls up (js/seams.js), so the two meet as one */
+  .shop { clip-path: inset(0); }
+  .shop-vig { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--vig, 0);
+              background: radial-gradient(ellipse 120% 95% at 50% 46%, rgba(35, 31, 32, 0) 29%, rgba(35, 31, 32, .119) 74.5%, rgba(35, 31, 32, .34) 100%); }
   .s-head { text-align: center; margin: 0 auto clamp(32px, 5vw, 64px); }
   .s-head h2 { margin: 0; font-size: clamp(48px, 34px + 4.2vw, 112px); line-height: 1; font-weight: 600; color: var(--ink); }
   .s-head p { margin: var(--space-m) auto 0; max-width: 32rem; font-size: var(--hero-lead); line-height: var(--leading-body); }
@@ -311,18 +320,40 @@
   .pd-diet strong { font-size: 19px; font-weight: 600; line-height: 1.2; }
   .pd-diet span { font-size: 14px; line-height: 1.4; opacity: .8; }
   .pd-rating { display: inline-flex; align-items: center; gap: 10px; margin-top: 18px; color: inherit; text-decoration: none; font-size: 15px; }
-  .pd-stars { position: relative; display: inline-block; line-height: 0; white-space: nowrap; }
-  .pd-stars svg { width: 18px; height: 18px; margin-right: 2px; }
-  .pd-stars-off svg { fill: none; stroke: var(--ink); stroke-width: 1.6; opacity: .35; }
-  .pd-stars-on { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
-  .pd-stars-on svg { fill: var(--ink); stroke: var(--ink); stroke-width: 1.6; }
+  /* stars (Feather's star): an outline, and the same star in ink clipped to how full it is */
+  .pd-stars { display: inline-flex; gap: calc(var(--sz, 18px) * .14); line-height: 0; --sz: 18px; }
+  .st { position: relative; display: block; width: var(--sz); height: var(--sz); }
+  .st svg { display: block; width: var(--sz); height: var(--sz); fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .st-off { opacity: .3; }
+  .st b { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
+  .st .st-on { fill: var(--ink); }
+  .pd-rev-list .pd-stars { --sz: 16px; }
+  /* recipes that use this product */
+  .pd-recipes { margin-top: clamp(64px, 8vw, 112px); padding-top: clamp(40px, 5vw, 64px); border-top: 2px solid var(--ink); }
+  .pd-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .pd-sec-head h3 { margin: 0; font-size: clamp(32px, 3vw, 44px); font-weight: 600; line-height: 1; }
+  .pd-all { color: inherit; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .pd-rc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .pd-rc { display: flex; flex-direction: column; height: 100%; border: 2px solid var(--ink); border-radius: 20px; overflow: hidden; background: #fff; color: inherit;
+           text-decoration: none; transition: translate .3s cubic-bezier(.2, .8, .3, 1), box-shadow .3s; }
+  .pd-rc:hover { translate: 0 -4px; box-shadow: 0 14px 30px -14px rgba(35, 31, 32, .35); }
+  .pd-rc:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .pd-rc-photo { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--c); border-bottom: 2px solid var(--ink); }
+  .pd-rc-photo img { width: 34%; height: auto; }
+  .pd-rc-photo img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pd-rc-body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 20px; }
+  .pd-rc-body strong { align-self: flex-start; font-size: 20px; font-weight: 600; line-height: 1.2; text-transform: uppercase; }
+  .pd-rc-meta { font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .6; }
+  .pd-rc-blurb { font-size: 15px; line-height: 1.45; }
+  .pd-recipes + .pd-reviews { margin-top: clamp(56px, 7vw, 96px); }
+  @media (prefers-reduced-motion: reduce) { .pd-rc { transition: none; } .pd-rc:hover { translate: none; } }
   /* reviews */
   .pd-reviews { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); margin-top: clamp(64px, 8vw, 112px);
                 padding-top: clamp(40px, 5vw, 64px); border-top: 2px solid var(--ink); scroll-margin-top: 120px; }
   .pd-rev-sum { position: sticky; top: calc(var(--nav-top) + var(--dragon) + 16px); align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   .pd-rev-sum h3 { margin: 0 0 8px; font-size: clamp(32px, 3vw, 44px); font-weight: 600; line-height: 1; }
   .pd-rev-avg { margin: 0; font-size: clamp(64px, 6vw, 96px); font-weight: 600; line-height: .9; }
-  .pd-rev-sum .pd-stars svg { width: 24px; height: 24px; }
+  .pd-rev-sum .pd-stars { --sz: 26px; }
   .pd-rev-count { margin: 4px 0 18px; font-size: 15px; opacity: .7; }
   .pd-rev-btn { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border: 2px solid var(--ink); border-radius: 99px; color: inherit; text-decoration: none; font-weight: 600; }
   .pd-rev-btn:hover { background: var(--ink); color: var(--white); }
@@ -359,14 +390,9 @@
 
 
   /* ---------- intro (js/intro.js) ---------- */
-  /* The intro shares the hero's backdrop: the current flavor color (hero.js sets --bg on both) under the
-     hero's own vignette, continued upward from the same center (45% down the hero = 145% down the intro), so
-     color and shading run on unbroken across the seam. A soft pool of light sits behind the logo. */
-  .intro { position: relative; height: 100svh; min-height: 480px; background: var(--bg); color: var(--white); overflow: hidden; transition: --bg .8s ease; }
-  .intro::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-                   background:
-                     radial-gradient(ellipse 60% 44% at 50% 50%, color-mix(in srgb, var(--bg) 82%, #fff) 0%, color-mix(in srgb, var(--bg) 92%, #fff) 40%, transparent 100%),   /* light behind the logo, gone before the seam */
-                     radial-gradient(ellipse 110% 95% at 58% 145%, transparent 38%, color-mix(in srgb, var(--bg) 70%, #000) 72%, color-mix(in srgb, var(--bg) 40%, #000) 108%); }
+  /* The intro is the flavor color, flat (hero.js keeps it in step with the hero). The hero's vignette
+     fades in as the hero scrolls up to meet it (js/seams.js), so the two join without a seam. */
+  .intro { position: relative; height: 100svh; min-height: 480px; background: var(--bg); color: var(--white); overflow: hidden; clip-path: inset(0); transition: --bg .8s ease; }
   .intro.light { color: var(--ink); }       /* light flavors (like Chicken Lite) get dark text, as in the hero */
   .in-tag { position: absolute; left: 0; right: 0; top: 70%; margin: 0; padding: 0 24px; text-align: center; font-weight: 600;
             font-size: clamp(18px, 12px + 1.1vw, 28px); line-height: 1.3; }
@@ -455,7 +481,8 @@
 <span id="top"></span>
 <!-- intro: the dragon and wordmark start big in the middle, then shrink into the top nav as you scroll (js/intro.js) -->
 <section class="intro" id="intro" aria-label="Welcome">
-  <p class="in-tag">Vegan, gluten-free instant ramen seasoning.</p>
+  <div class="vignette" aria-hidden="true"></div>
+  <p class="in-tag">Vegan, gluten-free instant ramen seasoning</p>
   <span class="in-cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></span>
 </section>
 <section class="hero" id="hero" aria-label="SAMABILA flavors. Use the left and right arrow keys to change flavor." tabindex="0">
@@ -514,6 +541,7 @@
 </section>
 <!-- Shop: a shelf of flavor cards and a bag that checks out through Shopify (js/shop.js) -->
 <section class="shop" id="shop" aria-labelledby="shop-title">
+  <div class="shop-vig" aria-hidden="true"></div>
   <header class="s-head">
     <h2 id="shop-title">Shop</h2>
     <p>Pick a flavor. Scoop it into any noodles you like.</p>
@@ -623,6 +651,7 @@
 <script type="module" src="js/hero.js"></script>
 <script type="module" src="js/nav.js"></script>
 <script type="module" src="js/intro.js"></script>
+<script type="module" src="js/seams.js"></script>
 <script type="module">
   import { initShop } from "./js/shop.js";
   initShop(document.getElementById("shop"));

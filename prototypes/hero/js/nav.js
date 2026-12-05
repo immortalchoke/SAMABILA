@@ -50,21 +50,23 @@ addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 // A quick eased scroll (about half a second, a little longer for long distances). A wheel, touch or
 // key press takes over; reduced motion jumps straight there.
 const stillScroll = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let glide = 0;
+let glide = 0, gliding = false;
+export const isGliding = () => gliding;
 export function glideTo(y, onDone) {
-  cancelAnimationFrame(glide);
+  cancelAnimationFrame(glide); gliding = false;
   y = Math.max(0, Math.min(y, document.documentElement.scrollHeight - innerHeight));
   const from = scrollY, dist = y - from;
   if (stillScroll || Math.abs(dist) < 2) { scrollTo(0, y); onDone?.(); return; }
+  gliding = true;
   const dur = Math.min(900, 420 + Math.sqrt(Math.abs(dist)) * 4), t0 = performance.now();
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const stop = () => { cancelAnimationFrame(glide); off(); };
+  const stop = () => { cancelAnimationFrame(glide); gliding = false; off(); };
   const off = () => ["wheel", "touchstart", "keydown"].forEach(ev => removeEventListener(ev, stop));
   ["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, stop, { passive: true, once: true }));
   const step = now => {
     const t = Math.min(1, (now - t0) / dur);
     scrollTo(0, from + dist * ease(t));
-    if (t < 1) glide = requestAnimationFrame(step); else { off(); onDone?.(); }
+    if (t < 1) glide = requestAnimationFrame(step); else { gliding = false; off(); onDone?.(); }
   };
   glide = requestAnimationFrame(step);
 }
