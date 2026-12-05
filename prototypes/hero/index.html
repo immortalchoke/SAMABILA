@@ -119,7 +119,7 @@
      props (js/values.js: a short hold at each end, then a step per prop). */
   .values { position: relative; height: 445svh; }
   /* click-and-hold play shouldn't select text or images */
-  .hero, .values, .glove, .tn, .tn-dragon-link { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .hero, .values, .glove, .tn, .tn-brand, .tn-dragon-link { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   img::selection { background: transparent; }                 /* an image swept into a text selection never gets a blue block */
   .hero img, .values img { -webkit-user-drag: none; }
   .v-stage { --bg: #F7F5F2; --pot-h: 90; --pot-y: 6; --spout-x: 18; --content-x: 28; --s: .88;
@@ -261,7 +261,12 @@
         padding: calc(var(--nav-top) + (var(--dragon) - 44px) / 2) var(--nav-x) 0;
         color: #fff; mix-blend-mode: difference; pointer-events: none; }
   .tn a, .tn button { pointer-events: auto; color: inherit; cursor: pointer; }
-  .tn-brand { display: flex; align-items: center; text-decoration: none; min-height: 44px; margin-left: calc(var(--dragon) + 8px); }
+  /* the wordmark has its own layer: plain white over the hero, and the same difference blend as the
+     bar once the hero has scrolled away (js/nav.js adds .blend) */
+  .tn-brand { position: fixed; z-index: 55; top: calc(var(--nav-top) + (var(--dragon) - 44px) / 2); left: calc(var(--nav-x) + var(--dragon) + 8px);
+              display: flex; align-items: center; min-height: 44px; text-decoration: none; color: #fff; }
+  .tn-brand.blend { mix-blend-mode: difference; }
+  .tn-brand:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
   .tn-wordmark { height: clamp(18px, 1.9vw, 26px); width: auto; display: block; }
   .tn-dragon-link { position: fixed; z-index: 60; top: var(--nav-top); left: var(--nav-x); width: var(--dragon); height: var(--dragon); display: block; border-radius: 50%; }
   .tn-dragon { display: block; width: 100%; height: 100%; background: url("nav/dragon-eating-sprite.webp") 0 0 / 1000% 1000% no-repeat; }
@@ -321,8 +326,9 @@
 <body>
 <!-- Top nav -->
 <a class="tn-dragon-link" href="#top" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span></a>
+<a class="tn-brand" id="tnBrand" href="#top"><img class="tn-wordmark" src="nav/wordmark-solid.png" alt="SAMABILA home"></a>
 <header class="tn" aria-label="Main">
-  <a class="tn-brand" href="#top"><img class="tn-wordmark" src="nav/wordmark-solid.png" alt="SAMABILA home"></a>
+  <span></span>
   <nav>
     <ul class="tn-links">
       <li class="text"><a href="#shop">Shop</a></li>
