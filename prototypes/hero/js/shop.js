@@ -17,6 +17,7 @@ import { mountPouch } from "./pouch3d.js";
 import { BADGES, badgeHTML, wireBadges } from "./badges.js";
 import { glideTo } from "./nav.js";
 import { DETAILS, photoURL, productURL } from "./product-details.js";
+import { REVIEWS } from "./reviews.js";
 
 // The products, from samabila.com's Shopify store (checked Dec 4, 2026): each one's Shopify
 // variant id (used to send the bag to checkout), price and stock. The label says what it is; the
@@ -320,33 +321,23 @@ export function initShop(root) {
           <h3 id="pd-rev-title">Reviews</h3>
           <p class="pd-rev-avg">${d.reviews.average.toFixed(1)}</p>
           ${stars(d.reviews.average)}
-          <p class="pd-rev-count">${d.reviews.count} reviews on samabila.com</p>
-          <a class="pd-rev-btn" href="${url}" target="_blank" rel="noopener">Read all ${d.reviews.count}</a>
-          <a class="pd-ext pd-rev-write" href="${url}" target="_blank" rel="noopener">Write a review</a>
+          <p class="pd-rev-count">${d.reviews.count} reviews</p>
+          <ul class="pd-rev-bars" aria-label="Reviews by star rating">${[5, 4, 3, 2, 1].map(n => {
+            const k = (REVIEWS[p.id] || []).filter(r => r.stars === n).length, all = (REVIEWS[p.id] || []).length || 1;
+            return `<li><span>${n}<svg viewBox="0 0 24 24" aria-hidden="true">${STAR}</svg></span><i><b style="width:${k / all * 100}%"></b></i><span>${k}</span></li>`;
+          }).join("")}</ul>
+          <a class="pd-rev-btn" href="${url}" target="_blank" rel="noopener">Write a review</a>
         </div>
-        <ul class="pd-rev-list">${d.reviews.latest.map(r => `
-          <li>
-            <div class="pd-rev-top">${stars(r.stars)}<time datetime="${r.date}">${when(r.date)}</time></div>
-            ${r.title && !r.text.startsWith(r.title.replace(/[.!]+$/, "")) ? `<strong>${esc(r.title)}</strong>` : ""}
-            <p>${esc(r.text)}</p>
-            <span class="pd-rev-name">${esc(r.name)}</span>
-          </li>`).join("")}
-        </ul>
+        <div class="pd-rev-main">
+          <ul class="pd-rev-list"></ul>
+          <nav class="pd-pages" aria-label="Review pages"></nav>
+        </div>
       </section>` : ""}
       <nav class="pd-nav" aria-label="Other products">
         <button type="button" data-go="${prev.id}"><small>Previous</small><strong>${esc(prev.name)}</strong></button>
         <button type="button" data-go="${next.id}"><small>Next</small><strong>${esc(next.name)}</strong></button>
       </nav>`;
-    tail.querySelectorAll(".pd-rev-list li").forEach(li => {
-      const t = li.querySelector("p");
-      li.classList.add("long");            // long reviews fold at 5 lines, with a button to read the rest
-      if (t.scrollHeight <= t.clientHeight + 2) li.classList.remove("long");
-      else {
-        const more = document.createElement("button"); more.type = "button"; more.className = "pd-rev-more"; more.textContent = "Read more";
-        more.addEventListener("click", () => { li.classList.toggle("open"); more.textContent = li.classList.contains("open") ? "Show less" : "Read more"; });
-        t.after(more);
-      }
-    });
+    if (d.reviews) showReviews(p.id, 1, false);
     info.querySelector("[data-to-reviews]")?.addEventListener("click", e => {
       e.preventDefault();
       const r = sheet.querySelector("#pd-reviews"), cap = sheet.querySelector(".pd-cap").offsetHeight;
@@ -368,6 +359,46 @@ export function initShop(root) {
     });
     info.querySelector("[data-close]").addEventListener("click", e => { e.preventDefault(); closeDetail(); });
     tail.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => openDetail(b.dataset.go, false, true)));
+  }
+
+  // reviews, a page at a time (6 per page: three rows of two on wide screens)
+  const PER_PAGE = 6;
+  function showReviews(id, page, jump) {
+    const all = REVIEWS[id] || [], pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
+    page = Math.min(pages, Math.max(1, page));
+    const list = tail.querySelector(".pd-rev-list"), nav = tail.querySelector(".pd-pages");
+    list.innerHTML = all.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(r => `
+      <li>
+        <div class="pd-rev-top">${stars(r.stars)}<time datetime="${r.date}">${when(r.date)}</time></div>
+        ${r.title && !r.text.startsWith(r.title.replace(/[.!]+$/, "")) ? `<strong>${esc(r.title)}</strong>` : ""}
+        <p>${esc(r.text)}</p>
+        <span class="pd-rev-name">${esc(r.name)}</span>
+      </li>`).join("");
+    list.querySelectorAll("li").forEach(li => {
+      const t = li.querySelector("p");
+      li.classList.add("long");            // long reviews fold at 5 lines, with a button to read the rest
+      if (t.scrollHeight <= t.clientHeight + 2) { li.classList.remove("long"); return; }
+      const more = document.createElement("button"); more.type = "button"; more.className = "pd-rev-more"; more.textContent = "Read more";
+      more.addEventListener("click", () => { li.classList.toggle("open"); more.textContent = li.classList.contains("open") ? "Show less" : "Read more"; });
+      t.after(more);
+    });
+    // pagination: previous, page numbers, next (hidden when everything fits on one page)
+    const first = (page - 1) * PER_PAGE + 1, last = Math.min(all.length, page * PER_PAGE);
+    nav.hidden = pages < 2;
+    nav.innerHTML = pages < 2 ? "" : `
+      <span class="pd-pages-of">${first}–${last} of ${all.length}</span>
+      <div class="pd-pages-btns">
+        <button type="button" data-page="${page - 1}" aria-label="Previous page" ${page === 1 ? "disabled" : ""}>‹</button>
+        ${Array.from({ length: pages }, (_, i) => `<button type="button" data-page="${i + 1}" ${i + 1 === page ? 'aria-current="page"' : ""} aria-label="Page ${i + 1}">${i + 1}</button>`).join("")}
+        <button type="button" data-page="${page + 1}" aria-label="Next page" ${page === pages ? "disabled" : ""}>›</button>
+      </div>`;
+    nav.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => showReviews(id, +b.dataset.page, true)));
+    if (jump) {   // keep the top of the reviews in view when the page changes, and move focus to the new page
+      const sec = tail.querySelector(".pd-reviews"), cap = sheet.querySelector(".pd-cap").offsetHeight;
+      const top = sec.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop - cap;
+      if (sheet.scrollTop > top) sheet.scrollTo({ top, behavior: still ? "auto" : "smooth" });
+      nav.querySelector('[aria-current="page"]')?.focus({ preventScroll: true });
+    }
   }
 
   // the pouch (or sticker picture) goes into the sheet, and back to its card when done
