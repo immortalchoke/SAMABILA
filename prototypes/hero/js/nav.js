@@ -1,7 +1,6 @@
 // Top nav (from the home prototype): the dragon eats as you scroll (its sprite sheet frames advance
 // with scroll distance, and run backward when you scroll up), and the phone menu opens and closes.
-// The bar's colors come from CSS (a difference blend inverts whatever is behind it); the wordmark
-// skips the blend while it's over the hero, so it holds plain white there.
+// Over the hero the bar holds plain white; past it, a difference blend inverts whatever is behind it.
 const FRAMES = 97, COLS = 10, ROWS = 10, PX_PER_FRAME = 7;
 const dragon = document.getElementById("tnDragon");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -12,11 +11,12 @@ function draw() {
   shown = i;
   dragon.style.backgroundPosition = `${(i % COLS) / (COLS - 1) * 100}% ${Math.floor(i / COLS) / (ROWS - 1) * 100}%`;
 }
-// the wordmark stays plain white over the hero, and blends like the bar everywhere else
-const brand = document.getElementById("tnBrand"), hero = document.getElementById("hero"), menu = document.getElementById("tnPanel");
+// the bar (wordmark included) stays plain white over the hero, and blends everywhere else
+const brand = document.getElementById("tnBrand"), bar = document.querySelector(".tn"), hero = document.getElementById("hero"), menu = document.getElementById("tnPanel");
 function tone() {
   const r = brand.getBoundingClientRect(), overHero = hero.getBoundingClientRect().bottom > r.top + r.height / 2;
-  brand.classList.toggle("blend", !overHero && !menu.classList.contains("open"));
+  const blend = !overHero && !menu.classList.contains("open");
+  brand.classList.toggle("blend", blend); bar.classList.toggle("blend", blend);
 }
 addEventListener("scroll", () => {
   if (!still) f += (scrollY - lastY) / PX_PER_FRAME;

@@ -253,16 +253,18 @@
 
 
   /* ---------- Top nav (from the home prototype) ----------
-     No background. Everything in the bar is pure white with mix-blend-mode: difference, so each
-     pixel inverts whatever is behind it: dark over light sections, light over dark ones. The
-     dragon sits outside the blended bar in full color, like a sticker, and eats as you scroll. */
+     No background. Over the hero the bar is plain white. Past the hero it uses
+     mix-blend-mode: difference, so each pixel inverts whatever is behind it: dark over light
+     sections, light over dark ones (js/nav.js adds .blend). The dragon stays full color, like a
+     sticker, and eats as you scroll. */
   :root { --nav-top: clamp(12px, 2vw, 20px); --nav-x: clamp(20px, 4vw, 48px); --dragon: clamp(72px, 7.6vw, 112px); }
   .tn { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px;
         padding: calc(var(--nav-top) + (var(--dragon) - 44px) / 2) var(--nav-x) 0;
-        color: #fff; mix-blend-mode: difference; pointer-events: none; }
+        color: #fff; pointer-events: none; }
+  .tn.blend { mix-blend-mode: difference; }
   .tn a, .tn button { pointer-events: auto; color: inherit; cursor: pointer; }
-  /* the wordmark has its own layer: plain white over the hero, and the same difference blend as the
-     bar once the hero has scrolled away (js/nav.js adds .blend) */
+  /* the wordmark has its own layer (it sits beside the dragon), and follows the bar: white over the
+     hero, difference blend past it */
   .tn-brand { position: fixed; z-index: 55; top: calc(var(--nav-top) + (var(--dragon) - 44px) / 2); left: calc(var(--nav-x) + var(--dragon) + 8px);
               display: flex; align-items: center; min-height: 44px; text-decoration: none; color: #fff; }
   .tn-brand.blend { mix-blend-mode: difference; }
