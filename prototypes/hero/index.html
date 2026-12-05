@@ -429,6 +429,19 @@
   .b-checkout { height: 52px; padding: 0 28px; margin-left: auto; border: 0; border-radius: 99px; background: var(--red, #E23200); color: var(--white); font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
   .b-checkout:disabled { opacity: .45; cursor: not-allowed; }
 
+
+  /* ---------- intro (js/intro.js) ---------- */
+  .intro { position: relative; height: 100svh; background: var(--white); color: var(--ink); overflow: hidden; }
+  .in-tag { position: absolute; left: 0; right: 0; top: 70%; margin: 0; padding: 0 24px; text-align: center; font-weight: 600;
+            font-size: clamp(18px, 12px + 1.1vw, 28px); line-height: 1.3; }
+  .in-cue { position: absolute; left: 50%; bottom: clamp(20px, 4vh, 40px); translate: -50% 0; width: 32px; height: 32px; animation: in-bob 1.8s ease-in-out infinite; }
+  .in-cue svg { width: 100%; height: 100%; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes in-bob { 50% { translate: -50% 6px; } }
+  .tn-dragon-link, .tn-wordmark { transform-origin: 0 0; }
+  /* while big, the brand's smiling dragon (sharp at any size); it cross-fades into the nav's eating dragon as it lands */
+  .tn-smile { position: absolute; left: 4.5%; top: -.15%; width: 90.7%; height: auto; opacity: var(--smile, 0); pointer-events: none; }
+  .tn-dragon { opacity: calc(1 - var(--smile, 0)); }
+  @media (prefers-reduced-motion: reduce) { .in-cue { animation: none; } }
   /* ---------- FAQ, contact, footer ---------- */
   .sec-head { text-align: center; margin: 0 auto clamp(32px, 5vw, 56px); }
   .sec-head h2, .ct-side h2 { margin: 0; font-size: clamp(48px, 34px + 4.2vw, 112px); line-height: 1; font-weight: 600; }
@@ -501,8 +514,8 @@
 </head>
 <body>
 <!-- Top nav -->
-<a class="tn-dragon-link" href="#top" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span></a>
-<a class="tn-brand" id="tnBrand" href="#top"><img class="tn-wordmark" src="nav/wordmark-solid.png" alt="SAMABILA home"></a>
+<a class="tn-dragon-link" href="#top" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span><img class="tn-smile" src="nav/dragon-smile.webp" alt=""></a>
+<a class="tn-brand" id="tnBrand" href="#top"><img class="tn-wordmark" src="nav/wordmark-1600.webp" alt="SAMABILA home"></a>
 <header class="tn" aria-label="Main">
   <span></span>
   <nav>
@@ -527,6 +540,11 @@
 </div>
 
 <span id="top"></span>
+<!-- intro: the dragon and wordmark start big in the middle, then shrink into the top nav as you scroll (js/intro.js) -->
+<section class="intro" id="intro" aria-label="Welcome">
+  <p class="in-tag">Vegan, gluten-free instant ramen seasoning.</p>
+  <span class="in-cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></span>
+</section>
 <section class="hero" id="hero" aria-label="SAMABILA flavors. Use the left and right arrow keys to change flavor." tabindex="0">
   <div class="vignette" aria-hidden="true"></div>
   <div class="pouches" id="pouches"></div>
@@ -640,7 +658,7 @@
 <footer class="ft">
   <div class="ft-top">
     <div class="ft-brand">
-      <a href="#top"><img class="ft-wordmark" src="nav/wordmark-solid.png" alt="SAMABILA home"></a>
+      <a href="#top"><img class="ft-wordmark" src="nav/wordmark-1600.webp" alt="SAMABILA home"></a>
       <p>Vegan, gluten-free instant ramen seasoning.</p>
       <!-- the store's email signup (Shopify): opens samabila.com in a new tab to confirm -->
       <form class="ft-news" method="post" action="https://www.samabila.com/contact#newsletter" target="_blank" accept-charset="UTF-8">
@@ -691,6 +709,7 @@
 
 <script type="module" src="js/hero.js"></script>
 <script type="module" src="js/nav.js"></script>
+<script type="module" src="js/intro.js"></script>
 <script type="module">
   import { initShop } from "./js/shop.js";
   initShop(document.getElementById("shop"));

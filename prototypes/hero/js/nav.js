@@ -15,8 +15,10 @@ function draw() {
 const brand = document.getElementById("tnBrand"), bar = document.querySelector(".tn"), hero = document.getElementById("hero"), menu = document.getElementById("tnPanel");
 function tone() {
   // the product detail sheet covers the hero, so the bar blends over it too
-  const r = brand.getBoundingClientRect(), sheet = document.documentElement.classList.contains("pd-open");
-  const overHero = !sheet && hero.getBoundingClientRect().bottom > r.top + r.height / 2;
+  // measured at the bar's middle (the wordmark itself may be enlarged by the intro)
+  const r = bar.getBoundingClientRect(), mid = r.top + r.height / 2, h = hero.getBoundingClientRect();
+  const sheet = document.documentElement.classList.contains("pd-open");
+  const overHero = !sheet && h.top < mid && h.bottom > mid;
   const blend = !overHero && !menu.classList.contains("open");
   brand.classList.toggle("blend", blend); bar.classList.toggle("blend", blend);
 }
