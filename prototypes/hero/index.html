@@ -410,34 +410,49 @@
   @media (prefers-reduced-motion: reduce) { .in-cue { animation: none; } }
 
   /* ---------- Find us ---------- */
-  .find { padding: clamp(72px, 9vw, 128px) clamp(20px, 6vw, 112px); background: #F7F5F2; }
-  .find > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
-  .find-lead { margin: 14px 0 0; font-size: clamp(17px, 15px + .4vw, 20px); }
-  .find-h { margin-top: 0; margin-bottom: 16px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
-  .find-grid { list-style: none; padding: 0; margin-top: 0; margin-bottom: clamp(40px, 5vw, 64px); display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-  .store { display: flex; flex-direction: column; background: #fff; border: 2px solid var(--ink); border-radius: 22px; overflow: hidden; }
-  .store-logo { display: grid; place-items: center; height: 168px; padding: 20px 28px; border-bottom: 2px solid var(--ink); }
-  .store-logo img { max-width: 100%; max-height: 112px; width: auto; height: auto; }
-  .store-type { font-size: 28px; font-weight: 600; line-height: 1.05; text-align: center; }
-  .store-info { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px 20px; }
-  .store-info strong { font-size: 20px; font-weight: 600; }
+  /* Two columns: the title, ask and online shops on the left (they stay in view on wide screens), store cards on the right */
+  .find { padding: clamp(72px, 9vw, 128px) clamp(20px, 6vw, 112px); background: #F7F5F2;
+          display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .find > * { min-width: 0; }
+  .find-side { position: sticky; top: 112px; }
+  .find-side h2 { margin: 0; font-size: clamp(48px, 34px + 4.2vw, 112px); line-height: 1; font-weight: 600; }
+  .find-lead { margin: 16px 0 0; font-size: clamp(17px, 15px + .4vw, 20px); line-height: 1.45; }
+  .cta.find-ask { font-size: 17px; height: 48px; padding: 0 22px; margin-top: 24px; }
+  .find-h { margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+  .find-side .find-h { margin-top: clamp(40px, 5vw, 56px); }
+  .find-ar { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+             transition: translate .35s cubic-bezier(.3, 1.4, .5, 1); }
+  /* Online: rows divided by ink rules */
+  .find-online { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
+  .online { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 10px 4px; border-bottom: 2px solid var(--ink);
+            color: var(--ink); text-decoration: none; font-weight: 600; font-size: 18px; }
+  .online-logo { display: grid; place-items: center; width: 64px; height: 44px; flex: none; }
+  .online-logo img { max-width: 100%; max-height: 44px; width: auto; height: auto; }
+  .online-logo img.online-mark { max-height: 18px; filter: brightness(0) saturate(100%) invert(10%) sepia(6%) saturate(600%) hue-rotate(300deg); }   /* the white wordmark, in ink */
+  .online-type { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+  .online .find-ar { margin-left: auto; }
+  .online:hover .find-ar, .online:focus-visible .find-ar, .store-dir:hover .find-ar, .store-dir:focus-visible .find-ar { translate: 3px -3px; }
+  .online:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+  .find-note { margin: 24px 0 0; font-size: 16px; line-height: 1.55; }
+  .find-note strong { font-weight: 600; }
+  .find-note a { color: inherit; font-weight: 600; text-decoration: none; }
+  /* Stores: horizontal cards, logo box on the left */
+  .find-stores { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  .store { display: grid; grid-template-columns: clamp(112px, 12vw, 168px) 1fr; background: #fff; border: 2px solid var(--ink); border-radius: 22px; overflow: hidden; }
+  .store-logo { display: grid; place-items: center; padding: 16px; border-right: 2px solid var(--ink); min-height: 148px; }
+  .store-logo img { max-width: 100%; max-height: 96px; width: auto; height: auto; }
+  .store-type { font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; line-height: 1.05; text-align: center; }
+  .store-info { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 20px clamp(18px, 2.4vw, 28px); }
+  .store-info strong { font-size: clamp(20px, 1.8vw, 24px); font-weight: 600; }
   .store-info span { font-size: 15px; line-height: 1.4; opacity: .75; }
-  .store-dir { align-self: flex-start; margin-top: 10px; color: inherit; font-weight: 600; font-size: 15px; text-decoration: none; }
-  .find-online { list-style: none; padding: 0; margin-top: 0; margin-bottom: clamp(48px, 6vw, 72px); display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .online { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 22px; border: 2px solid var(--ink); border-radius: 99px; background: #fff;
-            color: var(--ink); text-decoration: none; font-weight: 600; transition: translate .3s cubic-bezier(.2, .8, .3, 1), box-shadow .3s; }
-  .online:hover { translate: 0 -3px; box-shadow: 0 12px 26px -14px rgba(35, 31, 32, .4); }
-  .online:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .online img { height: 40px; width: auto; }
-  .online img.online-mark { height: 22px; filter: brightness(0) saturate(100%) invert(10%) sepia(6%) saturate(600%) hue-rotate(300deg); }   /* the white wordmark, in ink */
-  .online span { font-size: 16px; }
-  .online .online-type { font-size: 22px; }
-  .online span + span { margin-left: auto; font-size: 13px; opacity: .6; }
-  .find-cta { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 48px; padding-top: 28px; border-top: 2px solid var(--ink); }
-  .find-cta strong { font-size: 20px; font-weight: 600; }
-  .find-cta p { margin: 6px 0 0; font-size: 16px; line-height: 1.55; }
-  .find-cta a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { .online { transition: none; } .online:hover { translate: none; } }
+  .store-dir { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 10px; color: inherit; font-weight: 600; font-size: 15px; text-decoration: none; }
+  @media (max-width: 860px) {
+    .find { grid-template-columns: 1fr; }
+    .find-side { position: static; }
+    .find-main { order: 0; }
+  }
+  @media (max-width: 480px) { .store { grid-template-columns: 96px 1fr; } .store-logo { min-height: 124px; padding: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .find-ar { transition: none; } }
   /* ---------- FAQ, contact, footer ---------- */
   .sec-head { text-align: center; margin: 0 auto clamp(32px, 5vw, 56px); }
   .sec-head h2, .ct-side h2 { margin: 0; font-size: clamp(48px, 34px + 4.2vw, 112px); line-height: 1; font-weight: 600; }
@@ -450,13 +465,12 @@
   .faq summary::after { content: ""; flex: none; width: 40px; height: 40px; border: 2px solid var(--ink); border-radius: 50%;
                         background: linear-gradient(var(--ink), var(--ink)) center / 14px 2px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 2px 14px no-repeat;
                         transition: rotate .3s cubic-bezier(.3, 1.4, .5, 1), background-color .2s; }
-  .faq details[open] summary::after { rotate: 135deg; background-color: var(--white); }
+  .faq details.is-open summary::after { rotate: 135deg; background-color: var(--white); }
   .faq summary:hover::after { background-color: var(--white); }
   .faq summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
   .faq details > div { padding: 0 64px 28px 0; }
   .faq p { margin: 0; font-size: 17px; line-height: 1.6; max-width: 40rem; }
-  .faq details[open] > div { animation: faq-in .35s ease; }
-  @keyframes faq-in { from { opacity: 0; translate: 0 -6px; } }
+  .faq details > div { overflow: hidden; }   /* js/faq.js animates its height open and closed */
 
   .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(40px, 7vw, 120px); max-width: 1240px; margin: 0 auto;
              padding: clamp(72px, 9vw, 128px) clamp(20px, 6vw, 112px); }
@@ -520,7 +534,7 @@
 <!-- intro: the dragon and wordmark start big in the middle, then shrink into the top nav as you scroll (js/intro.js) -->
 <section class="intro" id="intro" aria-label="Welcome">
   <div class="vignette" aria-hidden="true"></div>
-  <p class="in-tag">Vegan, gluten-free instant ramen seasoning</p>
+  <p class="in-tag">Vegan, gluten-free instant ramen</p>
   <span class="in-cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></span>
 </section>
 <section class="hero" id="hero" aria-label="SAMABILA flavors. Use the left and right arrow keys to change flavor." tabindex="0">
@@ -589,43 +603,46 @@
 <!-- Find us: SAMABILA's stockists, from samabila.com/pages/stores. Logos are the stores' own, from their websites
      (The Ginger Rabbit has no site yet, so its name is set in type). Directions open Google Maps. -->
 <section class="find" id="find-us" aria-labelledby="find-title">
-  <header class="sec-head"><h2 id="find-title">Find us</h2><p class="find-lead">On the shelf at these shops, and online.</p></header>
-  <h3 class="find-h">In stores</h3>
-  <ul class="find-grid">
-    <li class="store">
+  <div class="find-side">
+    <h2 id="find-title">Find us</h2>
+    <p class="find-lead">On the shelf at these shops, and online.</p>
+    <a class="cta find-ask" href="mailto:admin@samabila.com?subject=SAMABILA%20near%20me">Ask for a store near you</a>
+    <h3 class="find-h">Online</h3>
+    <ul class="find-online">
+      <li><a class="online" href="#shop"><span class="online-logo"><img class="online-mark" src="nav/wordmark.svg" alt=""></span><span class="online-name">samabila.com</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+      <li><a class="online" href="https://www.amazon.com/s?srs=39040541011&amp;rh=p_89%3ASAMABILA" target="_blank" rel="noopener"><span class="online-logo"><span class="online-type">amazon</span></span><span class="online-name">Amazon</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+      <li><a class="online" href="https://theramenbae.com/" target="_blank" rel="noopener"><span class="online-logo"><img src="stores/ramen-bae.webp" alt="" width="311" height="290"></span><span class="online-name">Ramen Bae</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></li>
+    </ul>
+    <p class="find-note"><strong>Are you a retailer?</strong> Write to <a href="mailto:wholesale@samabila.com">wholesale@samabila.com</a>.</p>
+  </div>
+  <div class="find-main">
+    <h3 class="find-h">In stores</h3>
+    <ul class="find-stores">
+      <li class="store">
       <div class="store-logo"><img src="stores/berkeley-bowl.webp" alt="" width="320" height="320"></div>
       <div class="store-info">
         <strong>Berkeley Bowl West</strong>
         <span>920 Heinz Ave, Berkeley, CA 94710</span>
-        <a class="store-dir" href="https://www.google.com/maps/search/?api=1&query=Berkeley%20Bowl%20West%2C%20920%20Heinz%20Ave%2C%20Berkeley%2C%20CA%2094710" target="_blank" rel="noopener">Directions</a>
+        <a class="store-dir" href="https://www.google.com/maps/search/?api=1&query=Berkeley%20Bowl%20West%2C%20920%20Heinz%20Ave%2C%20Berkeley%2C%20CA%2094710" target="_blank" rel="noopener"><span>Directions</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </li>
-    <li class="store">
+      <li class="store">
       <div class="store-logo"><span class="store-type">The Ginger Rabbit</span></div>
       <div class="store-info">
         <strong>The Ginger Rabbit</strong>
         <span>56830 29 Palms Hwy, Yucca Valley, CA 92284</span>
-        <a class="store-dir" href="https://www.google.com/maps/search/?api=1&query=The%20Ginger%20Rabbit%2C%2056830%2029%20Palms%20Hwy%2C%20Yucca%20Valley%2C%20CA%2092284" target="_blank" rel="noopener">Directions</a>
+        <a class="store-dir" href="https://www.google.com/maps/search/?api=1&query=The%20Ginger%20Rabbit%2C%2056830%2029%20Palms%20Hwy%2C%20Yucca%20Valley%2C%20CA%2092284" target="_blank" rel="noopener"><span>Directions</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </li>
-    <li class="store">
+      <li class="store">
       <div class="store-logo"><img src="stores/tomi-mart.webp" alt="" width="432" height="119"></div>
       <div class="store-info">
         <strong>Tomi Mart</strong>
         <span>1180 SE 3rd St, Bend, OR 97702</span>
-        <a class="store-dir" href="https://www.google.com/maps/search/?api=1&query=Tomi%20Mart%2C%201180%20SE%203rd%20St%2C%20Bend%2C%20OR%2097702" target="_blank" rel="noopener">Directions</a>
+        <a class="store-dir" href="https://www.google.com/maps/search/?api=1&query=Tomi%20Mart%2C%201180%20SE%203rd%20St%2C%20Bend%2C%20OR%2097702" target="_blank" rel="noopener"><span>Directions</span><svg class="find-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </li>
-  </ul>
-  <h3 class="find-h">Online</h3>
-  <ul class="find-online">
-    <li><a class="online" href="#shop"><img class="online-mark" src="nav/wordmark.svg" alt=""><span>samabila.com</span></a></li>
-    <li><a class="online" href="https://www.amazon.com/s?srs=39040541011&amp;rh=p_89%3ASAMABILA" target="_blank" rel="noopener"><span class="online-type">Amazon</span><span>United States</span></a></li>
-    <li><a class="online" href="https://theramenbae.com/" target="_blank" rel="noopener"><img src="stores/ramen-bae.webp" alt="" width="311" height="290"><span>Ramen Bae</span></a></li>
-  </ul>
-  <div class="find-cta">
-    <div><strong>Don’t see us near you?</strong><p>Ask for SAMABILA at your favorite grocery store, or send us a note at <a href="mailto:admin@samabila.com">admin@samabila.com</a>.</p></div>
-    <div><strong>Are you a retailer?</strong><p>For wholesale and retail inquiries, write to <a href="mailto:wholesale@samabila.com">wholesale@samabila.com</a>.</p></div>
+    </ul>
   </div>
 </section>
 
@@ -633,23 +650,23 @@
 <section class="faq" id="faq" aria-labelledby="faq-title">
   <header class="sec-head"><h2 id="faq-title">FAQ</h2></header>
   <div class="faq-list">
-    <details name="faq" open>
+    <details open class="is-open">
       <summary>Do you test your products for gluten?</summary>
       <div><p>Yes, every production run is tested. To be labeled “Certified Gluten Free,” a product must contain less than 20 parts per million (ppm) of gluten. Ours regularly tests below 5 ppm, which makes it safe for people with celiac disease and gluten sensitivities.</p></div>
     </details>
-    <details name="faq">
+    <details>
       <summary>Is SAMABILA a healthy alternative to instant ramen?</summary>
       <div><p>We don’t call it health food. Every once in a while, you gotta indulge. But every ingredient was chosen to keep the flavors of instant ramen while minimizing health risks. Our seasonings contain no artificial flavoring, no added MSG, no TBHQ (a synthetic preservative), and none of the carcinogens found in mass-produced instant ramen spice packets.</p></div>
     </details>
-    <details name="faq">
+    <details>
       <summary>Do your products contain MSG?</summary>
       <div><p>We don’t add MSG. Some of our ingredients, like mushroom extract and torula yeast, contain naturally occurring glutamates, but nowhere near the concentration in MSG, a synthetically made flavor booster. If you’re sensitive to yeast extracts or other glutamates, go carefully.</p></div>
     </details>
-    <details name="faq">
+    <details>
       <summary>How long do your products last?</summary>
       <div><p>Spices don’t really expire; they slowly lose flavor. For the best taste, use SAMABILA seasonings within two years of purchase. Keep the pouch sealed, store it somewhere cool, and keep moisture out while it’s open.</p></div>
     </details>
-    <details name="faq">
+    <details>
       <summary>Where can I find your products?</summary>
       <div><p>Right here, on Amazon (United States), and at Berkeley Bowl West in Berkeley, CA.</p></div>
     </details>
@@ -699,8 +716,8 @@
         <li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li>
         <li><a href="https://www.samabila.com/policies/shipping-policy">Shipping policy</a></li><li><a href="mailto:wholesale@samabila.com">Wholesale</a></li></ul></div>
       <div><h3>Follow</h3><ul>
-        <li><a href="https://www.instagram.com/samabila88/">Instagram</a></li><li><a href="https://www.tiktok.com/@samabila88">TikTok</a></li>
-        <li><a href="https://www.facebook.com/samabila88/">Facebook</a></li></ul></div>
+        <li><a class="ft-soc" href="https://www.instagram.com/samabila88/"><svg class="ft-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2H17C19.7614 2 22 4.23858 22 7V17C22 19.7614 19.7614 22 17 22H7C4.23858 22 2 19.7614 2 17V7C2 4.23858 4.23858 2 7 2Z"/><path d="M16 11.37C16.1234 12.2022 15.9812 13.0522 15.5937 13.799C15.2062 14.5458 14.5931 15.1514 13.8416 15.5297C13.0901 15.9079 12.2384 16.0396 11.4077 15.9059C10.5771 15.7723 9.80971 15.3801 9.21479 14.7852C8.61987 14.1902 8.22768 13.4229 8.09402 12.5922C7.96035 11.7615 8.09202 10.9099 8.47028 10.1584C8.84854 9.40685 9.45414 8.79374 10.2009 8.40624C10.9477 8.01874 11.7977 7.87658 12.63 8C13.4789 8.12588 14.2648 8.52146 14.8716 9.1283C15.4785 9.73515 15.8741 10.5211 16 11.37Z"/><path d="M17.5 6.5h.01"/></svg><span>Instagram</span></a></li><li><a class="ft-soc" href="https://www.tiktok.com/@samabila88"><svg class="ft-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3c.4 2.6 2.2 4.4 4.8 4.6v3.3c-1.8 0-3.4-.6-4.8-1.5v5.9a6 6 0 1 1-6-6v3.3a2.7 2.7 0 1 0 2.7 2.7V3h3.3z"/></svg><span>TikTok</span></a></li>
+        <li><a class="ft-soc" href="https://www.facebook.com/samabila88/"><svg class="ft-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2H15C13.6739 2 12.4021 2.52678 11.4645 3.46447C10.5268 4.40215 10 5.67392 10 7V10H7V14H10V22H14V14H17L18 10H14V7C14 6.73478 14.1054 6.48043 14.2929 6.29289C14.4804 6.10536 14.7348 6 15 6H18V2Z"/></svg><span>Facebook</span></a></li></ul></div>
     </nav>
   </div>
   <div class="ft-bottom"><span>© 2026 SAMABILA</span><!--bench--><a href="#top" class="ft-up">Back to top ↑</a></div>
@@ -733,6 +750,7 @@
 <script type="module" src="js/nav.js"></script>
 <script type="module" src="js/intro.js"></script>
 <script type="module" src="js/seams.js"></script>
+<script type="module" src="js/faq.js"></script>
 <script type="module">
   import { initShop } from "./js/shop.js";
   initShop(document.getElementById("shop"));
