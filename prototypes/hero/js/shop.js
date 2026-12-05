@@ -15,7 +15,7 @@
 import { FLAVORS } from "./hero.js";
 import { mountPouch } from "./pouch3d.js";
 import { badgeHTML, wireBadges } from "./badges.js";
-import { glideToEl } from "./nav.js";
+import { glideTo } from "./nav.js";
 
 // The products, from samabila.com's Shopify store (checked Dec 4, 2026): each one's Shopify
 // variant id (used to send the bag to checkout), price and stock. The label says what it is; the
@@ -171,7 +171,14 @@ export function initShop(root) {
     const id = e.currentTarget.dataset.flavor, card = id && document.getElementById(`shop-${id}`);
     if (!card) return;
     e.preventDefault();
-    glideToEl(card, "center");
+    // fit the whole product (its pouch, which floats a little above it, through the Add row) in
+    // the space under the nav: measured from layout, so its entrance animation doesn't throw it off
+    let top = 0;
+    for (let el = card; el; el = el.offsetParent) top += el.offsetTop;
+    const art = card.querySelector(".s-art"), from = top - art.offsetHeight * 0.14, to = top + card.offsetHeight + 16;
+    const navBottom = document.querySelector(".tn-dragon-link").getBoundingClientRect().bottom + 12;
+    const room = innerHeight - navBottom, h = to - from;
+    glideTo(h <= room ? from - navBottom - (room - h) / 2 : from - navBottom);
     card.classList.remove("ping"); void card.offsetWidth; card.classList.add("ping");
   });
 
