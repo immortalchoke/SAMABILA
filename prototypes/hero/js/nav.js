@@ -16,9 +16,9 @@ const brand = document.getElementById("tnBrand"), bar = document.querySelector("
 function tone() {
   // the product detail sheet covers the hero, so the bar blends over it too
   // measured at the bar's middle (the wordmark itself may be enlarged by the intro)
-  const r = bar.getBoundingClientRect(), mid = r.top + r.height / 2, h = hero.getBoundingClientRect();
+  const r = bar.getBoundingClientRect(), mid = r.top + r.height / 2, h = hero?.getBoundingClientRect();   // pages without a hero always blend
   const sheet = document.documentElement.classList.contains("pd-open");
-  const overHero = !sheet && h.top < mid && h.bottom > mid;
+  const overHero = !!h && !sheet && h.top < mid && h.bottom > mid;
   const blend = !overHero && !menu.classList.contains("open");
   brand.classList.toggle("blend", blend); bar.classList.toggle("blend", blend);
 }

@@ -5,20 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAMABILA hero prototype</title>
 <link rel="stylesheet" href="../../styles/tokens.css">
+<link rel="stylesheet" href="css/chrome.css">
 <style>
   /* the page never scrolls sideways: things that hang off the edge on purpose (bowls, bags, the
      shop's 3D pouches mid-turn) get clipped. "clip" (not "hidden") keeps the sticky sections working. */
-  html, body { overflow-x: clip; }
   /* the thick black outline around white display type: the letters' shapes copied in a ring of
      offsets, not a text stroke (a thick stroke folds over itself in small holes like the eye of an
      "e" and leaves gaps; solid copies fill them). Not in use right now; kept as a token. */
   :root { --outline: 0.100em 0.000em 0 var(--ink), 0.099em 0.016em 0 var(--ink), 0.095em 0.031em 0 var(--ink), 0.089em 0.045em 0 var(--ink), 0.081em 0.059em 0 var(--ink), 0.071em 0.071em 0 var(--ink), 0.059em 0.081em 0 var(--ink), 0.045em 0.089em 0 var(--ink), 0.031em 0.095em 0 var(--ink), 0.016em 0.099em 0 var(--ink), 0.000em 0.100em 0 var(--ink), -0.016em 0.099em 0 var(--ink), -0.031em 0.095em 0 var(--ink), -0.045em 0.089em 0 var(--ink), -0.059em 0.081em 0 var(--ink), -0.071em 0.071em 0 var(--ink), -0.081em 0.059em 0 var(--ink), -0.089em 0.045em 0 var(--ink), -0.095em 0.031em 0 var(--ink), -0.099em 0.016em 0 var(--ink), -0.100em 0.000em 0 var(--ink), -0.099em -0.016em 0 var(--ink), -0.095em -0.031em 0 var(--ink), -0.089em -0.045em 0 var(--ink), -0.081em -0.059em 0 var(--ink), -0.071em -0.071em 0 var(--ink), -0.059em -0.081em 0 var(--ink), -0.045em -0.089em 0 var(--ink), -0.031em -0.095em 0 var(--ink), -0.016em -0.099em 0 var(--ink), -0.000em -0.100em 0 var(--ink), 0.016em -0.099em 0 var(--ink), 0.031em -0.095em 0 var(--ink), 0.045em -0.089em 0 var(--ink), 0.059em -0.081em 0 var(--ink), 0.071em -0.071em 0 var(--ink), 0.081em -0.059em 0 var(--ink), 0.089em -0.045em 0 var(--ink), 0.095em -0.031em 0 var(--ink), 0.099em -0.016em 0 var(--ink), 0.069em 0.011em 0 var(--ink), 0.062em 0.032em 0 var(--ink), 0.049em 0.049em 0 var(--ink), 0.032em 0.062em 0 var(--ink), 0.011em 0.069em 0 var(--ink), -0.011em 0.069em 0 var(--ink), -0.032em 0.062em 0 var(--ink), -0.049em 0.049em 0 var(--ink), -0.062em 0.032em 0 var(--ink), -0.069em 0.011em 0 var(--ink), -0.069em -0.011em 0 var(--ink), -0.062em -0.032em 0 var(--ink), -0.049em -0.049em 0 var(--ink), -0.032em -0.062em 0 var(--ink), -0.011em -0.069em 0 var(--ink), 0.011em -0.069em 0 var(--ink), 0.032em -0.062em 0 var(--ink), 0.049em -0.049em 0 var(--ink), 0.062em -0.032em 0 var(--ink), 0.069em -0.011em 0 var(--ink); }
-  @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
-  @font-face { font-family: "Gooper"; src: url("fonts/Gooper7-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
   @property --bg { syntax: "<color>"; inherits: true; initial-value: #E23200; }
   :root { --bg: #E23200; }               /* the current flavor color; everything else is in tokens.css */
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--white); color: var(--ink); font-family: "Gooper", "Fraunces", Georgia, serif; }
 
   /* Backdrop: the flavor color, fading between flavors, under a cinematic vignette. */
   .hero { position: relative; user-select: none; -webkit-user-select: none; height: 100vh; height: 100svh; min-height: 480px;
@@ -99,7 +96,6 @@
     .ring-arrow:hover, .ring-arrow:focus-visible { opacity: 1; scale: 1.1; }
   }
   .ring-arrow:focus-visible, .hero:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .glove { position: fixed; z-index: 100; left: 0; top: 0; width: 88px; aspect-ratio: 260 / 353; pointer-events: none; display: none;
            transform-origin: 50% 42%; filter: drop-shadow(0 12px 14px rgba(35, 31, 32, .3)); }
   .glove img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
@@ -364,72 +360,6 @@
   @media (prefers-reduced-motion: reduce) { .pd, .pd.open { transition: none; translate: none; } }
 
 
-  /* ---------- Top nav (from the home prototype) ----------
-     No background. Over the hero the bar is plain white. Past the hero it uses
-     mix-blend-mode: difference, so each pixel inverts whatever is behind it: dark over light
-     sections, light over dark ones (js/nav.js adds .blend). The dragon stays full color, like a
-     sticker, and eats as you scroll. */
-  :root { --nav-top: clamp(12px, 2vw, 20px); --nav-x: clamp(20px, 4vw, 48px); --dragon: clamp(72px, 7.6vw, 112px); }
-  .tn { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-        padding: calc(var(--nav-top) + (var(--dragon) - 44px) / 2) var(--nav-x) 0;
-        color: #fff; pointer-events: none; }
-  .tn.blend { mix-blend-mode: difference; }
-  .tn a, .tn button { pointer-events: auto; color: inherit; cursor: pointer; }
-  /* the wordmark has its own layer (it sits beside the dragon), and follows the bar: white over the
-     hero, difference blend past it */
-  .tn-brand { position: fixed; z-index: 55; top: calc(var(--nav-top) + (var(--dragon) - 44px) / 2); left: calc(var(--nav-x) + var(--dragon) + 8px);
-              display: flex; align-items: center; min-height: 44px; text-decoration: none; color: #fff; }
-  .tn-brand.blend { mix-blend-mode: difference; }
-  .tn-brand:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
-  .tn-wordmark { height: clamp(18px, 1.9vw, 26px); width: auto; display: block; }
-  .tn-dragon-link { position: fixed; z-index: 60; top: var(--nav-top); left: var(--nav-x); width: var(--dragon); height: var(--dragon); display: block; border-radius: 50%; }
-  .tn-dragon { display: block; width: 100%; height: 100%; background: url("nav/dragon-eating-sprite.webp") 0 0 / 1000% 1000% no-repeat; }
-  .tn-links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); list-style: none; margin: 0; padding: 0; }
-  .tn-links a { font-weight: 600; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; padding: 8px 0; position: relative; }
-  .tn-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .25s; }
-  .tn-links a:hover::after, .tn-links a:focus-visible::after { transform: scaleX(1); }
-  .tn-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; padding: 0; position: relative; text-decoration: none; }
-  .tn-icon svg { width: 26px; height: 26px; }
-  .tn .b-count { position: absolute; top: 4px; right: 2px; font: 600 11px/1 system-ui, sans-serif; }
-  .tn-menu { display: none; }
-  .tn a:focus-visible, .tn button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
-  /* the phone menu (under the bar, so the bar inverts to white over it) */
-  .tn-panel { position: fixed; inset: 0; z-index: 40; background: var(--ink); color: var(--white); display: flex; flex-direction: column; justify-content: center; gap: 6px;
-              padding: 96px clamp(20px, 6vw, 48px) 48px; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
-  .tn-panel.open { visibility: visible; opacity: 1; }
-  .tn-panel a { color: inherit; text-decoration: none; font-weight: 600; font-size: clamp(32px, 9vw, 48px); line-height: 1.15; }
-  @media (max-width: 860px) {
-    :root { --dragon: 64px; }
-    .tn-links .text { display: none; }
-    .tn-menu { display: inline-grid; }
-  }
-
-  /* ---------- the bag ---------- */
-  .bag { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
-  .bag.open { pointer-events: auto; }
-  .b-scrim { position: absolute; inset: 0; background: rgba(35, 31, 32, .4); opacity: 0; transition: opacity .3s ease; }
-  .bag.open .b-scrim { opacity: 1; }
-  .b-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); display: flex; flex-direction: column; background: var(--white); color: var(--ink);
-             translate: 100% 0; transition: translate .4s cubic-bezier(.16, 1, .3, 1), box-shadow .4s ease; }
-  .bag.open .b-panel { translate: 0 0; box-shadow: -20px 0 40px rgba(35, 31, 32, .15); }
-  .b-panel header { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 12px; }
-  .b-panel h2 { margin: 0; font-size: 32px; font-weight: 600; }
-  .b-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 30px; line-height: 1; cursor: pointer; color: inherit; }
-  .b-close:hover { background: rgba(35, 31, 32, .08); }
-  .b-list { list-style: none; margin: 0; padding: 0 24px; flex: 1; overflow-y: auto; }
-  .b-list li { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(35, 31, 32, .1); }
-  .b-list li img { width: 64px; height: 64px; object-fit: contain; border-radius: 14px; background: var(--c); padding: 6px; }
-  .b-list li div:not(.s-qty) { display: flex; flex-direction: column; gap: 2px; }
-  .b-list li strong { font-size: 18px; }
-  .b-list li span { font-size: 14px; opacity: .7; }
-  .b-list li.empty { display: block; text-align: center; padding: 48px 0; opacity: .6; border: 0; }
-  .b-note { margin: 0 24px; padding: 12px 14px; border-radius: 12px; background: #F3EEE6; font-size: 14px; line-height: 1.45; }
-  .b-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px 24px; }
-  .b-sub { font-weight: 700; }
-  .b-checkout { height: 52px; padding: 0 28px; margin-left: auto; border: 0; border-radius: 99px; background: var(--red, #E23200); color: var(--white); font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
-  .b-checkout:disabled { opacity: .45; cursor: not-allowed; }
-
-
   /* ---------- intro (js/intro.js) ---------- */
   .intro { position: relative; height: 100svh; background: var(--white); color: var(--ink); overflow: hidden; }
   .in-tag { position: absolute; left: 0; right: 0; top: 70%; margin: 0; padding: 0 24px; text-align: center; font-weight: 600;
@@ -437,10 +367,6 @@
   .in-cue { position: absolute; left: 50%; bottom: clamp(20px, 4vh, 40px); translate: -50% 0; width: 32px; height: 32px; animation: in-bob 1.8s ease-in-out infinite; }
   .in-cue svg { width: 100%; height: 100%; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   @keyframes in-bob { 50% { translate: -50% 6px; } }
-  .tn-dragon-link, .tn-wordmark { transform-origin: 0 0; }
-  /* while big, the brand's smiling dragon (sharp at any size); it cross-fades into the nav's eating dragon as it lands */
-  .tn-smile { position: absolute; left: 4.5%; top: -.15%; width: 90.7%; height: auto; opacity: var(--smile, 0); pointer-events: none; }
-  .tn-dragon { opacity: calc(1 - var(--smile, 0)); }
   @media (prefers-reduced-motion: reduce) { .in-cue { animation: none; } }
   /* ---------- FAQ, contact, footer ---------- */
   .sec-head { text-align: center; margin: 0 auto clamp(32px, 5vw, 56px); }
@@ -483,26 +409,8 @@
   .ct-send:hover { background: transparent; color: var(--ink); }
   .ct-send:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
-  .ft { background: var(--ink); color: var(--white); padding: clamp(56px, 7vw, 96px) clamp(20px, 6vw, 112px) 28px; }
-  .ft a { color: inherit; text-decoration: none; }
-  .ft a:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .ft a:focus-visible, .ft button:focus-visible, .ft input:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; border-radius: 4px; }
-  .ft-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(40px, 6vw, 96px); max-width: 1240px; margin: 0 auto; }
-  .ft-wordmark { height: clamp(32px, 3vw, 44px); width: auto; display: block; filter: brightness(0) invert(1); }
-  .ft-brand p { margin: 14px 0 32px; font-size: 16px; opacity: .75; }
-  .ft-news label { display: block; margin-bottom: 10px; font-weight: 600; font-size: 15px; }
-  .ft-news div { display: flex; max-width: 360px; border: 2px solid var(--white); border-radius: 99px; overflow: hidden; }
-  .ft-news input { flex: 1; min-width: 0; padding: 0 18px; height: 48px; border: 0; background: none; color: var(--white); font: inherit; font-size: 16px; }
-  .ft-news input::placeholder { color: rgba(255, 255, 255, .55); }
-  .ft-news button { width: 52px; border: 0; background: var(--white); color: var(--ink); font-size: 20px; cursor: pointer; }
-  .ft-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-  .ft-cols h3 { margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
-  .ft-cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
-  .ft-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: 1240px; margin: clamp(48px, 6vw, 80px) auto 0;
-               padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .2); font-size: 14px; opacity: .7; }
   @media (max-width: 900px) {
-    .contact, .ft-top { grid-template-columns: minmax(0, 1fr); }
-    .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+    .contact { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 560px) { .ct-row { grid-template-columns: minmax(0, 1fr); } .faq details > div { padding-right: 0; } }
 
@@ -514,14 +422,14 @@
 </head>
 <body>
 <!-- Top nav -->
-<a class="tn-dragon-link" href="#top" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span><img class="tn-smile" src="nav/dragon-smile.webp" alt=""></a>
-<a class="tn-brand" id="tnBrand" href="#top"><img class="tn-wordmark" src="nav/wordmark-1600.webp" alt="SAMABILA home"></a>
+<a class="tn-dragon-link" href="#top" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span><img class="tn-smile" src="nav/dragon-smile.svg" alt=""></a>
+<a class="tn-brand" id="tnBrand" href="#top"><img class="tn-wordmark" src="nav/wordmark.svg" alt="SAMABILA home"></a>
 <header class="tn" aria-label="Main">
   <span></span>
   <nav>
     <ul class="tn-links">
       <li class="text"><a href="#shop">Shop</a></li>
-      <li class="text"><a href="#recipes">Recipes</a></li>
+      <li class="text"><a href="recipes.html">Recipes</a></li>
       <li class="text"><a href="#story">Our story</a></li>
       <li class="text"><a href="#find-us">Find us</a></li>
       <li class="text"><a href="https://play.samabila.com">Play</a></li>
@@ -536,7 +444,7 @@
   </nav>
 </header>
 <div class="tn-panel" id="tnPanel" aria-label="Menu">
-  <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#story">Our story</a><a href="#find-us">Find us</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="https://play.samabila.com">Play</a>
+  <a href="#shop">Shop</a><a href="recipes.html">Recipes</a><a href="#story">Our story</a><a href="#find-us">Find us</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="https://play.samabila.com">Play</a>
 </div>
 
 <span id="top"></span>
@@ -658,7 +566,7 @@
 <footer class="ft">
   <div class="ft-top">
     <div class="ft-brand">
-      <a href="#top"><img class="ft-wordmark" src="nav/wordmark-1600.webp" alt="SAMABILA home"></a>
+      <a href="#top"><img class="ft-wordmark" src="nav/wordmark.svg" alt="SAMABILA home"></a>
       <p>Vegan, gluten-free instant ramen seasoning.</p>
       <!-- the store's email signup (Shopify): opens samabila.com in a new tab to confirm -->
       <form class="ft-news" method="post" action="https://www.samabila.com/contact#newsletter" target="_blank" accept-charset="UTF-8">
@@ -672,7 +580,7 @@
         <li><a href="#product-korean">Korean</a></li><li><a href="#product-chicken">Chicken</a></li><li><a href="#product-lite">Chicken Lite</a></li>
         <li><a href="#product-pho">Pho</a></li><li><a href="#product-multigrain">Multigrain ramen</a></li><li><a href="#product-stickers">Stickers</a></li></ul></div>
       <div><h3>Explore</h3><ul>
-        <li><a href="#recipes">Recipes</a></li><li><a href="#story">Our story</a></li><li><a href="#find-us">Find us</a></li><li><a href="https://play.samabila.com">Play</a></li></ul></div>
+        <li><a href="recipes.html">Recipes</a></li><li><a href="#story">Our story</a></li><li><a href="#find-us">Find us</a></li><li><a href="https://play.samabila.com">Play</a></li></ul></div>
       <div><h3>Help</h3><ul>
         <li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li>
         <li><a href="https://www.samabila.com/policies/shipping-policy">Shipping policy</a></li><li><a href="mailto:wholesale@samabila.com">Wholesale</a></li></ul></div>

@@ -8,7 +8,7 @@ const link = document.querySelector(".tn-dragon-link"), mark = document.querySel
 const tag = intro?.querySelector(".in-tag"), cue = intro?.querySelector(".in-cue"), menu = document.getElementById("tnPanel");
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const HEAD = 0.76;   // the smiling head fills the top 76% of the dragon's square (the bowl sits below it in the nav)
+const HEAD = 0.77;   // the smiling head fills the top 77% of the dragon's square (the bowl sits below it in the nav)
 let from = null;
 
 function measure() {

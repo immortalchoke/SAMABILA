@@ -1,0 +1,101 @@
+/* Shared by every page: fonts, base, top nav, bag drawer, footer. */
+@font-face { font-family: "Gooper"; src: url("../fonts/Gooper7-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Gooper"; src: url("../fonts/Gooper7-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
+html, body { overflow-x: clip; }
+html, body { margin: 0; background: var(--white); color: var(--ink); font-family: "Gooper", "Fraunces", Georgia, serif; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Top nav (from the home prototype) ----------
+   No background. Over the hero the bar is plain white. Past the hero it uses
+   mix-blend-mode: difference, so each pixel inverts whatever is behind it: dark over light
+   sections, light over dark ones (js/nav.js adds .blend). The dragon stays full color, like a
+   sticker, and eats as you scroll. */
+:root { --nav-top: clamp(12px, 2vw, 20px); --nav-x: clamp(20px, 4vw, 48px); --dragon: clamp(72px, 7.6vw, 112px); }
+.tn { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: calc(var(--nav-top) + (var(--dragon) - 44px) / 2) var(--nav-x) 0;
+      color: #fff; pointer-events: none; }
+.tn.blend { mix-blend-mode: difference; }
+.tn a, .tn button { pointer-events: auto; color: inherit; cursor: pointer; }
+/* the wordmark has its own layer (it sits beside the dragon), and follows the bar: white over the
+   hero, difference blend past it */
+.tn-brand { position: fixed; z-index: 55; top: calc(var(--nav-top) + (var(--dragon) - 44px) / 2); left: calc(var(--nav-x) + var(--dragon) + 8px);
+            display: flex; align-items: center; min-height: 44px; text-decoration: none; color: #fff; }
+.tn-brand.blend { mix-blend-mode: difference; }
+.tn-brand:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.tn-wordmark { height: clamp(18px, 1.9vw, 26px); width: auto; display: block; }
+.tn-dragon-link { position: fixed; z-index: 60; top: var(--nav-top); left: var(--nav-x); width: var(--dragon); height: var(--dragon); display: block; border-radius: 50%; }
+.tn-dragon { display: block; width: 100%; height: 100%; background: url("../nav/dragon-eating-sprite.webp") 0 0 / 1000% 1000% no-repeat; }
+.tn-links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); list-style: none; margin: 0; padding: 0; }
+.tn-links a { font-weight: 600; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; padding: 8px 0; position: relative; }
+.tn-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+.tn-links a:hover::after, .tn-links a:focus-visible::after { transform: scaleX(1); }
+.tn-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; padding: 0; position: relative; text-decoration: none; }
+.tn-icon svg { width: 26px; height: 26px; }
+.tn .b-count { position: absolute; top: 4px; right: 2px; font: 600 11px/1 system-ui, sans-serif; }
+.tn-menu { display: none; }
+.tn a:focus-visible, .tn button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+/* the phone menu (under the bar, so the bar inverts to white over it) */
+.tn-panel { position: fixed; inset: 0; z-index: 40; background: var(--ink); color: var(--white); display: flex; flex-direction: column; justify-content: center; gap: 6px;
+            padding: 96px clamp(20px, 6vw, 48px) 48px; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
+.tn-panel.open { visibility: visible; opacity: 1; }
+.tn-panel a { color: inherit; text-decoration: none; font-weight: 600; font-size: clamp(32px, 9vw, 48px); line-height: 1.15; }
+@media (max-width: 860px) {
+  :root { --dragon: 64px; }
+  .tn-links .text { display: none; }
+  .tn-menu { display: inline-grid; }
+}
+
+/* ---------- the bag ---------- */
+.bag { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
+.bag.open { pointer-events: auto; }
+.b-scrim { position: absolute; inset: 0; background: rgba(35, 31, 32, .4); opacity: 0; transition: opacity .3s ease; }
+.bag.open .b-scrim { opacity: 1; }
+.b-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); display: flex; flex-direction: column; background: var(--white); color: var(--ink);
+           translate: 100% 0; transition: translate .4s cubic-bezier(.16, 1, .3, 1), box-shadow .4s ease; }
+.bag.open .b-panel { translate: 0 0; box-shadow: -20px 0 40px rgba(35, 31, 32, .15); }
+.b-panel header { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 12px; }
+.b-panel h2 { margin: 0; font-size: 32px; font-weight: 600; }
+.b-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 30px; line-height: 1; cursor: pointer; color: inherit; }
+.b-close:hover { background: rgba(35, 31, 32, .08); }
+.b-list { list-style: none; margin: 0; padding: 0 24px; flex: 1; overflow-y: auto; }
+.b-list li { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(35, 31, 32, .1); }
+.b-list li img { width: 64px; height: 64px; object-fit: contain; border-radius: 14px; background: var(--c); padding: 6px; }
+.b-list li div:not(.s-qty) { display: flex; flex-direction: column; gap: 2px; }
+.b-list li strong { font-size: 18px; }
+.b-list li span { font-size: 14px; opacity: .7; }
+.b-list li.empty { display: block; text-align: center; padding: 48px 0; opacity: .6; border: 0; }
+.b-note { margin: 0 24px; padding: 12px 14px; border-radius: 12px; background: #F3EEE6; font-size: 14px; line-height: 1.45; }
+.b-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px 24px; }
+.b-sub { font-weight: 700; }
+.b-checkout { height: 52px; padding: 0 28px; margin-left: auto; border: 0; border-radius: 99px; background: var(--red, #E23200); color: var(--white); font: inherit; font-weight: 700; font-size: 17px; cursor: pointer; }
+.b-checkout:disabled { opacity: .45; cursor: not-allowed; }
+
+
+/* ---------- footer ---------- */
+.ft { background: var(--ink); color: var(--white); padding: clamp(56px, 7vw, 96px) clamp(20px, 6vw, 112px) 28px; }
+.ft a { color: inherit; text-decoration: none; }
+.ft a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ft a:focus-visible, .ft button:focus-visible, .ft input:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; border-radius: 4px; }
+.ft-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(40px, 6vw, 96px); max-width: 1240px; margin: 0 auto; }
+.ft-wordmark { height: clamp(32px, 3vw, 44px); width: auto; display: block; filter: brightness(0) invert(1); }
+.ft-brand p { margin: 14px 0 32px; font-size: 16px; opacity: .75; }
+.ft-news label { display: block; margin-bottom: 10px; font-weight: 600; font-size: 15px; }
+.ft-news div { display: flex; max-width: 360px; border: 2px solid var(--white); border-radius: 99px; overflow: hidden; }
+.ft-news input { flex: 1; min-width: 0; padding: 0 18px; height: 48px; border: 0; background: none; color: var(--white); font: inherit; font-size: 16px; }
+.ft-news input::placeholder { color: rgba(255, 255, 255, .55); }
+.ft-news button { width: 52px; border: 0; background: var(--white); color: var(--ink); font-size: 20px; cursor: pointer; }
+.ft-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.ft-cols h3 { margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+.ft-cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
+.ft-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: 1240px; margin: clamp(48px, 6vw, 80px) auto 0;
+             padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .2); font-size: 14px; opacity: .7; }
+@media (max-width: 900px) { .ft-top { grid-template-columns: minmax(0, 1fr); } .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; } }
+.tn, .tn-brand, .tn-dragon-link { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* the intro's big smiling dragon (home page only, js/intro.js) cross-fades into the eating dragon as it lands */
+.tn-dragon-link, .tn-wordmark { transform-origin: 0 0; }
+/* while big, the brand's smiling dragon (sharp at any size); it cross-fades into the nav's eating dragon as it lands */
+.tn-smile { position: absolute; left: 4.07%; top: -.47%; width: 91.51%; height: auto; opacity: var(--smile, 0); pointer-events: none; }
+.tn-dragon { opacity: calc(1 - var(--smile, 0)); }
+.tn-links > li { display: flex; align-items: center; }   /* links and buttons line up the same way */
+.tn-links a.tn-icon { padding: 0; }   /* the bag as a link (recipes page) skips the text links' padding and underline */
+.tn-links a.tn-icon::after { content: none; }

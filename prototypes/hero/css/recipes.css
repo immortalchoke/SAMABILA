@@ -1,0 +1,89 @@
+/* Recipes page: a header, a search and filter bar that stays under the nav, and one long column of
+   recipe cards (photo on top, then title, then ingredients beside numbered steps). */
+:root { --cap: calc(var(--nav-top) + var(--dragon) + 8px); }   /* the space the nav takes at the top */
+body { background: var(--white); }
+
+/* a white band behind the nav, so cards scroll away under it cleanly */
+.rp::before { content: ""; position: fixed; inset: 0 0 auto 0; height: var(--cap); z-index: 30; pointer-events: none;
+              background: var(--white); }
+
+.rp { padding: calc(var(--cap) + clamp(24px, 5vw, 64px)) clamp(20px, 5vw, 64px) clamp(72px, 9vw, 128px); }
+.rp-head { max-width: 1040px; margin: 0 auto clamp(28px, 4vw, 48px); }
+.rp-head h1 { margin: 0; font-size: clamp(56px, 36px + 5vw, 132px); line-height: .95; font-weight: 600; }
+.rp-head p { margin: 16px 0 0; max-width: 36rem; font-size: clamp(17px, 15px + .4vw, 20px); line-height: 1.5; }
+
+/* ---------- search and filters ---------- */
+.rp-bar { position: sticky; top: var(--cap); z-index: 20; max-width: 1040px; margin: 0 auto clamp(32px, 5vw, 56px);
+          padding: 14px 0 16px; background: var(--white); border-bottom: 2px solid var(--ink);
+          display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 14px 24px; align-items: start; }
+.rp-search { position: relative; display: block; }
+.rp-search svg { position: absolute; left: 16px; top: 50%; translate: 0 -50%; width: 20px; height: 20px; fill: none; stroke: var(--ink);
+                 stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.rp-search input { width: 100%; box-sizing: border-box; height: 48px; padding: 0 16px 0 46px; border: 2px solid var(--ink); border-radius: 99px;
+                   background: var(--white); color: var(--ink); font: inherit; font-size: 16px; }
+.rp-search input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rp-filters { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rp-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rp-group > span { flex: none; width: 7.2em; white-space: nowrap; font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; opacity: .6; }
+.rp-group > div { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; }
+.rp-chip { flex: none; height: 34px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 99px; background: none; color: var(--ink);
+           font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
+.rp-chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--ink); }
+.rp-chip:hover { background: rgba(35, 31, 32, .07); }
+.rp-chip[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+.rp-chip[aria-pressed="true"] i { box-shadow: 0 0 0 1.5px var(--white); }
+.rp-chip:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rp-count { grid-column: 1 / -1; margin: 0; font-size: 14px; opacity: .6; }
+
+/* ---------- recipe cards ---------- */
+.rp-list { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: clamp(56px, 8vw, 104px); }
+.rc { scroll-margin-top: calc(var(--cap) + 150px); }
+.rc[hidden] { display: none; }
+.rc-photo { position: relative; aspect-ratio: 16 / 8; border-radius: clamp(16px, 2vw, 24px); overflow: hidden; background: var(--c);
+            display: grid; place-items: center; }
+.rc-photo img.ph { width: min(34%, 260px); height: auto; opacity: .9; }
+.rc-photo .ph-note { position: absolute; left: 16px; bottom: 14px; padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, .85);
+                     font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.rc-photo img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.rc-head { margin-top: clamp(24px, 3vw, 36px); padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
+.rc-head h2 { margin: 0; font-size: clamp(30px, 20px + 2.2vw, 52px); line-height: 1; font-weight: 600; text-transform: uppercase; letter-spacing: .01em; }
+.rc-head h2 a { color: inherit; text-decoration: none; }
+.rc-head h2 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.rc-blurb { margin: 12px 0 0; font-size: 18px; line-height: 1.45; max-width: 40rem; }
+.rc-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 14px 0 0; padding: 0; font-size: 14px; font-weight: 600; }
+.rc-meta li { display: inline-flex; align-items: center; gap: 6px; }
+.rc-meta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.rc-cols { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(28px, 6vw, 88px); margin-top: clamp(24px, 3vw, 36px); }
+.rc h3 { margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
+.rc-ing table { border-collapse: collapse; width: 100%; }
+.rc-ing td { padding: 7px 0; vertical-align: top; font-size: 14px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; line-height: 1.4;
+             border-bottom: 1px solid rgba(35, 31, 32, .1); }
+.rc-ing td:first-child { width: 6.5em; padding-right: 14px; white-space: nowrap; opacity: .7; }
+.rc-uses { margin-top: 24px; }
+.rc-uses div { display: flex; flex-wrap: wrap; gap: 6px; }
+.rc-uses a { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 8px; background: rgba(35, 31, 32, .07);
+             color: inherit; text-decoration: none; font-size: 14px; font-weight: 600; }
+.rc-uses a i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--ink); }
+.rc-uses a:hover { background: var(--ink); color: var(--white); }
+.rc-steps ol { list-style: none; counter-reset: step; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+.rc-steps li { counter-increment: step; display: grid; grid-template-columns: 2.4em 1fr; font-size: 18px; line-height: 1.5; }
+.rc-steps li::before { content: counter(step) "."; font-weight: 600; }
+.rc mark { background: #F7E27A; color: inherit; border-radius: 3px; padding: 0 1px; }
+
+.rp-empty { max-width: 1040px; margin: 40px auto 0; text-align: center; font-size: 18px; }
+.rp-empty button { height: 48px; padding: 0 24px; border: 2px solid var(--ink); border-radius: 99px; background: var(--ink); color: var(--white);
+                   font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; }
+
+@media (max-width: 800px) {
+  .rp-bar { grid-template-columns: minmax(0, 1fr); position: static; }   /* on phones the bar would cover too much while scrolling */
+  .rc-cols { grid-template-columns: minmax(0, 1fr); }
+  .rc-photo { aspect-ratio: 4 / 3; }
+  .rc-steps li { font-size: 17px; }
+}
+@media (max-width: 520px) {
+  .rp-group { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .rp-group > div { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }   /* one swipeable row on phones */
+  .rp-group > div::-webkit-scrollbar { display: none; }
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recipes · SAMABILA</title>
+<link rel="stylesheet" href="../../styles/tokens.css">
+<link rel="stylesheet" href="css/chrome.css">
+<link rel="stylesheet" href="css/recipes.css">
+</head>
+<body>
+<span id="top"></span>
+<a class="tn-dragon-link" href="index.html" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span><img class="tn-smile" src="nav/dragon-smile.svg" alt=""></a>
+<a class="tn-brand" id="tnBrand" href="index.html"><img class="tn-wordmark" src="nav/wordmark.svg" alt="SAMABILA home"></a>
+<header class="tn" aria-label="Main">
+  <span></span>
+  <nav>
+    <ul class="tn-links">
+      <li class="text"><a href="index.html#shop">Shop</a></li>
+      <li class="text"><a href="recipes.html" aria-current="page">Recipes</a></li>
+      <li class="text"><a href="index.html#story">Our story</a></li>
+      <li class="text"><a href="index.html#find-us">Find us</a></li>
+      <li class="text"><a href="https://play.samabila.com">Play</a></li>
+      <li><a class="tn-icon" id="bagBtn" href="index.html#shop" aria-label="Bag, 0 items">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="b-count" aria-hidden="true">0</span></a></li>
+      <li><button class="tn-icon tn-menu" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="tnPanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path id="menuIcon" d="M4 8h16M4 16h16"/></svg></button></li>
+    </ul>
+  </nav>
+</header>
+<div class="tn-panel" id="tnPanel" aria-label="Menu">
+  <a href="index.html#shop">Shop</a><a href="recipes.html">Recipes</a><a href="index.html#story">Our story</a><a href="index.html#find-us">Find us</a><a href="index.html#faq">FAQ</a><a href="index.html#contact">Contact</a><a href="https://play.samabila.com">Play</a>
+</div>
+
+<main class="rp">
+  <header class="rp-head">
+    <h1>Recipes</h1>
+    <p>Vegan, gluten-free ideas for every SAMABILA seasoning, from a two-minute broth to a pot of budae jjigae.</p>
+  </header>
+
+  <!-- search and filters (js/recipes.js); they stay at the top while you scroll -->
+  <div class="rp-bar" role="search">
+    <label class="rp-search"><span class="sr-only">Search recipes</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="rpQuery" type="search" placeholder="Search recipes or ingredients" autocomplete="off">
+    </label>
+    <div class="rp-filters">
+      <div class="rp-group" role="group" aria-labelledby="rpMadeLbl"><span id="rpMadeLbl">Made with</span><div id="rpMade"></div></div>
+      <div class="rp-group" role="group" aria-labelledby="rpTypeLbl"><span id="rpTypeLbl">Type</span><div id="rpType"></div></div>
+    </div>
+    <p class="rp-count" id="rpCount" aria-live="polite"></p>
+  </div>
+
+  <div class="rp-list" id="rpList"></div>
+  <div class="rp-empty" id="rpEmpty" hidden>
+    <p>No recipes match that yet.</p>
+    <button type="button" id="rpClear">Clear search and filters</button>
+  </div>
+</main>
+
+<footer class="ft">
+  <div class="ft-top">
+    <div class="ft-brand">
+      <a href="index.html"><img class="ft-wordmark" src="nav/wordmark.svg" alt="SAMABILA home"></a>
+      <p>Vegan, gluten-free instant ramen seasoning.</p>
+      <!-- the store's email signup (Shopify): opens samabila.com in a new tab to confirm -->
+      <form class="ft-news" method="post" action="https://www.samabila.com/contact#newsletter" target="_blank" accept-charset="UTF-8">
+        <input type="hidden" name="form_type" value="customer"><input type="hidden" name="utf8" value="✓"><input type="hidden" name="contact[tags]" value="newsletter">
+        <label for="ft-email">Subscribe to our emails</label>
+        <div><input id="ft-email" name="contact[email]" type="email" placeholder="Email" autocomplete="email" required><button type="submit" aria-label="Subscribe">→</button></div>
+      </form>
+    </div>
+    <nav class="ft-cols" aria-label="Footer">
+      <div><h3>Shop</h3><ul>
+        <li><a href="index.html#product-korean">Korean</a></li><li><a href="index.html#product-chicken">Chicken</a></li><li><a href="index.html#product-lite">Chicken Lite</a></li>
+        <li><a href="index.html#product-pho">Pho</a></li><li><a href="index.html#product-multigrain">Multigrain ramen</a></li><li><a href="index.html#product-stickers">Stickers</a></li></ul></div>
+      <div><h3>Explore</h3><ul>
+        <li><a href="recipes.html">Recipes</a></li><li><a href="index.html#story">Our story</a></li><li><a href="index.html#find-us">Find us</a></li><li><a href="https://play.samabila.com">Play</a></li></ul></div>
+      <div><h3>Help</h3><ul>
+        <li><a href="index.html#faq">FAQ</a></li><li><a href="index.html#contact">Contact</a></li>
+        <li><a href="https://www.samabila.com/policies/shipping-policy">Shipping policy</a></li><li><a href="mailto:wholesale@samabila.com">Wholesale</a></li></ul></div>
+      <div><h3>Follow</h3><ul>
+        <li><a href="https://www.instagram.com/samabila88/">Instagram</a></li><li><a href="https://www.tiktok.com/@samabila88">TikTok</a></li>
+        <li><a href="https://www.facebook.com/samabila88/">Facebook</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="ft-bottom"><span>© 2026 SAMABILA</span><!--bench--><a href="#top" class="ft-up">Back to top ↑</a></div>
+</footer>
+
+<script type="module" src="js/nav.js"></script>
+<script type="module" src="js/recipes.js"></script>
+</body>
+</html>
