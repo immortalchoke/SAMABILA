@@ -250,15 +250,44 @@
   .s-item.ping .s-art { animation: s-ping .9s cubic-bezier(.34, 1.56, .64, 1) .35s 2; }
   @media (prefers-reduced-motion: reduce) { .s-pouch3d, .s-flat, .s-art::before { animation: none; } }
 
+
+  /* ---------- Top nav (from the home prototype) ----------
+     No background. White over the hero (its flavor colors) and the phone menu, ink over the
+     light sections below (js/nav.js switches it). The dragon sits in full color, like a sticker,
+     and eats as you scroll. */
+  :root { --nav-top: clamp(12px, 2vw, 20px); --nav-x: clamp(20px, 4vw, 48px); --dragon: clamp(72px, 7.6vw, 112px); }
+  .tn { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        padding: calc(var(--nav-top) + (var(--dragon) - 44px) / 2) var(--nav-x) 0;
+        color: var(--white); pointer-events: none; transition: color .3s ease; }
+  .tn.on-light { color: var(--ink); }
+  .tn-wordmark { transition: filter .3s ease; }
+  .tn.on-light .tn-wordmark { filter: brightness(0) opacity(.88); }
+  .tn a, .tn button { pointer-events: auto; color: inherit; cursor: pointer; }
+  .tn-brand { display: flex; align-items: center; text-decoration: none; min-height: 44px; margin-left: calc(var(--dragon) + 8px); }
+  .tn-wordmark { height: clamp(18px, 1.9vw, 26px); width: auto; display: block; }
+  .tn-dragon-link { position: fixed; z-index: 60; top: var(--nav-top); left: var(--nav-x); width: var(--dragon); height: var(--dragon); display: block; border-radius: 50%; }
+  .tn-dragon { display: block; width: 100%; height: 100%; background: url("nav/dragon-eating-sprite.webp") 0 0 / 1000% 1000% no-repeat; }
+  .tn-links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 36px); list-style: none; margin: 0; padding: 0; }
+  .tn-links a { font-weight: 600; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; padding: 8px 0; position: relative; }
+  .tn-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .25s; }
+  .tn-links a:hover::after, .tn-links a:focus-visible::after { transform: scaleX(1); }
+  .tn-icon { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; padding: 0; position: relative; text-decoration: none; }
+  .tn-icon svg { width: 26px; height: 26px; }
+  .tn .b-count { position: absolute; top: 4px; right: 2px; font: 600 11px/1 system-ui, sans-serif; }
+  .tn-menu { display: none; }
+  .tn a:focus-visible, .tn button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+  /* the phone menu (under the bar, so the bar inverts to white over it) */
+  .tn-panel { position: fixed; inset: 0; z-index: 40; background: var(--ink); color: var(--white); display: flex; flex-direction: column; justify-content: center; gap: 6px;
+              padding: 96px clamp(20px, 6vw, 48px) 48px; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
+  .tn-panel.open { visibility: visible; opacity: 1; }
+  .tn-panel a { color: inherit; text-decoration: none; font-weight: 600; font-size: clamp(32px, 9vw, 48px); line-height: 1.15; }
+  @media (max-width: 860px) {
+    :root { --dragon: 64px; }
+    .tn-links .text { display: none; }
+    .tn-menu { display: inline-grid; }
+  }
+
   /* ---------- the bag ---------- */
-  .bag-btn { position: fixed; right: clamp(16px, 3vw, 32px); bottom: clamp(16px, 3vw, 32px); z-index: 50; width: 64px; height: 64px; border-radius: 50%;
-             border: 0; padding: 8px; background: var(--ink); cursor: pointer; box-shadow: 0 10px 24px rgba(35, 31, 32, .3);
-             scale: 0; transition: scale .35s cubic-bezier(.34, 1.56, .64, 1); }
-  .bag-btn.show { scale: 1; }
-  .bag-btn svg { width: 100%; height: 100%; }
-  .b-count { position: absolute; top: -4px; right: -4px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--red, #E23200); color: var(--white);
-             font: 700 13px/24px system-ui, sans-serif; text-align: center; }
-  .bag-btn:focus-visible { outline: 3px solid var(--red, #E23200); outline-offset: 4px; }
   .bag { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
   .bag.open { pointer-events: auto; }
   .b-scrim { position: absolute; inset: 0; background: rgba(35, 31, 32, .4); opacity: 0; transition: opacity .3s ease; }
@@ -292,6 +321,32 @@
 </style>
 </head>
 <body>
+<!-- Top nav -->
+<a class="tn-dragon-link" href="#top" tabindex="-1" aria-hidden="true"><span class="tn-dragon" id="tnDragon"></span></a>
+<header class="tn" aria-label="Main">
+  <a class="tn-brand" href="#top"><img class="tn-wordmark" src="nav/wordmark-solid.png" alt="SAMABILA home"></a>
+  <nav>
+    <ul class="tn-links">
+      <li class="text"><a href="#shop">Shop</a></li>
+      <li class="text"><a href="#recipes">Recipes</a></li>
+      <li class="text"><a href="#story">Our story</a></li>
+      <li class="text"><a href="#find-us">Find us</a></li>
+      <li class="text"><a href="https://play.samabila.com">Play</a></li>
+      <li><button class="tn-icon" id="bagBtn" type="button" aria-label="Bag, 0 items" aria-controls="bag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="b-count" aria-hidden="true">0</span></button></li>
+      <li><button class="tn-icon tn-menu" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="tnPanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path id="menuIcon" d="M4 8h16M4 16h16"/></svg></button></li>
+    </ul>
+  </nav>
+</header>
+<div class="tn-panel" id="tnPanel" aria-label="Menu">
+  <a href="#shop">Shop</a><a href="#recipes">Recipes</a><a href="#story">Our story</a><a href="#find-us">Find us</a><a href="https://play.samabila.com">Play</a>
+</div>
+
+<span id="top"></span>
 <section class="hero" id="hero" aria-label="SAMABILA flavors. Use the left and right arrow keys to change flavor." tabindex="0">
   <div class="vignette" aria-hidden="true"></div>
   <div class="pouches" id="pouches"></div>
@@ -356,11 +411,7 @@
 </section>
 <div class="after"><p>Rest of the page</p></div>
 
-<!-- the bag: a button that shows once something's in it, and a drawer -->
-<button class="bag-btn" id="bagBtn" type="button" aria-label="Bag, 0 items" aria-controls="bag">
-  <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 17c0-6 4-10 9-10s9 4 9 10" fill="none" stroke="#FBFBFB" stroke-width="3" stroke-linecap="round"/><path d="M8 17h32l-3 24a4 4 0 0 1-4 3.5H15A4 4 0 0 1 11 41z" fill="#231F20" stroke="#FBFBFB" stroke-width="2"/><circle cx="24" cy="30" r="5.5" fill="#E23200"/><path d="M22 28.2c.6-.9 3.4-.9 3.6.4.2 1.4-3.6 1.2-3.4 2.8.2 1.2 3 1.2 3.6.2" fill="none" stroke="#FBFBFB" stroke-width="1.4" stroke-linecap="round"/></svg>
-  <span class="b-count">0</span>
-</button>
+<!-- the bag drawer (opened from the nav's bag icon) -->
 <aside class="bag" id="bag" aria-label="Your bag" aria-hidden="true" inert>
   <div class="b-scrim"></div>
   <div class="b-panel" role="dialog" aria-modal="true" aria-labelledby="bag-title">
@@ -372,6 +423,7 @@
 </aside>
 
 <script type="module" src="js/hero.js"></script>
+<script type="module" src="js/nav.js"></script>
 <script type="module">
   import { initShop } from "./js/shop.js";
   initShop(document.getElementById("shop"));

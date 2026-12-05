@@ -189,7 +189,6 @@ export function initShop(root) {
   function flyToBag(art, p) {
     const r = art.getBoundingClientRect(), s = r.width * 0.5;
     const a = { left: r.left + (r.width - s) / 2, top: r.top + (r.height - s) / 2, width: s, height: s };
-    bagBtn.classList.add("show");
     const b = bagBtn.getBoundingClientRect();
     const f = new Image(); f.src = p.pouch ? `packets/${p.pouch[0]}.webp` : p.art; f.style.objectFit = "contain";
     Object.assign(f.style, { position: "fixed", left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, zIndex: 60, pointerEvents: "none" });
@@ -209,7 +208,6 @@ export function initShop(root) {
     const count = ids.reduce((n, id) => n + bag[id], 0);
     bagBtn.querySelector(".b-count").textContent = count;
     bagBtn.setAttribute("aria-label", `Bag, ${count} item${count === 1 ? "" : "s"}`);
-    bagBtn.classList.toggle("show", count > 0 || drawer.classList.contains("open"));
     // prices from Shopify once connected (demo mode keeps the listed prices)
     grid.querySelectorAll(".s-item").forEach(card => {
       const id = card.id.slice(5), p = products[id], el = card.querySelector("[data-price]"), btn = card.querySelector(".s-add");
@@ -237,7 +235,7 @@ export function initShop(root) {
 
   // open and close; Esc closes, focus goes in and comes back
   let lastFocus = null;
-  const open = () => { lastFocus = document.activeElement; drawer.classList.add("open"); drawer.removeAttribute("inert"); drawer.setAttribute("aria-hidden", "false"); bagBtn.classList.add("show"); drawer.querySelector(".b-close").focus(); };
+  const open = () => { lastFocus = document.activeElement; drawer.classList.add("open"); drawer.removeAttribute("inert"); drawer.setAttribute("aria-hidden", "false"); drawer.querySelector(".b-close").focus(); };
   const close = () => { drawer.classList.remove("open"); drawer.setAttribute("inert", ""); drawer.setAttribute("aria-hidden", "true"); render(); lastFocus?.focus?.(); };
   bagBtn.addEventListener("click", open);
   drawer.querySelector(".b-close").addEventListener("click", close);
