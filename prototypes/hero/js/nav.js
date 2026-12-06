@@ -1,6 +1,24 @@
 // Top nav (from the home prototype): the dragon eats as you scroll (its sprite sheet frames advance
 // with scroll distance, and run backward when you scroll up), and the phone menu opens and closes.
 // Over the hero the bar holds plain white; past it, a difference blend inverts whatever is behind it.
+// ---------- phone menu ----------
+// Wired first, before anything else on this page can fail: the menu must always open.
+const btn = document.getElementById("menuBtn"), panel = document.getElementById("tnPanel"), icon = document.getElementById("menuIcon");
+function setMenu(open) {
+  panel.classList.toggle("open", open); document.documentElement.classList.toggle("menu-open", open);
+  try { tone(); } catch {}
+  btn.setAttribute("aria-expanded", open);
+  btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  icon.setAttribute("d", open ? "M6 6l12 12M18 6L6 18" : "M4 8h16M4 16h16");
+  document.body.style.overflow = open ? "hidden" : "";
+}
+btn.addEventListener("click", () => setMenu(!panel.classList.contains("open")));
+panel.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+// a nav link (bar or menu) also closes the product sheet, so the page it goes to is actually visible
+document.addEventListener("click", e => { if (e.target.closest(".tn a, .tn-panel a, .tn-brand, .tn-dragon-link")) dispatchEvent(new Event("closedetail")); }, true);
+addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+
+
 const FRAMES = 97, COLS = 10, ROWS = 10, PX_PER_FRAME = 7;
 const dragon = document.getElementById("tnDragon");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -79,33 +97,20 @@ function tone() {
     el.style.color = light ? `rgb(${bg.map((v, i) => Math.max(0, v - INK[i])).join(",")})` : "";
   });
 }
-makeBand(); collect(true);
-addEventListener("load", () => { collect(true); tone(); });
+const safe = fn => (...a) => { try { return fn(...a); } catch (err) { console.warn("nav", err); } };
+const toneSafe = safe(tone);
+safe(() => { makeBand(); collect(true); })();
+addEventListener("load", safe(() => { collect(true); tone(); }));
 let mt = 0;                                        // new pictures added later (shop, recipes) join after a short wait
-new MutationObserver(() => { clearTimeout(mt); mt = setTimeout(() => { collect(false); tone(); }, 600); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(() => { clearTimeout(mt); mt = setTimeout(safe(() => { collect(false); tone(); }), 600); }).observe(document.body, { childList: true, subtree: true });
 addEventListener("scroll", () => {
   if (!still) f += (scrollY - lastY) / PX_PER_FRAME;
   lastY = scrollY;
-  requestAnimationFrame(() => { draw(); tone(); });
+  requestAnimationFrame(() => { draw(); toneSafe(); });
 }, { passive: true });
-addEventListener("resize", () => { makeBand(); tone(); });
-addEventListener("pdtoggle", tone);
-draw(); tone();
-
-// phone menu
-const btn = document.getElementById("menuBtn"), panel = document.getElementById("tnPanel"), icon = document.getElementById("menuIcon");
-function setMenu(open) {
-  panel.classList.toggle("open", open); document.documentElement.classList.toggle("menu-open", open); tone();
-  btn.setAttribute("aria-expanded", open);
-  btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  icon.setAttribute("d", open ? "M6 6l12 12M18 6L6 18" : "M4 8h16M4 16h16");
-  document.body.style.overflow = open ? "hidden" : "";
-}
-btn.addEventListener("click", () => setMenu(!panel.classList.contains("open")));
-panel.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
-// a nav link (bar or menu) also closes the product sheet, so the page it goes to is actually visible
-document.addEventListener("click", e => { if (e.target.closest(".tn a, .tn-panel a, .tn-brand, .tn-dragon-link")) dispatchEvent(new Event("closedetail")); }, true);
-addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+addEventListener("resize", safe(() => { makeBand(); tone(); }));
+addEventListener("pdtoggle", toneSafe);
+draw(); toneSafe();
 
 // ---------- in-page links glide instead of jumping ----------
 // A quick eased scroll (about half a second, a little longer for long distances). A wheel, touch or
