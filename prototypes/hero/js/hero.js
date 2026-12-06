@@ -1,12 +1,12 @@
 // SAMABILA hero: flavor switcher, 3D pouch, bowl, and a physics playground with 3D ingredients
 // you can grab, throw, and break, using a work-glove cursor made from photos.
-import { World, Body } from "./physics.js?v=261206102215";
-import { createSpriteRenderer } from "./sprites2d.js?v=261206102215";
-import { createRing } from "./ring.js?v=261206102215";
-import { createSteam } from "./steam.js?v=261206102215";
-import { initValues } from "./values.js?v=261206102215";
-import { streak } from "./motionblur.js?v=261206102215";
-import { badgeHTML, wireBadges } from "./badges.js?v=261206102215";
+import { World, Body } from "./physics.js?v=261206103508";
+import { createSpriteRenderer } from "./sprites2d.js?v=261206103508";
+import { createRing } from "./ring.js?v=261206103508";
+import { createSteam } from "./steam.js?v=261206103508";
+import { initValues } from "./values.js?v=261206103508";
+import { streak } from "./motionblur.js?v=261206103508";
+import { badgeHTML, wireBadges } from "./badges.js?v=261206103508";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -598,7 +598,7 @@ function swallow(dt) {
 
 // ---------- first-time hint ----------
 // Until a visitor first grabs an ingredient, one floating ingredient at a time gets a bouncing caret
-// above it and a slow pulsing glow. Once they've grabbed one (now or on an earlier visit), never again.
+// above it and a bright pulsing glow, and the other floaters glow faintly. Once they've grabbed one (now or on an earlier visit), never again.
 const HINT_KEY = "samabila-grabbed";
 let hintOn = (() => { try { return !localStorage.getItem(HINT_KEY); } catch { return true; } })();
 let hinted = null;
@@ -606,7 +606,8 @@ const caretEl = Object.assign(document.createElement("img"), { className: "hint-
 caretEl.setAttribute("aria-hidden", "true"); caretEl.hidden = true; hero.append(caretEl);
 function hintDone() {
   if (!hintOn) return; hintOn = false;
-  if (hinted) hinted.hint = 0; hinted = null; caretEl.hidden = true;
+  for (const b of world.bodies) b.hint = 0;
+  hinted = null; caretEl.hidden = true;
   try { localStorage.setItem(HINT_KEY, "1"); } catch {}
 }
 function hintFrame(t) {
@@ -618,7 +619,13 @@ function hintFrame(t) {
   const keep = b => free(b) && b.x > W * 0.04 && b.x < W * 0.96 && b.y > H * 0.1 && b.y < H * 0.92;
   const pick = b => free(b) && b.x > W * 0.15 && b.x < W * 0.85 && b.y > H * 0.25 && b.y < H * 0.8;
   if (!keep(hinted)) hinted = world.bodies.filter(pick).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2))[0] || null;
-  for (const b of world.bodies) if (b !== hinted) b.hint = 0;           // only ever one
+  // every other grabbable floater gets a faint, slow pulse (each a little out of step); the marked one glows brightest
+  const sec = t / 1000;
+  for (const b of world.bodies) {
+    if (b === hinted) continue;
+    b._ph ??= Math.random() * Math.PI * 2;
+    b.hint = free(b) ? 0.22 + 0.14 * Math.sin(sec * Math.PI * 0.9 + b._ph) : 0;
+  }
   const show = hinted && r.bottom > 0 && r.top < innerHeight;
   caretEl.hidden = !show;
   if (!hinted) return;

@@ -1,4 +1,4 @@
-import { makeFilter, velocity, blurFor } from "./motionblur.js?v=261206102215";
+import { makeFilter, velocity, blurFor } from "./motionblur.js?v=261206103508";
 
 // Flavor selector: the bags sit on a big circle whose center is off to the lower right, behind
 // the bowl, so only its upper-left part shows. The selected pouch floats at the bowl's upper left;
