@@ -15,7 +15,7 @@ function draw() {
 const brand = document.getElementById("tnBrand"), bar = document.querySelector(".tn"), hero = document.getElementById("hero"), menu = document.getElementById("tnPanel");
 // Past the hero the bar uses a difference blend, but only where it sits over something on the page
 // (a photo, a card, a picture). Over a plain section background it shows its true colors instead:
-// the wordmark as drawn, and the links in ink (or white on a dark background).
+// the links in ink (or white on a dark background).
 const INK = [35, 31, 32];
 const items = () => [brand, ...bar.querySelectorAll(".tn-links > li")];
 let things = [];                                   // page elements the bar can blend over
@@ -58,8 +58,8 @@ function tone() {
   bar.classList.toggle("blend", blend);
   items().forEach(el => {
     if (!blend) { el.classList.remove("blend"); if (el !== brand) el.style.color = ""; return; }
+    if (el === brand) { brand.classList.remove("blend"); return; }   // the wordmark never blends: always white with the red outline
     const b = el.getBoundingClientRect(), over = overThing(b);
-    if (el === brand) { brand.classList.toggle("blend", over); return; }
     if (over) { el.style.color = ""; return; }
     const bg = bgAt(b.left + b.width / 2, b.top + b.height / 2), light = (bg[0] * .3 + bg[1] * .59 + bg[2] * .11) > 128;
     // under the blend a color C shows as |C - background|, so background minus ink shows as ink
