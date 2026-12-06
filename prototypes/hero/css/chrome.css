@@ -120,6 +120,7 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
 .dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; min-width: 11rem; padding: 0 16px 0 20px;
           border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .dd-btn:hover { background: #F7F3EC; }
+.dd-pre { font-weight: 400; }
 .dd-btn.on { background: var(--ink); color: var(--white); }
 .dd-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .dd-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

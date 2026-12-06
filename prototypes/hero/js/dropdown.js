@@ -23,6 +23,12 @@ export function enhance(select, { label } = {}) {
     </button>
     <ul class="dd-list" id="${id}-list" role="listbox" tabindex="-1" hidden${label ? ` aria-label="${label}"` : ""}></ul>`;
   select.after(wrap); select.hidden = true; select.tabIndex = -1;
+  // the label part ("Made with", "Type:") in regular weight, the choice in bold
+  const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const show = (el, text) => {
+    const m = label && text.match(new RegExp(`^(${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:?)\\s*(.*)$`));
+    el.innerHTML = m ? `<span class="dd-pre">${esc(m[1])}</span> ${esc(m[2])}` : esc(text);
+  };
   const btn = wrap.querySelector(".dd-btn"), full = wrap.querySelector(".dd-full"), short = wrap.querySelector(".dd-short"), list = wrap.querySelector(".dd-list");
   const opts = () => [...select.options];
   let active = 0, blur = null;
@@ -35,7 +41,7 @@ export function enhance(select, { label } = {}) {
   }
   function refresh() {   // match the button and the list to the select's value
     const o = select.options[select.selectedIndex];
-    full.textContent = o ? o.textContent : "";
+    show(full, o ? o.textContent : "");
     short.textContent = o ? o.dataset.short || o.textContent : "";   // narrow screens show this once a filter is picked
     btn.classList.toggle("on", select.selectedIndex > 0);   // a filter in use shows filled in
     list.querySelectorAll("[role=option]").forEach((li, i) => li.setAttribute("aria-selected", i === select.selectedIndex));
@@ -117,10 +123,10 @@ export function enhance(select, { label } = {}) {
   // size the button to its longest label, so the row doesn't shift when the choice changes
   function fit() {
     if (matchMedia("(max-width: 560px)").matches) { btn.style.minWidth = ""; return; }
-    const keep = full.textContent; let w = 0;
+    const keep = full.innerHTML; let w = 0;
     btn.style.minWidth = "0";
-    for (const o of opts()) { full.textContent = o.textContent; w = Math.max(w, btn.scrollWidth); }
-    full.textContent = keep; btn.style.minWidth = `${Math.ceil(w) + 2}px`;
+    for (const o of opts()) { show(full, o.textContent); w = Math.max(w, btn.scrollWidth); }
+    full.innerHTML = keep; btn.style.minWidth = `${Math.ceil(w) + 2}px`;
   }
   const api = { refresh, close, open };
   build(); refresh(); fit();
