@@ -54,10 +54,11 @@ function frame() {
 // animation itself (about 1 MB) loads once the page has, then takes over on the same frame
 function animateDragon() {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches, img = link?.querySelector(".tn-smile");
-  if (still || !img || innerWidth < 760 || navigator.connection?.saveData) return;   // phones keep the still (the animation is 1 MB)
+  if (still || !img || navigator.connection?.saveData) return;
+  const small = innerWidth < 760;                       // phones get a lighter copy (300 KB instead of 1 MB)
   const anim = new Image();
   anim.onload = () => { img.src = anim.src; };
-  anim.src = "nav/dragon-love.webp";
+  anim.src = small ? "nav/dragon-love-sm.webp" : "nav/dragon-love.webp";
 }
 if (document.readyState === "complete") setTimeout(animateDragon, 300);
 else addEventListener("load", () => setTimeout(animateDragon, 300), { once: true });

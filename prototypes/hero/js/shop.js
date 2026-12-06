@@ -12,13 +12,13 @@
 // Shopify cart link (product variant ids and quantities). Filling in SHOPIFY below is optional:
 // it adds live prices and stock from the Storefront API.
 
-import { FLAVORS } from "./hero.js?v=261205170258";
-import { mountPouch } from "./pouch3d.js?v=261205170258";
-import { BADGES, badgeHTML, wireBadges } from "./badges.js?v=261205170258";
-import { glideTo } from "./nav.js?v=261205170258";
-import { DETAILS, photoURL, productURL } from "./product-details.js?v=261205170258";
-import { REVIEWS } from "./reviews.js?v=261205170258";
-import { RECIPES } from "./recipes-data.js?v=261205170258";
+import { FLAVORS } from "./hero.js?v=261205202642";
+import { mountPouch } from "./pouch3d.js?v=261205202642";
+import { BADGES, badgeHTML, wireBadges } from "./badges.js?v=261205202642";
+import { glideTo } from "./nav.js?v=261205202642";
+import { DETAILS, photoURL, productURL } from "./product-details.js?v=261205202642";
+import { REVIEWS } from "./reviews.js?v=261205202642";
+import { RECIPES } from "./recipes-data.js?v=261205202642";
 
 // The products, from samabila.com's Shopify store (checked Dec 4, 2026): each one's Shopify
 // variant id (used to send the bag to checkout), price and stock. The label says what it is; the
@@ -38,7 +38,7 @@ const PRODUCTS = [
   { id: "stickers", variant: 42374341558460, label: "Merch", name: "Sticker Pack No. 1", price: 6, color: "#231F20", labelLight: true,
     note: "A limited-edition sticker pack.", art: "shop/smile-character.webp", soldOut: true },
 ];
-import { STORE } from "./product-details.js?v=261205170258";
+import { STORE } from "./product-details.js?v=261205202642";
 // checkout: Shopify's cart link opens the store's checkout with these items already in the cart
 const checkoutLink = items => `${STORE}/cart/${items.map(([id, q]) => `${PRODUCTS.find(p => p.id === id).variant}:${q}`).join(",")}`;
 

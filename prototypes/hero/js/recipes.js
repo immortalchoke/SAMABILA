@@ -3,10 +3,10 @@
 // highlights the words it matched. The "Made with" and "Type" dropdowns each pick one option. The
 // search and filters are kept in the page address (?q=&made=&type=), so a filtered view can be
 // shared or bookmarked, and #<recipe id> links to a single recipe.
-import { RECIPES } from "./recipes-data.js?v=261205170258";
-import { icon, itemIcon } from "./icons.js?v=261205170258";
-import { enhance } from "./dropdown.js?v=261205170258";
-import { scaleAmount, scaleStep, recipeImage } from "./recipe-tools.js?v=261205170258";
+import { RECIPES } from "./recipes-data.js?v=261205202642";
+import { icon, itemIcon } from "./icons.js?v=261205202642";
+import { enhance } from "./dropdown.js?v=261205202642";
+import { scaleAmount, scaleStep, recipeImage } from "./recipe-tools.js?v=261205202642";
 
 // SAMABILA products: name, and packet color (used for the photo placeholders)
 const PRODUCTS = {
