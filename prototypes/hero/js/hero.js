@@ -1,12 +1,12 @@
 // SAMABILA hero: flavor switcher, 3D pouch, bowl, and a physics playground with 3D ingredients
 // you can grab, throw, and break, using a work-glove cursor made from photos.
-import { World, Body } from "./physics.js?v=261206130826";
-import { createSpriteRenderer } from "./sprites2d.js?v=261206130826";
-import { createRing } from "./ring.js?v=261206130826";
-import { createSteam } from "./steam.js?v=261206130826";
-import { initValues } from "./values.js?v=261206130826";
-import { streak } from "./motionblur.js?v=261206130826";
-import { badgeHTML, wireBadges } from "./badges.js?v=261206130826";
+import { World, Body } from "./physics.js?v=261206131535";
+import { createSpriteRenderer } from "./sprites2d.js?v=261206131535";
+import { createRing } from "./ring.js?v=261206131535";
+import { createSteam } from "./steam.js?v=261206131535";
+import { initValues } from "./values.js?v=261206131535";
+import { streak } from "./motionblur.js?v=261206131535";
+import { badgeHTML, wireBadges } from "./badges.js?v=261206131535";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
