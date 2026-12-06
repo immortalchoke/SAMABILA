@@ -8,7 +8,7 @@
 //   4. Five photos hang in the room; each lifts out of its frame, grows beside its words, then goes back.
 //   5. The years count up to 2026 while the room changes around the photos.
 //   6. A bag of SAMABILA drops onto the table. Shop and recipe links.
-import { makeFilter } from "./motionblur.js?v=261206123811";
+import { makeFilter } from "./motionblur.js?v=261206124053";
 
 const $ = id => document.getElementById(id);
 const run = $("abRun"), ext = $("abExt"), lit = ext.querySelector(".ab-lit"), nameBox = $("abName"), letters = $("abLetters");
@@ -67,7 +67,7 @@ function measure(text) {
 let vw, vh, unit, s0, tx0, ty0, ty1, kFrame = [], r0;
 function layout() {
   vw = innerWidth; vh = innerHeight; unit = vh * 0.9;
-  run.style.height = `${TOTAL * unit + vh}px`;
+  run.style.height = `${vh}px`;                 // the story plays in place; the page scrolls only after it ends
   s0 = Math.max(vw / EXT.w, vh / EXT.h);
   tx0 = (vw - EXT.w * s0) / 2;
   ty0 = Math.max(0, 0.58 * vh - EXT.roof * s0);                     // leave the top of the screen to the sky
@@ -141,11 +141,11 @@ const mb = makeFilter();
 
 let lastU = -1;
 function draw() {
-  const u = clamp((scrollY - run.offsetTop) / unit, 0, TOTAL);
+  const u = clamp(cur, 0, TOTAL);
   lastU = u;
 
   // 1. the name
-  hint.style.opacity = 0.7 * (1 - seg(u, [0, 0.12]));
+  hint.style.opacity = 0;                                            // the story plays itself: no "scroll" prompt
   ko.style.opacity = 0.7 * (1 - seg(u, [0.25, 0.6]));
   // letters slide to their wordmark letter and grow to its size, then each one turns into it, one after another
   const e = seg(u, T.morph);
@@ -245,8 +245,61 @@ function draw() {
 }
 
 let queued = false;
-addEventListener("scroll", () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; draw(); }); }, { passive: true });
+// ---- the player: the story plays itself, resting at each stop, then moving on with a smooth transition.
+// A deliberate swipe, a good push of the wheel or an arrow key jumps to the next or previous stop
+// (small nudges are ignored). Once it reaches the end, the page scrolls normally to the footer;
+// scrolling back up from the very top steps back into the story.
+const STOPS = [
+  { u: 0.06, hold: 1400 },                       // "SAMHWA VILLA"
+  { u: 1.25, hold: 2600 },                       // the wordmark and the line about the name
+  { u: 2.5, hold: 900 },                         // the window lights up
+  ...[0, 1, 2, 3, 4].map(i => ({ u: B0 + i * BEAT + BEAT * 0.48, hold: 3800 })),   // each photo, big, with its words
+  { u: T.years[0] + 1.2 * 0.8, hold: 1600 },     // 2026
+  { u: TOTAL, hold: Infinity },                  // the bag on the table, shop links
+];
+let cur = 0, at = -1, tween = null, waitT = 0, locked = true;
+const lock = on => { locked = on; document.documentElement.style.overflow = on ? "hidden" : ""; };
+function goTo(i) {
+  i = clamp(i, 0, STOPS.length - 1); if (i === at && !tween) return;
+  clearTimeout(waitT);
+  const from = cur, to = STOPS[i].u, dist = Math.abs(to - from);
+  at = i; lock(true); if (scrollY) scrollTo(0, 0);
+  tween = { from, to, t0: performance.now(), dur: still ? 0 : clamp(dist * 1100, 700, 3200) };
+  requestAnimationFrame(play);
+}
+function play(now) {
+  if (!tween) return;
+  const k = tween.dur ? clamp((now - tween.t0) / tween.dur) : 1;
+  cur = lerp(tween.from, tween.to, inOut(k)); draw();
+  if (k < 1) return requestAnimationFrame(play);
+  tween = null;
+  if (at === STOPS.length - 1) { lock(false); return; }        // the end: let the page scroll on to the footer
+  waitT = setTimeout(() => goTo(at + 1), STOPS[at].hold);
+}
+let acc = 0, accT = 0, coolUntil = 0;
+const step = dir => { if (performance.now() < coolUntil) return; coolUntil = performance.now() + 650; goTo(at + dir); };
+addEventListener("wheel", e => {
+  if (!locked) { if (e.deltaY < 0 && scrollY <= 0) { e.preventDefault(); goTo(at - 1); } return; }
+  e.preventDefault();
+  const now = performance.now(); if (now - accT > 300) acc = 0; accT = now;
+  acc += e.deltaY; if (Math.abs(acc) > 160) { step(Math.sign(acc)); acc = 0; }   // a real push, not a nudge
+}, { passive: false });
+let ty = null;
+addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, { passive: true });
+addEventListener("touchmove", e => { if (locked) e.preventDefault(); }, { passive: false });
+addEventListener("touchend", e => {
+  if (ty === null) return; const dy = ty - e.changedTouches[0].clientY; ty = null;
+  if (!locked) { if (dy < -60 && scrollY <= 0) goTo(at - 1); return; }
+  if (Math.abs(dy) > 70) step(Math.sign(dy));
+});
+addEventListener("keydown", e => {
+  if (!locked && !(e.key === "ArrowUp" && scrollY <= 0)) return;
+  const k = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowRight: 1, ArrowUp: -1, PageUp: -1, ArrowLeft: -1 }[e.key];
+  if (k) { e.preventDefault(); step(k); }
+});
+addEventListener("scroll", () => { if (locked && scrollY) scrollTo(0, 0); }, { passive: true });
 addEventListener("resize", layout);
 imgs.forEach(im => im.complete || im.addEventListener("load", draw, { once: true }));
 document.fonts.ready.then(layout);
 layout();
+lock(true); goTo(0);
