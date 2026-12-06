@@ -3,7 +3,7 @@
 // turning in 3D. Pieces (from break patterns), debris (seeds, slices, skins) are their own images.
 // Every image is drawn as cut, rotated with its body.
 
-import { blurFor } from "./motionblur.js?v=261206124324";
+import { blurFor } from "./motionblur.js?v=261206124737";
 
 function load(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 

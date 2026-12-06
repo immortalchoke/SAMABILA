@@ -166,3 +166,8 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
   100% { translate: 0 -12px; scale: 1 1; }
 }
 @media (prefers-reduced-motion: reduce) { .hint-caret { animation: none; } }
+
+/* iPhone zooms the whole page in when a form field with text under 16px gets focus, and the page then
+   slides left and right and the fixed nav stops lining up with taps. Keep every field at 16px or more
+   on touch screens (this includes the hidden selects behind the recipe dropdowns). */
+@media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } }
