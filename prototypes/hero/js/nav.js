@@ -13,23 +13,67 @@ function draw() {
 }
 // the bar (wordmark included) stays plain white over the hero, and blends everywhere else
 const brand = document.getElementById("tnBrand"), bar = document.querySelector(".tn"), hero = document.getElementById("hero"), menu = document.getElementById("tnPanel");
+// Past the hero the bar uses a difference blend, but only where it sits over something on the page
+// (a photo, a card, a picture). Over a plain section background it shows its true colors instead:
+// the wordmark as drawn, and the links in ink (or white on a dark background).
+const INK = [35, 31, 32];
+const items = () => [brand, ...bar.querySelectorAll(".tn-links > li")];
+let things = [];                                   // page elements the bar can blend over
+function collect() {
+  const vw = innerWidth, skip = el => el.closest(".tn, .tn-brand, .tn-dragon-link, .tn-panel");
+  things = [...document.body.querySelectorAll("*")].filter(el => {
+    if (skip(el)) return false;
+    if (el.matches("img, video, canvas, picture, svg")) return true;
+    const cs = getComputedStyle(el);
+    if (cs.backgroundImage.includes("url(")) return true;
+    const bg = cs.backgroundColor.match(/[\d.]+/g);
+    return bg && (bg[3] === undefined || +bg[3] > 0.5) && el.getBoundingClientRect().width < vw * 0.9;   // cards and pills, not section backgrounds
+  });
+}
+function overThing(r) {
+  const area = r.width * r.height;
+  return things.some(el => {
+    const b = el.getBoundingClientRect();
+    const w = Math.min(r.right, b.right) - Math.max(r.left, b.left), h = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
+    return w > 0 && h > 0 && w * h > area * 0.15 && (el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true);
+  });
+}
+function bgAt(x, y) {                             // the section background color behind a point
+  const hit = document.elementsFromPoint(x, y).find(el => !el.closest(".tn, .tn-brand, .tn-dragon-link"));
+  for (let el = hit; el; el = el.parentElement) {
+    const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+    if (c && (c[3] === undefined || +c[3] > 0.5)) return c.slice(0, 3).map(Number);
+  }
+  return [255, 255, 255];
+}
 function tone() {
   // the product detail sheet covers the hero, so the bar blends over it too
   // measured at the bar's middle (the wordmark itself may be enlarged by the intro)
-  // plain white over the hero and the intro above it (one shared backdrop); pages without a hero always blend
+  // plain white over the hero and the intro above it (one shared backdrop)
   const r = bar.getBoundingClientRect(), mid = r.top + r.height / 2, h = hero?.getBoundingClientRect();
   const top = document.getElementById("intro")?.getBoundingClientRect().top ?? h?.top;
   const sheet = document.documentElement.classList.contains("pd-open");
   const overHero = !!h && !sheet && top < mid && h.bottom > mid;
   const blend = !overHero && !menu.classList.contains("open");
-  brand.classList.toggle("blend", blend); bar.classList.toggle("blend", blend);
+  bar.classList.toggle("blend", blend);
+  items().forEach(el => {
+    if (!blend) { el.classList.remove("blend"); if (el !== brand) el.style.color = ""; return; }
+    const b = el.getBoundingClientRect(), over = overThing(b);
+    if (el === brand) { brand.classList.toggle("blend", over); return; }
+    if (over) { el.style.color = ""; return; }
+    const bg = bgAt(b.left + b.width / 2, b.top + b.height / 2), light = (bg[0] * .3 + bg[1] * .59 + bg[2] * .11) > 128;
+    // under the blend a color C shows as |C - background|, so background minus ink shows as ink
+    el.style.color = light ? `rgb(${bg.map((v, i) => Math.max(0, v - INK[i])).join(",")})` : "";
+  });
 }
+collect(); addEventListener("load", () => { collect(); tone(); });
+setInterval(collect, 1500);
 addEventListener("scroll", () => {
   if (!still) f += (scrollY - lastY) / PX_PER_FRAME;
   lastY = scrollY;
   requestAnimationFrame(() => { draw(); tone(); });
 }, { passive: true });
-addEventListener("resize", tone);
+addEventListener("resize", () => { collect(); tone(); });
 addEventListener("pdtoggle", tone);
 draw(); tone();
 

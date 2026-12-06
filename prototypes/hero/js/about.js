@@ -32,7 +32,7 @@ const QUADS = [
 
 // ---- timeline, in beats ----
 const BEAT = 1.3, B0 = 4.0;                       // photo beats: start, length
-const T = { morph: [0.15, 0.85], mark: [0.85, 1.15], pan: [1.2, 2.2], light: [2.2, 2.5], zoom: [2.55, 3.6],
+const T = { morph: [0.12, 0.8], mark: [0.85, 1.15], pan: [1.2, 2.2], light: [2.2, 2.5], zoom: [2.55, 3.6],
             years: [B0 + 5 * BEAT, B0 + 5 * BEAT + 1.2] };
 T.drop = [T.years[1], T.years[1] + 1.0]; T.end = [T.drop[1], T.drop[1] + 0.5];
 const TOTAL = T.end[1] + 0.6;
@@ -51,15 +51,16 @@ const blur = px => (still || px < .05 ? "none" : `blur(${px.toFixed(2)}px)`);
 
 // ---- the name: one span per letter, slid between the two spellings ----
 const SRC = "SAMHWA VILLA", DST = "SAMABILA";
-const MAP = { 0: 0, 1: 1, 2: 2, 5: 3, 7: 4, 8: 5, 9: 6, 11: 7 };      // source letter -> target slot (V at 7 becomes B)
+const MAP = { 0: 0, 1: 1, 2: 2, 5: 3, 7: 4, 8: 5, 9: 6, 11: 7 };      // source letter -> wordmark letter (V at 7 becomes B)
+const glyphs = [...mark.querySelectorAll(".ab-g")];
 const spans = [...SRC].map(ch => { const s = document.createElement("span"); s.textContent = ch; letters.append(s); return s; });
 const bSpan = Object.assign(document.createElement("span"), { textContent: "B" }); bSpan.style.opacity = 0; letters.append(bSpan);
-let srcX = [], dstX = [], lettersW = 0;
+let srcX = [], srcW = [], gX = [], gScale = 1;
 function measure(text) {
   const m = document.createElement("div"); m.className = "ab-letters"; m.style.cssText = "position:absolute;visibility:hidden;white-space:pre;height:auto";
   m.innerHTML = [...text].map(c => `<b style="font-weight:inherit">${c}</b>`).join(""); nameBox.append(m);
-  const r0 = m.getBoundingClientRect(), xs = [...m.children].map(b => b.getBoundingClientRect().left - r0.left), w = r0.width; m.remove();
-  return { xs, w };
+  const r0 = m.getBoundingClientRect(), bs = [...m.children].map(b => b.getBoundingClientRect()), w = r0.width; m.remove();
+  return { xs: bs.map(b => b.left - r0.left), ws: bs.map(b => b.width), w };
 }
 
 // ---- sizes (recomputed on resize) ----
@@ -73,9 +74,13 @@ function layout() {
   ty1 = clamp(vh * 0.5 - EXT.win.y * s0, vh - EXT.h * s0, ty0);
   r0 = Math.max(vw / ROOM.w, vh / ROOM.h);
   kFrame = QUADS.map(q => clamp(0.24 * vh / ((q[2][1] - q[0][1]) * r0), 1, 2.2));
-  const a = measure(SRC), b = measure(DST); lettersW = a.w;
-  srcX = a.xs.map(x => x - a.w / 2); dstX = b.xs.map(x => x - b.w / 2);
-  const lh = letters.getBoundingClientRect().height; mark.style.height = `${lh * 0.92}px`; mark.style.top = `${letters.offsetTop + lh * 0.04}px`;
+  const a = measure(SRC); srcX = a.xs.map(x => x - a.w / 2); srcW = a.ws;
+  // the wordmark sits where the letters are; each letter slides to the center of its wordmark letter
+  const lh = letters.getBoundingClientRect().height, mh = lh * 1.05;
+  mark.style.height = `${mh}px`; mark.style.top = `${letters.offsetTop - lh * 0.03}px`;
+  const vb = mark.viewBox.baseVal, mw = mh * vb.width / vb.height;
+  gX = glyphs.map(g => (+g.dataset.cx - vb.x) / vb.width * mw - mw / 2);   // centers, from the middle of the screen
+  gScale = 1.12;                                                         // the wordmark's letters are a little bigger than the type
   QUADS.forEach((q, i) => warp(frames[i], q));
   draw();
 }
@@ -142,21 +147,27 @@ function draw() {
   // 1. the name
   hint.style.opacity = 0.7 * (1 - seg(u, [0, 0.12]));
   ko.style.opacity = 0.7 * (1 - seg(u, [0.25, 0.6]));
+  // letters slide to their wordmark letter and grow to its size, then each one turns into it, one after another
   const e = seg(u, T.morph);
+  mark.style.opacity = u > T.morph[0] ? 1 : 0;
   spans.forEach((s, i) => {
-    const j = MAP[i], st = ease(clamp(e * 1.25 - i * 0.022));
+    const j = MAP[i];
     if (j === undefined) {                       // H, W, the second L (and the space) drop away
       const d = ease(clamp(e * 2.2));
       s.style.transform = `translate(${vw / 2 + srcX[i]}px, ${d * 0.5}em)`;
       s.style.opacity = 1 - d; s.style.filter = blur(d * 6);
       return;
     }
-    s.style.transform = `translate(${vw / 2 + lerp(srcX[i], dstX[j], st)}px, 0)`;
-    if (i === 7) { s.style.opacity = 1 - seg(st, [0.35, 0.7]); bSpan.style.transform = s.style.transform; bSpan.style.opacity = seg(st, [0.35, 0.7]); }
+    const st = ease(clamp(e * 1.3 - j * 0.04)), sc = lerp(1, gScale, st);
+    const x = vw / 2 + lerp(srcX[i] + srcW[i] / 2, gX[j], st) - srcW[i] * sc / 2;
+    const c = seg(u, [T.mark[0] - 0.25 + j * 0.035, T.mark[0] + j * 0.035]), ce = ease(c);  // this letter's swap
+    const tf = `translate(${x}px, 0) scale(${sc * lerp(1, 1.08, ce)})`;
+    const op = i === 7 ? 1 - seg(st, [0.3, 0.6]) : 1;                    // V turns into a B on the way
+    s.style.transform = tf; s.style.opacity = op * (1 - ce); s.style.filter = blur(ce * 5);
+    if (i === 7) { bSpan.style.transform = tf; bSpan.style.opacity = seg(st, [0.3, 0.6]) * (1 - ce); bSpan.style.filter = s.style.filter; }
+    const g = glyphs[j], gs = lerp(0.82, 1, spring(c));
+    g.style.opacity = ce; g.style.filter = blur((1 - ce) * 5); g.style.transform = `scale(${gs})`;
   });
-  const m = seg(u, T.mark);
-  letters.style.opacity = 1 - seg(u, [0.9, 1.08]); letters.style.filter = blur(seg(u, [0.9, 1.08]) * 6);
-  mark.style.opacity = ease(m); mark.style.filter = blur((1 - ease(m)) * 8); mark.style.scale = lerp(0.94, 1, ease(m));
   const sb = ease(seg(u, [1.0, 1.25])); sub.style.opacity = sb; sub.style.transform = `translateY(${(1 - sb) * 14}px)`;
 
   // 2. pan down the building, light the window
