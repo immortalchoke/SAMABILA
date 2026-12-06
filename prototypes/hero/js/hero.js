@@ -1,12 +1,12 @@
 // SAMABILA hero: flavor switcher, 3D pouch, bowl, and a physics playground with 3D ingredients
 // you can grab, throw, and break, using a work-glove cursor made from photos.
-import { World, Body } from "./physics.js?v=261206124053";
-import { createSpriteRenderer } from "./sprites2d.js?v=261206124053";
-import { createRing } from "./ring.js?v=261206124053";
-import { createSteam } from "./steam.js?v=261206124053";
-import { initValues } from "./values.js?v=261206124053";
-import { streak } from "./motionblur.js?v=261206124053";
-import { badgeHTML, wireBadges } from "./badges.js?v=261206124053";
+import { World, Body } from "./physics.js?v=261206124324";
+import { createSpriteRenderer } from "./sprites2d.js?v=261206124324";
+import { createRing } from "./ring.js?v=261206124324";
+import { createSteam } from "./steam.js?v=261206124324";
+import { initValues } from "./values.js?v=261206124324";
+import { streak } from "./motionblur.js?v=261206124324";
+import { badgeHTML, wireBadges } from "./badges.js?v=261206124324";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -354,7 +354,7 @@ hero.addEventListener("pointerdown", e => {
   pointer.down = true;
   if (e.pointerType !== "mouse") touchGlove(e);
   const [x, y] = local(e);
-  const b = world.pick(x, y, e.pointerType === "mouse" ? 10 : 24);
+  const b = world.pick(x, y, e.pointerType === "mouse" ? 16 : 30);   // a little forgiving: ingredients move
   if (b) {
     if (b.floating && b.flavor === current.id) makeWhole(b.ing, spawnX(), world.bounds.bottom + 140, true);   // a replacement floats up
     grabbed = b; b.grabbed = true; b.floating = false; b.leaving = false; b.alpha = 1;
@@ -367,8 +367,9 @@ hero.addEventListener("pointerdown", e => {
     // the bowl (or Multigrain stack) is scenery: a press on it does nothing
     pointer.down = false;
   } else {
-    ring.start(e.clientX, e.clientY);
-    if (e.pointerType === "mouse") hero.setPointerCapture(e.pointerId);
+    // a press on empty space does nothing: only the arrows change flavors (a near miss on an
+    // ingredient used to start spinning the ring)
+    pointer.down = false;
   }
   hist = [[performance.now(), x, y]];
 });
