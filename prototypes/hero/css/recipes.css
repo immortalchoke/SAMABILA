@@ -6,6 +6,10 @@
 body { background: var(--page); }
 
 
+/* a band in the page color behind the nav, so cards scroll away under it cleanly */
+.rp::before { content: ""; position: fixed; inset: 0 0 auto 0; height: var(--cap); z-index: 30; pointer-events: none;
+              background: var(--page); }
+
 .rp { padding: calc(var(--cap) + clamp(24px, 5vw, 64px)) clamp(20px, 5vw, 64px) clamp(72px, 9vw, 128px); }
 .rp-head { max-width: 1040px; margin: 0 auto clamp(28px, 4vw, 48px); }
 .rp-head h1 { margin: 0; font-size: clamp(56px, 36px + 5vw, 132px); line-height: .95; font-weight: 600; }
@@ -110,7 +114,7 @@ body { background: var(--page); }
 @media print {
   @page { margin: 14mm; }
   body { background: #fff; }
-  .tn, .tn-dragon-link, .tn-brand, .tn-panel, .ft, .rp-head, .rp-bar, .rp-empty, .rc-actions, .rc-serves button { display: none !important; }
+  .tn, .tn-dragon-link, .tn-brand, .tn-panel, .ft, .rp-head, .rp-bar, .rp-empty, .rp::before, .rc-actions, .rc-serves button { display: none !important; }
   .print-one .rc:not(.print-me) { display: none !important; }
   .rp { padding: 0; }
   .rp-list { gap: 0; }
