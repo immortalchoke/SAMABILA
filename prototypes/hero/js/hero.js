@@ -1,12 +1,12 @@
 // SAMABILA hero: flavor switcher, 3D pouch, bowl, and a physics playground with 3D ingredients
 // you can grab, throw, and break, using a work-glove cursor made from photos.
-import { World, Body } from "./physics.js?v=261206100433";
-import { createSpriteRenderer } from "./sprites2d.js?v=261206100433";
-import { createRing } from "./ring.js?v=261206100433";
-import { createSteam } from "./steam.js?v=261206100433";
-import { initValues } from "./values.js?v=261206100433";
-import { streak } from "./motionblur.js?v=261206100433";
-import { badgeHTML, wireBadges } from "./badges.js?v=261206100433";
+import { World, Body } from "./physics.js?v=261206102215";
+import { createSpriteRenderer } from "./sprites2d.js?v=261206102215";
+import { createRing } from "./ring.js?v=261206102215";
+import { createSteam } from "./steam.js?v=261206102215";
+import { initValues } from "./values.js?v=261206102215";
+import { streak } from "./motionblur.js?v=261206102215";
+import { badgeHTML, wireBadges } from "./badges.js?v=261206102215";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -611,18 +611,20 @@ function hintDone() {
 }
 function hintFrame(t) {
   if (!hintOn) return;
-  const W = hero.clientWidth, H = hero.clientHeight;
-  const ok = b => b && !b.dead && !b.grabbed && !b.exit && !b.sinking && b.floating && b.kind === "whole" && b.flavor === current.id
-    && b.x > W * 0.12 && b.x < W * 0.88 && b.y > H * 0.22 && b.y < H * 0.85;
-  if (!ok(hinted)) {
-    if (hinted) hinted.hint = 0;
-    hinted = world.bodies.filter(ok).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2))[0] || null;
-  }
-  caretEl.hidden = !hinted;
+  const W = hero.clientWidth, H = hero.clientHeight, r = hero.getBoundingClientRect();
+  const free = b => b && !b.dead && !b.grabbed && !b.exit && !b.sinking && !b.flyOff && b.floating && b.kind === "whole" && b.flavor === current.id;
+  // keep the same ingredient while it's anywhere on screen; only pick a new one (well inside the frame,
+  // nearest the middle) when it's gone, so the caret never hops between pieces
+  const keep = b => free(b) && b.x > W * 0.04 && b.x < W * 0.96 && b.y > H * 0.1 && b.y < H * 0.92;
+  const pick = b => free(b) && b.x > W * 0.15 && b.x < W * 0.85 && b.y > H * 0.25 && b.y < H * 0.8;
+  if (!keep(hinted)) hinted = world.bodies.filter(pick).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2))[0] || null;
+  for (const b of world.bodies) if (b !== hinted) b.hint = 0;           // only ever one
+  const show = hinted && r.bottom > 0 && r.top < innerHeight;
+  caretEl.hidden = !show;
   if (!hinted) return;
-  hinted.hint = 0.55 + 0.45 * Math.sin(t / 1000 * Math.PI * 1.1);      // a slow pulse, about one a second
+  hinted.hint = 0.6 + 0.4 * Math.sin(t / 1000 * Math.PI * 1.4);         // a steady pulse, never fully off
   const top = hinted.y - (Math.abs(Math.sin(hinted.a)) * hinted.hl + hinted.r);
-  caretEl.style.left = `${hinted.x - 22}px`; caretEl.style.top = `${top - 58}px`;
+  caretEl.style.left = `${hinted.x - 18}px`; caretEl.style.top = `${top - 52}px`;
 }
 
 // ---------- loop ----------

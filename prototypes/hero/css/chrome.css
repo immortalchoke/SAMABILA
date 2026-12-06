@@ -156,7 +156,7 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
 
 /* "Do this" marker: a yellow caret bouncing over the thing to try, the way old console games point
    at a switch. Fast drop, slow float back up, a little squash at the bottom. */
-.hint-caret { position: absolute; width: 44px; height: 44px; pointer-events: none; z-index: 8;
+.hint-caret { position: absolute; width: 36px; height: 36px; pointer-events: none; z-index: 8;
               filter: drop-shadow(0 0 6px rgba(255, 196, 96, .7));
               animation: hint-bounce .9s infinite; transform-origin: 50% 100%; }
 @keyframes hint-bounce {
