@@ -153,3 +153,16 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
 .menu-open .tn-mark .tn-wordmark { visibility: hidden; }
 .menu-open .tn-wordmark-menu { visibility: visible; }
 .menu-open .tn-dragon { background-image: url("../nav/dragon-eating-sprite-mono.webp"); }
+
+/* "Do this" marker: a yellow caret bouncing over the thing to try, the way old console games point
+   at a switch. Fast drop, slow float back up, a little squash at the bottom. */
+.hint-caret { position: absolute; width: 44px; height: 44px; pointer-events: none; z-index: 8;
+              filter: drop-shadow(0 0 6px rgba(255, 196, 96, .7));
+              animation: hint-bounce .9s infinite; transform-origin: 50% 100%; }
+@keyframes hint-bounce {
+  0%   { translate: 0 -12px; scale: 1 1;      animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  45%  { translate: 0 0;     scale: 1.1 .86;  animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  60%  { translate: 0 -3px;  scale: .96 1.06; animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  100% { translate: 0 -12px; scale: 1 1; }
+}
+@media (prefers-reduced-motion: reduce) { .hint-caret { animation: none; } }

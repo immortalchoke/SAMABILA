@@ -1,12 +1,12 @@
 // SAMABILA hero: flavor switcher, 3D pouch, bowl, and a physics playground with 3D ingredients
 // you can grab, throw, and break, using a work-glove cursor made from photos.
-import { World, Body } from "./physics.js?v=261205202642";
-import { createSpriteRenderer } from "./sprites2d.js?v=261205202642";
-import { createRing } from "./ring.js?v=261205202642";
-import { createSteam } from "./steam.js?v=261205202642";
-import { initValues } from "./values.js?v=261205202642";
-import { streak } from "./motionblur.js?v=261205202642";
-import { badgeHTML, wireBadges } from "./badges.js?v=261205202642";
+import { World, Body } from "./physics.js?v=261206100433";
+import { createSpriteRenderer } from "./sprites2d.js?v=261206100433";
+import { createRing } from "./ring.js?v=261206100433";
+import { createSteam } from "./steam.js?v=261206100433";
+import { initValues } from "./values.js?v=261206100433";
+import { streak } from "./motionblur.js?v=261206100433";
+import { badgeHTML, wireBadges } from "./badges.js?v=261206100433";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -352,6 +352,7 @@ hero.addEventListener("pointerdown", e => {
   if (b) {
     if (b.floating && b.flavor === current.id) makeWhole(b.ing, spawnX(), world.bounds.bottom + 140, true);   // a replacement floats up
     grabbed = b; b.grabbed = true; b.floating = false; b.leaving = false; b.alpha = 1;
+    hintDone();
     b.grabLocal = b.toLocal(x, y); b.target = [x, y];
     b.rollV = 0; b.w *= 0.2;                    // start the hold calm
     hero.setPointerCapture(e.pointerId);
@@ -595,6 +596,35 @@ function swallow(dt) {
   }
 }
 
+// ---------- first-time hint ----------
+// Until a visitor first grabs an ingredient, one floating ingredient at a time gets a bouncing caret
+// above it and a slow pulsing glow. Once they've grabbed one (now or on an earlier visit), never again.
+const HINT_KEY = "samabila-grabbed";
+let hintOn = (() => { try { return !localStorage.getItem(HINT_KEY); } catch { return true; } })();
+let hinted = null;
+const caretEl = Object.assign(document.createElement("img"), { className: "hint-caret hero-caret", src: "icons/kitchen/caret-down.svg", alt: "" });
+caretEl.setAttribute("aria-hidden", "true"); caretEl.hidden = true; hero.append(caretEl);
+function hintDone() {
+  if (!hintOn) return; hintOn = false;
+  if (hinted) hinted.hint = 0; hinted = null; caretEl.hidden = true;
+  try { localStorage.setItem(HINT_KEY, "1"); } catch {}
+}
+function hintFrame(t) {
+  if (!hintOn) return;
+  const W = hero.clientWidth, H = hero.clientHeight;
+  const ok = b => b && !b.dead && !b.grabbed && !b.exit && !b.sinking && b.floating && b.kind === "whole" && b.flavor === current.id
+    && b.x > W * 0.12 && b.x < W * 0.88 && b.y > H * 0.22 && b.y < H * 0.85;
+  if (!ok(hinted)) {
+    if (hinted) hinted.hint = 0;
+    hinted = world.bodies.filter(ok).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2))[0] || null;
+  }
+  caretEl.hidden = !hinted;
+  if (!hinted) return;
+  hinted.hint = 0.55 + 0.45 * Math.sin(t / 1000 * Math.PI * 1.1);      // a slow pulse, about one a second
+  const top = hinted.y - (Math.abs(Math.sin(hinted.a)) * hinted.hl + hinted.r);
+  caretEl.style.left = `${hinted.x - 22}px`; caretEl.style.top = `${top - 58}px`;
+}
+
 // ---------- loop ----------
 let last = 0, running = false, raf = 0;
 function frame(t) {
@@ -620,6 +650,7 @@ function frame(t) {
     // over the floor cap: the oldest pieces get swept along the floor into the hole behind the bowl
     if (b.sweep && !b.grabbed && !b.sinking) { b.vx = Math.max(b.vx, 650); if (b.y < floorY - 200) b.vy = Math.max(b.vy, 200); }
   }
+  hintFrame(t);
   render.draw(world.bodies, floorY);
   ring.update(dt);
   placeArrows();

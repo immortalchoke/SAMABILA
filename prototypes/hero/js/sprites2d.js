@@ -3,7 +3,7 @@
 // turning in 3D. Pieces (from break patterns), debris (seeds, slices, skins) are their own images.
 // Every image is drawn as cut, rotated with its body.
 
-import { blurFor } from "./motionblur.js?v=261205202642";
+import { blurFor } from "./motionblur.js?v=261206100433";
 
 function load(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 
@@ -157,9 +157,9 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
         ctx.shadowColor = "rgba(35, 31, 32, 0.2)";                      // soft key-light shadow, falling down-right
         ctx.shadowBlur = 10 * dpr; ctx.shadowOffsetX = 3 * dpr; ctx.shadowOffsetY = 6 * dpr;
       }
-      const hov = b.hov || 0;
+      const grow = b.hov || 0, hov = Math.max(grow, b.hint || 0);    // hint: the first-time pulse (glow only)
       if (hov > 0.01) {
-        ctx.scale(1 + 0.08 * hov, 1 + 0.08 * hov);                     // hover: a little bigger...
+        ctx.scale(1 + 0.08 * grow, 1 + 0.08 * grow);                   // hover: a little bigger...
         ctx.save();                                                       // ...with a soft light glow
         ctx.shadowColor = `rgba(255, 250, 235, ${hov})`;
         ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;

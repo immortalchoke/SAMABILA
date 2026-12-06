@@ -13,7 +13,7 @@
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../styles/tokens.css">
-<link rel="stylesheet" href="css/chrome.css?v=261205202642">
+<link rel="stylesheet" href="css/chrome.css?v=261206100433">
 <style>
   /* the page never scrolls sideways: things that hang off the edge on purpose (bowls, bags, the
      shop's 3D pouches mid-turn) get clipped. "clip" (not "hidden") keeps the sticky sections working. */
@@ -172,6 +172,8 @@
                 animation: pot-glow 1.8s cubic-bezier(.2, .8, .3, 1) infinite alternate; }
   /* the button itself, cut from the same photo, drawn over the glow so the light comes from behind it */
   .v-pot img.v-pot-btnimg { position: absolute; left: 75.667%; top: 8.014%; width: 17.333%; height: 6.172%; pointer-events: none; }
+  .v-pot img.v-pot-caret { left: 84.3%; top: 1%; width: 10%; height: auto; margin-left: -5%; }
+  .v-pot.tried .v-pot-caret { opacity: 0; transition: opacity .3s; animation-play-state: paused; }
   .v-pot.tried .v-pot-glow { animation: none; opacity: 0; transition: opacity .4s; }
   @keyframes pot-glow { from { opacity: .25; scale: .92; } to { opacity: 1; scale: 1.06; } }
   @media (prefers-reduced-motion: reduce) { .v-pot-glow { animation: none; opacity: .7; } }
@@ -596,6 +598,7 @@
       <img class="v-pot-pressed" src="values/pot-pressed.webp" alt="" draggable="false">
       <span class="v-pot-glow" aria-hidden="true"></span>
       <img class="v-pot-btnimg" src="values/pot-btn.webp" alt="" draggable="false">
+      <img class="hint-caret v-pot-caret" src="icons/kitchen/caret-down.svg" alt="" aria-hidden="true">
       <button class="v-pot-btn" type="button" aria-label="Hold to pour hot water"></button>
     </div>
     <!-- the kitchen (js/kitchen.js): the bowl and its water behind the stream; the bowl's front
@@ -780,13 +783,13 @@
   </div>
 </aside>
 
-<script type="module" src="js/hero.js?v=261205202642"></script>
-<script type="module" src="js/nav.js?v=261205202642"></script>
-<script type="module" src="js/intro.js?v=261205202642"></script>
-<script type="module" src="js/seams.js?v=261205202642"></script>
-<script type="module" src="js/faq.js?v=261205202642"></script>
+<script type="module" src="js/hero.js?v=261206100433"></script>
+<script type="module" src="js/nav.js?v=261206100433"></script>
+<script type="module" src="js/intro.js?v=261206100433"></script>
+<script type="module" src="js/seams.js?v=261206100433"></script>
+<script type="module" src="js/faq.js?v=261206100433"></script>
 <script type="module">
-  import { initShop } from "./js/shop.js?v=261205202642";
+  import { initShop } from "./js/shop.js?v=261206100433";
   initShop(document.getElementById("shop"));
 </script>
 </body>
