@@ -1,12 +1,12 @@
 // SAMABILA hero: flavor switcher, 3D pouch, bowl, and a physics playground with 3D ingredients
 // you can grab, throw, and break, using a work-glove cursor made from photos.
-import { World, Body } from "./physics.js?v=261206103508";
-import { createSpriteRenderer } from "./sprites2d.js?v=261206103508";
-import { createRing } from "./ring.js?v=261206103508";
-import { createSteam } from "./steam.js?v=261206103508";
-import { initValues } from "./values.js?v=261206103508";
-import { streak } from "./motionblur.js?v=261206103508";
-import { badgeHTML, wireBadges } from "./badges.js?v=261206103508";
+import { World, Body } from "./physics.js?v=261206104336";
+import { createSpriteRenderer } from "./sprites2d.js?v=261206104336";
+import { createRing } from "./ring.js?v=261206104336";
+import { createSteam } from "./steam.js?v=261206104336";
+import { initValues } from "./values.js?v=261206104336";
+import { streak } from "./motionblur.js?v=261206104336";
+import { badgeHTML, wireBadges } from "./badges.js?v=261206104336";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -55,7 +55,7 @@ if (document.readyState === "complete") setTimeout(loadLaterBowls, 200); else ad
 // ---------- physics ----------
 const canvas = document.getElementById("phys");
 let render = { draw() {} };
-createSpriteRenderer(canvas, "sprites/", document.getElementById("physBack"), SHEET_INGREDIENTS).then(r => {
+createSpriteRenderer(canvas, "sprites/", document.getElementById("physBack"), SHEET_INGREDIENTS, ["chili", ...Object.keys(FLAVORS[0].ingredients)]).then(r => {
   render = r;
   // ingredients spawned before the sprites loaded get their real collision shape now
   for (const b of world.bodies) if (b.kind === "whole" && b.ing !== "chili")

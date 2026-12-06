@@ -3,14 +3,14 @@
 // turning in 3D. Pieces (from break patterns), debris (seeds, slices, skins) are their own images.
 // Every image is drawn as cut, rotated with its body.
 
-import { blurFor } from "./motionblur.js?v=261206103508";
+import { blurFor } from "./motionblur.js?v=261206104336";
 
 function load(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 
 // Two layers: floating ingredients (and ones flying off after a flavor switch) draw on the back
 // canvas, between the pouches and the bowl. Everything else (held, dropped, broken) draws on the
 // front canvas, in front of the bowl.
-export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas = null, ingredients = []) {
+export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas = null, ingredients = [], first = ["chili"]) {
   let ctx;
   const meta = await (await fetch(`${base}chili.json`)).json();
   const names = [...meta.views.map(v => v.name), meta.split.a, meta.split.b, "chili-shred", ...meta.seeds.map(s => s.name)];
@@ -27,12 +27,22 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
   // each ingredient's pieces come packed in one sheet (tools/pack-sprites.py); cut them back out
   // as separate bitmaps, so the drawing code below doesn't change. Loose files are the fallback.
   const sheetOf = id => id === "chili" ? `${base}chili-atlas.webp` : `${base}ingredients/${id}/${id}-atlas.webp`;
-  await Promise.all(Object.entries(metas).map(async ([id, m]) => {
-    if (!m.atlas) return;
+  // Only the opening flavor's ingredients are waited for; the rest load right after, in the background.
+  // (Before, the hero waited for all nine sheets, about 1.8 MB, before showing anything.) Sizes come
+  // from the sheet layout, so shapes are right even for pieces whose picture hasn't arrived yet;
+  // a piece is simply not drawn until its picture is in.
+  const dims = {};
+  for (const m of Object.values(metas)) for (const [n, [, , w, h]] of Object.entries(m.atlas || {})) dims[n] = [w, h];
+  const loadSheet = async id => {
+    const m = metas[id];
+    if (!m.atlas) return Promise.all(Object.keys(src).filter(n => ingOf[n] === id && !img[n]).map(async n => { img[n] = await load(src[n]); }));
     const sheet = await load(sheetOf(id));
     await Promise.all(Object.entries(m.atlas).map(async ([n, [x, y, w, h]]) => { img[n] = await createImageBitmap(sheet, x, y, w, h); }));
-  }));
-  await Promise.all(Object.keys(src).filter(n => !img[n]).map(async n => { img[n] = await load(src[n]); }));
+  };
+  const firstIds = Object.keys(metas).filter(id => first.includes(id));
+  await Promise.all(firstIds.map(loadSheet));
+  const rest = Object.keys(metas).filter(id => !first.includes(id));
+  setTimeout(() => rest.reduce((p, id) => p.then(() => loadSheet(id)).catch(() => {}), Promise.resolve()), 0);   // one after another, so they don't crowd the page's other downloads
 
   let W = 1, H = 1, dpr = 1;
   // phones: fewer pixels and no soft drop shadows (a blurred shadow per ingredient, every frame, is the
@@ -51,9 +61,9 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
   // Pieces keep their size relative to the whole chili on the sheet; the lengthwise halves
   // were shot larger, so they're scaled to the whole length.
   function sizeOf(name, L) {
-    const im = img[name];
-    const k = name.startsWith("chili-split") ? L / im.height : L / metas[ingOf[name]].length;
-    return [im.width * k, im.height * k];
+    const [iw, ih] = img[name] ? [img[name].width, img[name].height] : dims[name];
+    const k = name.startsWith("chili-split") ? L / ih : L / metas[ingOf[name]].length;
+    return [iw * k, ih * k];
   }
 
   // Physics shape for an image: a capsule along the image's longest side.
