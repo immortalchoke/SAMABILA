@@ -17,7 +17,7 @@
 // misses glance off the bowl's rim, puffs dust where it lands and piles up on the floor;
 // nearby piles merge into bigger ones (capped). It all resets when the section leaves the screen.
 
-import { streak } from "./motionblur.js";
+import { streak } from "./motionblur.js?v=261205165327";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
