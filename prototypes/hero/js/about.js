@@ -31,7 +31,7 @@ const QUADS = [
 ];
 
 // ---- timeline, in beats ----
-const BEAT = 1.3, B0 = 4.0;                       // photo beats: start, length
+const BEAT = 1.3, B0 = 3.7;                       // photo beats: start, length
 const T = { morph: [0.12, 0.8], mark: [0.85, 1.15], pan: [1.2, 2.2], light: [2.2, 2.5], zoom: [2.55, 3.6],
             years: [B0 + 5 * BEAT, B0 + 5 * BEAT + 1.2] };
 T.drop = [T.years[1], T.years[1] + 1.0]; T.end = [T.drop[1], T.drop[1] + 0.5];
@@ -188,7 +188,7 @@ function draw() {
   ext.style.visibility = u > 3.62 ? "hidden" : "";
 
   // 4. the room
-  const inR = seg(u, [3.25, 3.6]), settle = ease(seg(u, [3.25, B0]));
+  const inR = seg(u, [3.25, 3.6]), settle = ease(seg(u, [3.25, 4.0]));
   room.style.opacity = inR; room.style.visibility = inR ? "" : "hidden";
   let [fx, fy, k] = camAt(u); k *= lerp(1.5, 1, settle);
   const c = cam(fx, fy, k);
