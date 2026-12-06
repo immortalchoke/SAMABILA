@@ -1,5 +1,5 @@
 // Recipe tools: scaling amounts to a new number of servings, and drawing a recipe as a shareable image.
-import { iconPaths, itemIcon } from "./icons.js?v=261206104336";
+import { iconPaths, itemIcon } from "./icons.js?v=261206105157";
 
 // ---------- scaling ----------
 // Amounts look like "1 Tbsp", "1¾ cups", "½", "2 cloves" or "" (to taste). The number is scaled and written

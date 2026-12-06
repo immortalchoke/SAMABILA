@@ -1,12 +1,12 @@
 // SAMABILA hero: flavor switcher, 3D pouch, bowl, and a physics playground with 3D ingredients
 // you can grab, throw, and break, using a work-glove cursor made from photos.
-import { World, Body } from "./physics.js?v=261206104336";
-import { createSpriteRenderer } from "./sprites2d.js?v=261206104336";
-import { createRing } from "./ring.js?v=261206104336";
-import { createSteam } from "./steam.js?v=261206104336";
-import { initValues } from "./values.js?v=261206104336";
-import { streak } from "./motionblur.js?v=261206104336";
-import { badgeHTML, wireBadges } from "./badges.js?v=261206104336";
+import { World, Body } from "./physics.js?v=261206105157";
+import { createSpriteRenderer } from "./sprites2d.js?v=261206105157";
+import { createRing } from "./ring.js?v=261206105157";
+import { createSteam } from "./steam.js?v=261206105157";
+import { initValues } from "./values.js?v=261206105157";
+import { streak } from "./motionblur.js?v=261206105157";
+import { badgeHTML, wireBadges } from "./badges.js?v=261206105157";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -58,8 +58,9 @@ let render = { draw() {} };
 createSpriteRenderer(canvas, "sprites/", document.getElementById("physBack"), SHEET_INGREDIENTS, ["chili", ...Object.keys(FLAVORS[0].ingredients)]).then(r => {
   render = r;
   // ingredients spawned before the sprites loaded get their real collision shape now
-  for (const b of world.bodies) if (b.kind === "whole" && b.ing !== "chili")
-    Object.assign(b, r.shapeOf(r.metas[b.ing].views[0].name, b.scale));
+  const reshape = ing => { for (const b of world.bodies) if (b.kind === "whole" && b.ing === ing) Object.assign(b, r.shapeOf(r.metas[ing].views[0].name, b.scale)); };
+  for (const ing of Object.keys(r.metas)) if (ing !== "chili") reshape(ing);
+  for (const [ing, p] of Object.entries(r.ready || {})) p.then(() => r.metas[ing] && reshape(ing));   // later flavors: real shapes once they arrive
 });
 const world = new World();
 // Objects rest on a line inside the floor band (set in CSS as --floor, the floor's share of the height).
@@ -77,7 +78,7 @@ let boardK = 1;                          // layout scale (1 on the desktop layou
 function makeWhole(ing, x, y, floating) {
   const L = SIZE[ing] * boardK;
   let hl = 0.33 * L, r = 0.15 * L, axisX = false;
-  if (ing !== "chili" && render.metas) ({ hl, r, axisX } = render.shapeOf(render.metas[ing].views[0].name, L));
+  if (ing !== "chili" && render.metas?.[ing]) ({ hl, r, axisX } = render.shapeOf(render.metas[ing].views[0].name, L));
   return world.add(new Body({ x, y, a: Math.random() * Math.PI * 2, hl, r, axisX, scale: L,
     kind: "whole", ing, floating, riseSpeed: 35 + Math.random() * 30, seed: Math.random(), roll: Math.random() * 6, rollV: floating ? 0.6 : 0,
     flavor: current.id, restitution: 0.3 }));

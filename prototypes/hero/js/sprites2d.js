@@ -3,7 +3,7 @@
 // turning in 3D. Pieces (from break patterns), debris (seeds, slices, skins) are their own images.
 // Every image is drawn as cut, rotated with its body.
 
-import { blurFor } from "./motionblur.js?v=261206104336";
+import { blurFor } from "./motionblur.js?v=261206105157";
 
 function load(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 
@@ -19,11 +19,17 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
   for (const n of names) { src[n] = `${base}${n}.webp`; ingOf[n] = "chili"; }
   // Other ingredients: one folder each, cut by tools/cut-ingredient-sheet.py
   const metas = { chili: meta };
-  await Promise.all(ingredients.map(async id => {
-    const m = metas[id] = await (await fetch(`${base}ingredients/${id}/${id}.json`)).json();
+  const loadMeta = async id => {
+    const m = await (await fetch(`${base}ingredients/${id}/${id}.json`)).json();
     const all = [...m.views, ...m.debris, ...m.breaks.flatMap(b => b.pieces)];
     for (const x of all) { src[x.name] = `${base}ingredients/${id}/${x.name}.webp`; ingOf[x.name] = id; }
-  }));
+    for (const [n, [, , w, h]] of Object.entries(m.atlas || {})) dims[n] = [w, h];
+    metas[id] = m;
+  };
+  const dims = {};
+  for (const [n, [, , w, h]] of Object.entries(meta.atlas || {})) dims[n] = [w, h];
+  // only the opening flavor's descriptions are waited for; the others follow in the background
+  await Promise.all(ingredients.filter(id => first.includes(id)).map(loadMeta));
   // each ingredient's pieces come packed in one sheet (tools/pack-sprites.py); cut them back out
   // as separate bitmaps, so the drawing code below doesn't change. Loose files are the fallback.
   const sheetOf = id => id === "chili" ? `${base}chili-atlas.webp` : `${base}ingredients/${id}/${id}-atlas.webp`;
@@ -31,18 +37,19 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
   // (Before, the hero waited for all nine sheets, about 1.8 MB, before showing anything.) Sizes come
   // from the sheet layout, so shapes are right even for pieces whose picture hasn't arrived yet;
   // a piece is simply not drawn until its picture is in.
-  const dims = {};
-  for (const m of Object.values(metas)) for (const [n, [, , w, h]] of Object.entries(m.atlas || {})) dims[n] = [w, h];
   const loadSheet = async id => {
     const m = metas[id];
     if (!m.atlas) return Promise.all(Object.keys(src).filter(n => ingOf[n] === id && !img[n]).map(async n => { img[n] = await load(src[n]); }));
-    const sheet = await load(sheetOf(id));
+    // decode the sheet once, then cut pieces from the decoded copy (cutting from the <img> decoded
+    // the whole sheet again for every piece: about a second on a phone)
+    const sheet = await createImageBitmap(await load(sheetOf(id)));
     await Promise.all(Object.entries(m.atlas).map(async ([n, [x, y, w, h]]) => { img[n] = await createImageBitmap(sheet, x, y, w, h); }));
   };
-  const firstIds = Object.keys(metas).filter(id => first.includes(id));
-  await Promise.all(firstIds.map(loadSheet));
-  const rest = Object.keys(metas).filter(id => !first.includes(id));
-  setTimeout(() => rest.reduce((p, id) => p.then(() => loadSheet(id)).catch(() => {}), Promise.resolve()), 0);   // one after another, so they don't crowd the page's other downloads
+  await Promise.all(Object.keys(metas).map(loadSheet));
+  const rest = ingredients.filter(id => !first.includes(id));
+  const ready = {};                                   // id -> promise, for flavors still loading
+  let chain = Promise.resolve();
+  for (const id of rest) ready[id] = chain = chain.then(() => loadMeta(id)).then(() => loadSheet(id)).catch(() => {});   // one after another, so they don't crowd the page's other downloads
 
   let W = 1, H = 1, dpr = 1;
   // phones: fewer pixels and no soft drop shadows (a blurred shadow per ingredient, every frame, is the
@@ -122,6 +129,7 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
     for (const b of order) {
       let name = b.img;
       if (b.kind === "whole") {
+        if (!metas[b.ing]) continue;                                    // its flavor's pictures are still on the way
         const views = metas[b.ing].views, turns = (((b.roll || 0) / (Math.PI / 2)) % 4 + 4) % 4;
         name = views[Math.round(turns) % views.length].name;
       }
@@ -181,5 +189,5 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
       ctx.restore();
     }
   }
-  return { draw, meta, metas, sizeOf, shapeOf };
+  return { draw, meta, metas, sizeOf, shapeOf, ready };
 }
