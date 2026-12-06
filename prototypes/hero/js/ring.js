@@ -80,7 +80,7 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
     geo.gap = geo.arcR * STEP;                                   // drag distance for one bag
     geo.ox = bagX - geo.arcR * Math.sin(ARC_A);                  // circle center, lower right
     geo.oy = bagY + geo.arcR * Math.cos(ARC_A);
-    for (const im of imgs) im.style.width = `${pw}px`;
+    for (const im of imgs) { im.style.width = `${pw}px`; im._h = 0; }
   }
   new ResizeObserver(measure).observe(hero); measure();
 
@@ -96,7 +96,7 @@ export function createRing({ hero, wrap, flavors, onLive, onSettle }) {
       const off = x < -m || x > geo.W + m || y < -m || y > geo.H + m;
       im.style.visibility = off ? "hidden" : "visible";
       if (off) { mb[k].v.reset(); return; }
-      im.style.transform = `translate(${x - geo.pw / 2}px, ${y - im.offsetHeight / 2}px) scale(${s})`;
+      im.style.transform = `translate(${x - geo.pw / 2}px, ${y - (im._h ||= im.offsetHeight) / 2}px) scale(${s})`;   // height read once, not every frame
       const mk = mb[k]; mk.v.push(x, y);
       const sp = Math.hypot(mk.v.vx, mk.v.vy), b = blurFor(sp);
       let streakF = "";

@@ -309,6 +309,9 @@ function showFlavor(f) {
 }
 
 function setFlavor(id, first = false) {
+  // phones: the pouches' and bowls' soft shadows repaint on every moving frame, so they're dropped
+  // while the ring turns and come back when it settles
+  if (!first && !fine) { hero.classList.add("switching"); clearTimeout(setFlavor.t); setFlavor.t = setTimeout(() => hero.classList.remove("switching"), 1200); }
   const f = FLAVORS.find(x => x.id === id); if (!f || (f === current && !first)) return;
   const prev = current; current = f;
   showFlavor(f);

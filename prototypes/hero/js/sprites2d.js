@@ -35,9 +35,12 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
   await Promise.all(Object.keys(src).filter(n => !img[n]).map(async n => { img[n] = await load(src[n]); }));
 
   let W = 1, H = 1, dpr = 1;
+  // phones: fewer pixels and no soft drop shadows (a blurred shadow per ingredient, every frame, is the
+  // slowest thing a phone can be asked to draw here)
+  const coarse = matchMedia("(pointer: coarse)").matches;
   const layers = [canvas, backCanvas].filter(Boolean).map(c => ({ c, ctx: c.getContext("2d") }));
   function resize() {
-    const r = canvas.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
+    const r = canvas.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2);
     W = r.width; H = r.height;
     for (const l of layers) { l.c.width = Math.round(W * dpr); l.c.height = Math.round(H * dpr); }
   }
@@ -125,7 +128,7 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
       };
       // motion blur: a fast body is drawn several times along its path into a scratch canvas,
       // averaged (each copy at 1/(k+1) over the ones before), then placed as one smeared image
-      const sp = Math.hypot(b._vx || 0, b._vy || 0), L = blurFor(sp) * 2.5;
+      const sp = Math.hypot(b._vx || 0, b._vy || 0), L = coarse ? 0 : blurFor(sp) * 2.5;   // no motion smear on phones
       if (L > 1.5) {
         const ux = b._vx / sp, uy = b._vy / sp, n = Math.min(9, Math.ceil(L / 3) + 2);
         const S = Math.ceil(Math.hypot(w, h) * 1.1 + L + 6), sc = scratchFor(S);
@@ -139,7 +142,7 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
         }
         ctx.save();
         ctx.globalAlpha = b.alpha ?? 1;
-        if (b.kind !== "seed" && b.kind !== "shred") {
+        if (!coarse && b.kind !== "seed" && b.kind !== "shred") {
           ctx.shadowColor = "rgba(35, 31, 32, 0.2)"; ctx.shadowBlur = 10 * dpr; ctx.shadowOffsetX = 3 * dpr; ctx.shadowOffsetY = 6 * dpr;
         }
         ctx.drawImage(sc.canvas, 0, 0, S * dpr, S * dpr, b.x - S / 2, b.y - S / 2, S, S);
@@ -150,7 +153,7 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
       ctx.globalAlpha = b.alpha ?? 1;
       ctx.translate(b.x, b.y);
       pose();
-      if (b.kind !== "seed" && b.kind !== "shred") {
+      if (!coarse && b.kind !== "seed" && b.kind !== "shred") {
         ctx.shadowColor = "rgba(35, 31, 32, 0.2)";                      // soft key-light shadow, falling down-right
         ctx.shadowBlur = 10 * dpr; ctx.shadowOffsetX = 3 * dpr; ctx.shadowOffsetY = 6 * dpr;
       }

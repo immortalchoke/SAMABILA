@@ -109,6 +109,7 @@
     .ring-arrow { opacity: .45; }
     .ring-arrow:hover, .ring-arrow:focus-visible { opacity: 1; scale: 1.1; }
   }
+  @media (pointer: coarse) { .hero.switching .bag-slot, .hero.switching .bowl img { filter: none; } }
   .ring-arrow:focus-visible, .hero:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .glove { position: fixed; z-index: 100; left: 0; top: 0; width: 88px; aspect-ratio: 260 / 353; pointer-events: none; display: none;
            transform-origin: 50% 42%; filter: drop-shadow(0 12px 14px rgba(35, 31, 32, .3)); }

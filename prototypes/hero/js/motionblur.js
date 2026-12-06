@@ -44,7 +44,11 @@ export function velocity(rate = 25) {
 
 // el: the moving element. fill: true when its content is absolutely positioned to fill it.
 // strength: scales the blur (the gloves use half, so the cursor stays readable).
+// Phones: off. An SVG blur can't use the graphics chip, so on a high-density phone screen every
+// moving frame repaints the whole picture (a flavor switch dropped to a few frames a second).
+const coarse = matchMedia("(pointer: coarse)").matches;
 export function streak(el, { fill = false, strength = 1 } = {}) {
+  if (coarse) return { update() {}, reset() {} };
   const f = makeFilter(), outer = document.createElement("div"), inner = document.createElement("div");
   const box = fill ? "position:absolute;inset:0;" : "position:relative;display:block;";
   outer.style.cssText = inner.style.cssText = box + "transform-origin:50% 50%;";
