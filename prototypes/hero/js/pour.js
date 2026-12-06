@@ -119,6 +119,7 @@ export function initPour(stage, opts = {}) {
   function start() {
     if (state === "pouring") return;
     state = "pouring"; tStart = now() + P.delay; run();
+    stage.dispatchEvent(new CustomEvent("pourstart"));   // wakes the bowl's loop (on touch nothing else does)
   }
   function stop() { if (state !== "pouring") return; state = "stopping"; tStop = Math.max(now(), tStart); }
   // the photo's button shows pressed in while held
@@ -130,6 +131,7 @@ export function initPour(stage, opts = {}) {
     e.preventDefault();
     btn.setPointerCapture?.(e.pointerId);
     setDown(true); start();
+    pot.classList.add("tried");                         // stops the button's glow for good
   });
   const release = () => { setDown(false); stop(); };
   btn.addEventListener("pointerup", release);

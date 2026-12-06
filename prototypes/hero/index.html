@@ -163,6 +163,14 @@
   .v-pot .v-pot-pressed { position: absolute; left: 73%; top: 6.32%; width: 22.75%; height: 9.51%; opacity: 0; pointer-events: none; }
   .v-pot.pressed .v-pot-pressed { opacity: 1; }
   .v-pot-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  /* the same soft light glow the hero's ingredients get on hover, pulsing on the button until it's pressed once */
+  .v-pot-glow { position: absolute; left: 76.3%; top: 8.2%; width: 16%; height: 5.6%; rotate: 14deg; border-radius: 50%; pointer-events: none;
+                background: radial-gradient(closest-side, rgba(255, 214, 140, .6), rgba(255, 214, 140, 0));   /* warmer than the hero's, so it shows on the light background */
+                box-shadow: 0 0 12px 4px rgba(255, 205, 120, .8), 0 0 34px 14px rgba(255, 214, 140, .5);
+                animation: pot-glow 1.8s cubic-bezier(.2, .8, .3, 1) infinite alternate; }
+  .v-pot.tried .v-pot-glow { animation: none; opacity: 0; transition: opacity .4s; }
+  @keyframes pot-glow { from { opacity: .25; scale: .92; } to { opacity: 1; scale: 1.06; } }
+  @media (prefers-reduced-motion: reduce) { .v-pot-glow { animation: none; opacity: .7; } }
   .v-shadow { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }   /* under the pot */
   .v-pour, .v-kitchen { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
   /* the values glove: follows the pointer over the scene; points at the pot's button, holds a spoon by the bowl */
@@ -575,6 +583,7 @@
     <div class="v-pot">
       <img src="values/pot.webp" alt="" draggable="false">
       <img class="v-pot-pressed" src="values/pot-pressed.webp" alt="" draggable="false">
+      <span class="v-pot-glow" aria-hidden="true"></span>
       <button class="v-pot-btn" type="button" aria-label="Hold to pour hot water"></button>
     </div>
     <!-- the kitchen (js/kitchen.js): the bowl and its water behind the stream; the bowl's front

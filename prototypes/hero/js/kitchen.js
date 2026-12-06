@@ -308,6 +308,7 @@ export async function initKitchen(stage, pour) {
   }).observe(stage);
   function reset() { level = dissolved = wet = soak = 0; bob.y = bob.v = 0; drips = []; bits = []; sunk = []; dust = []; piles = []; splats = []; ripples = []; clouds = []; steamPuffs = []; }
   new ResizeObserver(() => { measure(); run(); }).observe(stage);
+  stage.addEventListener("pourstart", run);           // the water starts: keep the bowl updating while it fills
   measure();
 
   function frame(now) {
@@ -393,7 +394,7 @@ export async function initKitchen(stage, pour) {
     drawBack(dt);
     drawFront(dt, now);
 
-    const busy = enterT !== enterTo || ptr.inside || drips.length || Math.abs(bob.v) > 0.5 || bits.length || dust.length || ripples.length || clouds.length || splats.length || level > 0.02 || land;
+    const busy = enterT !== enterTo || ptr.inside || drips.length || Math.abs(bob.v) > 0.5 || bits.length || dust.length || ripples.length || clouds.length || splats.length || level > 0.02 || land || pour?.pouring;   // pouring: stay awake while the stream falls toward the bowl
     if (busy && visible) raf = requestAnimationFrame(frame);
   }
 
