@@ -8,7 +8,7 @@
 //   4. Five photos hang in the room; each lifts out of its frame, grows beside its words, then goes back.
 //   5. The years count up to 2026 while the room changes around the photos.
 //   6. A bag of SAMABILA drops onto the table. Shop and recipe links.
-import { makeFilter } from "./motionblur.js?v=261206131535";
+import { makeFilter } from "./motionblur.js?v=261206132128";
 
 const $ = id => document.getElementById(id);
 const run = $("abRun"), ext = $("abExt"), lit = ext.querySelector(".ab-lit"), nameBox = $("abName"), letters = $("abLetters");
@@ -246,13 +246,13 @@ function draw() {
 
 let queued = false;
 // ---- the player: the story plays itself, resting at each stop, then moving on with a smooth transition.
-// A deliberate swipe, a good push of the wheel or an arrow key jumps to the next or previous stop
-// (small nudges are ignored). Once it reaches the end, the page scrolls normally to the footer;
-// scrolling back up from the very top steps back into the story.
+// Scrolling or swiping takes over completely: the story follows the finger or wheel directly. When the
+// visitor lets go between stops, it carries on by itself to the next stop in the direction they were
+// going, then keeps playing. Arrow keys jump stop to stop. After the end the page scrolls to the footer;
+// scrolling back up from the very top goes back into the story.
 const STOPS = [
   { u: 0.06, hold: 1400 },                       // "SAMHWA VILLA"
   { u: 1.25, hold: 2600 },                       // the wordmark and the line about the name
-  { u: 2.5, hold: 900 },                         // the window lights up
   ...[0, 1, 2, 3, 4].map(i => ({ u: B0 + i * BEAT + BEAT * 0.48, hold: 3800 })),   // each photo, big, with its words
   { u: T.years[0] + 1.2 * 0.8, hold: 1600 },     // 2026
   { u: TOTAL, hold: Infinity },                  // the bag on the table, shop links
@@ -260,11 +260,11 @@ const STOPS = [
 let cur = 0, at = -1, tween = null, waitT = 0, locked = true;
 const lock = on => { locked = on; document.documentElement.style.overflow = on ? "hidden" : ""; };
 function goTo(i) {
-  i = clamp(i, 0, STOPS.length - 1); if (i === at && !tween) return;
+  i = clamp(i, 0, STOPS.length - 1);
   clearTimeout(waitT);
   const from = cur, to = STOPS[i].u, dist = Math.abs(to - from);
   at = i; lock(true); if (scrollY) scrollTo(0, 0);
-  tween = { from, to, t0: performance.now(), dur: still ? 0 : clamp(dist * 2400, 1600, 6000) };   // unhurried: about 2.4 s per step of the story
+  tween = { from, to, t0: performance.now(), dur: still ? 0 : clamp(dist * 1800, 900, 4800) };
   requestAnimationFrame(play);
 }
 function play(now) {
@@ -276,26 +276,49 @@ function play(now) {
   if (at === STOPS.length - 1) { lock(false); return; }        // the end: let the page scroll on to the footer
   waitT = setTimeout(() => goTo(at + 1), STOPS[at].hold);
 }
-let acc = 0, accT = 0, coolUntil = 0;
-const step = dir => { if (performance.now() < coolUntil) return; coolUntil = performance.now() + 650; goTo(at + dir); };
+// manual control
+const PX = () => vh * 1.1;                        // finger or wheel distance for one step of the story
+let dir = 1, relT = 0;
+function hold() { clearTimeout(waitT); clearTimeout(relT); tween = null; lock(true); }
+function scrub(du) {
+  hold();
+  if (du) dir = Math.sign(du);
+  cur = clamp(cur + du, 0, TOTAL); draw();
+}
+function release() {                              // let go: settle on the next stop in the direction of travel
+  const eps = 0.02;
+  let i = dir > 0 ? STOPS.findIndex(st => st.u >= cur - eps) : STOPS.map(st => st.u <= cur + eps).lastIndexOf(true);
+  if (i < 0) i = dir > 0 ? STOPS.length - 1 : 0;
+  goTo(i);
+}
 addEventListener("wheel", e => {
-  if (!locked) { if (e.deltaY < 0 && scrollY <= 0) { e.preventDefault(); goTo(at - 1); } return; }
+  if (!locked) { if (e.deltaY < 0 && scrollY <= 0) { e.preventDefault(); scrub(e.deltaY / PX()); relT = setTimeout(release, 220); } return; }
   e.preventDefault();
-  const now = performance.now(); if (now - accT > 300) acc = 0; accT = now;
-  acc += e.deltaY; if (Math.abs(acc) > 160) { step(Math.sign(acc)); acc = 0; }   // a real push, not a nudge
+  scrub(e.deltaY / PX());
+  if (cur >= TOTAL && e.deltaY > 0) { lock(false); return; }   // scrolled past the end: on to the footer
+  relT = setTimeout(release, 220);
 }, { passive: false });
-let ty = null;
-addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, { passive: true });
-addEventListener("touchmove", e => { if (locked) e.preventDefault(); }, { passive: false });
-addEventListener("touchend", e => {
-  if (ty === null) return; const dy = ty - e.changedTouches[0].clientY; ty = null;
-  if (!locked) { if (dy < -60 && scrollY <= 0) goTo(at - 1); return; }
-  if (Math.abs(dy) > 70) step(Math.sign(dy));
+let ty = null, tu = 0;
+addEventListener("touchstart", e => { ty = e.touches[0].clientY; tu = cur; }, { passive: true });
+addEventListener("touchmove", e => {
+  if (ty === null) return;
+  const dy = ty - e.touches[0].clientY;
+  if (!locked) { if (dy < 0 && scrollY <= 0) { e.preventDefault(); scrub((tu - dy / PX()) - cur); } return; }
+  e.preventDefault();
+  scrub((tu + dy / PX()) - cur);
+}, { passive: false });
+addEventListener("touchend", () => {
+  if (ty === null) return; ty = null;
+  if (!locked) return;
+  if (cur >= TOTAL && dir > 0) { lock(false); return; }
+  release();
 });
 addEventListener("keydown", e => {
   if (!locked && !(e.key === "ArrowUp" && scrollY <= 0)) return;
   const k = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowRight: 1, ArrowUp: -1, PageUp: -1, ArrowLeft: -1 }[e.key];
-  if (k) { e.preventDefault(); step(k); }
+  if (!k) return; e.preventDefault();
+  const i = k > 0 ? STOPS.findIndex(st => st.u > cur + 0.02) : STOPS.map(st => st.u < cur - 0.02).lastIndexOf(true);
+  goTo(i < 0 ? (k > 0 ? STOPS.length - 1 : 0) : i);
 });
 addEventListener("scroll", () => { if (locked && scrollY) scrollTo(0, 0); }, { passive: true });
 addEventListener("resize", layout);
