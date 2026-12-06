@@ -1,12 +1,12 @@
 // SAMABILA hero: flavor switcher, 3D pouch, bowl, and a physics playground with 3D ingredients
 // you can grab, throw, and break, using a work-glove cursor made from photos.
-import { World, Body } from "./physics.js?v=261206105157";
-import { createSpriteRenderer } from "./sprites2d.js?v=261206105157";
-import { createRing } from "./ring.js?v=261206105157";
-import { createSteam } from "./steam.js?v=261206105157";
-import { initValues } from "./values.js?v=261206105157";
-import { streak } from "./motionblur.js?v=261206105157";
-import { badgeHTML, wireBadges } from "./badges.js?v=261206105157";
+import { World, Body } from "./physics.js?v=261206123811";
+import { createSpriteRenderer } from "./sprites2d.js?v=261206123811";
+import { createRing } from "./ring.js?v=261206123811";
+import { createSteam } from "./steam.js?v=261206123811";
+import { initValues } from "./values.js?v=261206123811";
+import { streak } from "./motionblur.js?v=261206123811";
+import { badgeHTML, wireBadges } from "./badges.js?v=261206123811";
 
 // Each flavor floats its own ingredients (counts per kind), and every flavor gets a block of
 // dried ramen. Bowl photos are cut by tools/cut-bowl-photo.py; rim = where each bowl is widest,
@@ -57,6 +57,11 @@ const canvas = document.getElementById("phys");
 let render = { draw() {} };
 createSpriteRenderer(canvas, "sprites/", document.getElementById("physBack"), SHEET_INGREDIENTS, ["chili", ...Object.keys(FLAVORS[0].ingredients)]).then(r => {
   render = r;
+  // only if the visitor got here before the pictures did: the ingredients fade in instead of popping in
+  const hr = hero.getBoundingClientRect();
+  if (hr.top < innerHeight && hr.bottom > 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+    for (const c of [canvas, document.getElementById("physBack")]) c?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: "cubic-bezier(.2, .8, .3, 1)" });
+  dispatchEvent(new Event("hero:ready"));
   // ingredients spawned before the sprites loaded get their real collision shape now
   const reshape = ing => { for (const b of world.bodies) if (b.kind === "whole" && b.ing === ing) Object.assign(b, r.shapeOf(r.metas[ing].views[0].name, b.scale)); };
   for (const ing of Object.keys(r.metas)) if (ing !== "chili") reshape(ing);

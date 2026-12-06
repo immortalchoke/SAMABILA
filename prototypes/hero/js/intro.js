@@ -51,7 +51,7 @@ function frame() {
 }
 
 // the dragon starts as a still of the animation's first frame (small, so it shows right away); the
-// animation itself (about 1 MB) loads once the page has, then takes over on the same frame
+// animation starts downloading at once and takes over the moment it has arrived
 function animateDragon() {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches, img = link?.querySelector(".tn-smile");
   if (still || !img || navigator.connection?.saveData) return;
@@ -60,8 +60,12 @@ function animateDragon() {
   anim.onload = () => { img.src = anim.src; };
   anim.src = small ? "nav/dragon-love-sm.webp" : "nav/dragon-love.webp";
 }
-if (document.readyState === "complete") setTimeout(animateDragon, 300);
-else addEventListener("load", () => setTimeout(animateDragon, 300), { once: true });
+animateDragon();
+
+// the scroll arrow waits until the hero below is ready (about a second on a phone), so nobody scrolls
+// into an empty hero; it shows anyway after 4 s in case something is slow
+const showCue = () => document.documentElement.classList.add("hero-ready");
+addEventListener("hero:ready", showCue, { once: true }); setTimeout(showCue, 4000);
 
 window.introFrame = frame;
 if (intro && link && mark) {

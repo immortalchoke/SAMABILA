@@ -7,8 +7,8 @@
 //
 // Keyboard: Enter, Space or the arrow keys open it; arrows, Home and End move; typing a letter jumps
 // to the next option starting with it; Enter or Space picks; Escape or Tab closes.
-import { icon } from "./icons.js?v=261206105157";
-import { makeFilter } from "./motionblur.js?v=261206105157";
+import { icon } from "./icons.js?v=261206123811";
+import { makeFilter } from "./motionblur.js?v=261206123811";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const EASE_OUT = "cubic-bezier(.2, .8, .3, 1)";
