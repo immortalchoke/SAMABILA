@@ -12,7 +12,7 @@ Module scripts don't run from `file://`, so open prototypes through a local serv
 
 - `prototypes/value-props/`: scroll section. A statement fills with color word by word as you scroll, and the matching icon rolls into place on the right.
 
-Gooper font files are not committed (see `.gitignore`) until the license confirms web embedding.
+Gooper font files ship with the site (the owner confirmed the license covers web use).
 
 
 - `prototypes/hero/`: hero playground. Flavor-colored studio backdrop; the selected pouch floats at the upper left of a bowl (placeholder drawing until real photos); the other flavors sit blurred on a big circle around it. Drag the background, use the edge arrows or the arrow keys to turn it (`js/ring.js`). Korean has chilis cut from a generated character sheet (`sprites/`, drawn by `js/sprites2d.js`): four views swap as they tumble, and a hard hit breaks one, spraying seeds and a skin shred. The cursor is a work glove from a generated sheet that pinches what it holds. Physics is a small 2D engine (`js/physics.js`). Still to come: Chicken and Lite ingredients (vegan: ginger, green onion), the black market bag rack.
