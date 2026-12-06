@@ -17,7 +17,7 @@
 // misses glance off the bowl's rim, puffs dust where it lands and piles up on the floor;
 // nearby piles merge into bigger ones (capped). It all resets when the section leaves the screen.
 
-import { streak } from "./motionblur.js?v=261205165522";
+import { streak } from "./motionblur.js?v=261205170258";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -283,7 +283,14 @@ export async function initKitchen(stage, pour) {
     if (!active()) return;
     [ptr.x, ptr.y] = local(e);
     if (e.pointerType !== "mouse") {
-      // touch: a tap by the bowl tips a spoonful at that spot (the pot's button handles itself)
+      // touch on the pot's button: the glove comes in and presses it for as long as it's held
+      // (the pour itself is started by js/pour.js)
+      if (e.target.closest(".v-pot-btn")) {
+        ptr.x = g.btn.x; ptr.y = g.btn.y; ptr.inside = true; gloveEl.classList.add("on");
+        mode = "point"; pressing = true; spoonT = -1; touchUntil = Infinity; run();
+        return;
+      }
+      // touch: a tap by the bowl tips a spoonful at that spot
       if (nearBowl() && !e.target.closest(".v-pot-btn")) {
         ptr.inside = true; gloveEl.classList.add("on"); mode = "spoon"; refilled = true; spoonT = 0; touchUntil = performance.now() + 1400; run();
       }
@@ -295,7 +302,8 @@ export async function initKitchen(stage, pour) {
     else if (mode === "spoon" && spoonT < 0 && refilled) { refilled = false; spoonT = 0; }
     run();
   });
-  addEventListener("pointerup", () => { if (pressing) { pressing = false; pour?.release(); } });
+  const lift = () => { if (pressing) { pressing = false; pour?.release(); if (!ptr.fine) touchUntil = performance.now() + 500; run(); } };
+  addEventListener("pointerup", lift); addEventListener("pointercancel", lift);
   let touchUntil = 0;
 
   // ---------- loop ----------

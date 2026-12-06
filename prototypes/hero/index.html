@@ -13,7 +13,7 @@
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../styles/tokens.css">
-<link rel="stylesheet" href="css/chrome.css?v=261205165522">
+<link rel="stylesheet" href="css/chrome.css?v=261205170258">
 <style>
   /* the page never scrolls sideways: things that hang off the edge on purpose (bowls, bags, the
      shop's 3D pouches mid-turn) get clipped. "clip" (not "hidden") keeps the sticky sections working. */
@@ -170,6 +170,8 @@
                 background: radial-gradient(closest-side, rgba(255, 196, 96, .62) 0%, rgba(255, 205, 120, .5) 55%, rgba(255, 214, 140, 0) 100%);
                 filter: blur(7px);
                 animation: pot-glow 1.8s cubic-bezier(.2, .8, .3, 1) infinite alternate; }
+  /* the button itself, cut from the same photo, drawn over the glow so the light comes from behind it */
+  .v-pot img.v-pot-btnimg { position: absolute; left: 75.667%; top: 8.014%; width: 17.333%; height: 6.172%; pointer-events: none; }
   .v-pot.tried .v-pot-glow { animation: none; opacity: 0; transition: opacity .4s; }
   @keyframes pot-glow { from { opacity: .25; scale: .92; } to { opacity: 1; scale: 1.06; } }
   @media (prefers-reduced-motion: reduce) { .v-pot-glow { animation: none; opacity: .7; } }
@@ -241,7 +243,7 @@
   @media (max-width: 1000px) { .s-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .s-grid { grid-template-columns: minmax(0, 1fr); row-gap: 96px; } }
   /* every item in a row is as tall as the row, so the quantity and Add line up along the bottom */
-  .s-item { display: flex; flex-direction: column; transform-origin: 50% 100%; will-change: transform; }
+  .s-item { display: flex; flex-direction: column; transform-origin: 50% 100%; }
   .s-art { position: relative; aspect-ratio: 1; display: grid; place-items: center; }
   .s-art::before { content: ""; position: absolute; left: 26%; right: 26%; bottom: 7%; height: 8%;
                    background: radial-gradient(closest-side, rgba(35, 31, 32, .28), transparent);
@@ -593,6 +595,7 @@
       <img src="values/pot.webp" alt="" draggable="false">
       <img class="v-pot-pressed" src="values/pot-pressed.webp" alt="" draggable="false">
       <span class="v-pot-glow" aria-hidden="true"></span>
+      <img class="v-pot-btnimg" src="values/pot-btn.webp" alt="" draggable="false">
       <button class="v-pot-btn" type="button" aria-label="Hold to pour hot water"></button>
     </div>
     <!-- the kitchen (js/kitchen.js): the bowl and its water behind the stream; the bowl's front
@@ -777,13 +780,13 @@
   </div>
 </aside>
 
-<script type="module" src="js/hero.js?v=261205165522"></script>
-<script type="module" src="js/nav.js?v=261205165522"></script>
-<script type="module" src="js/intro.js?v=261205165522"></script>
-<script type="module" src="js/seams.js?v=261205165522"></script>
-<script type="module" src="js/faq.js?v=261205165522"></script>
+<script type="module" src="js/hero.js?v=261205170258"></script>
+<script type="module" src="js/nav.js?v=261205170258"></script>
+<script type="module" src="js/intro.js?v=261205170258"></script>
+<script type="module" src="js/seams.js?v=261205170258"></script>
+<script type="module" src="js/faq.js?v=261205170258"></script>
 <script type="module">
-  import { initShop } from "./js/shop.js";
+  import { initShop } from "./js/shop.js?v=261205170258";
   initShop(document.getElementById("shop"));
 </script>
 </body>

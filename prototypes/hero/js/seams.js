@@ -6,7 +6,7 @@
 //    shop, fades out as the shop scrolls up, so the scene meets the shop's flat white (the same white).
 //  - Magnet: when you stop scrolling with the hero most of the way in view (its top within 35% of a
 //    screen of the top), the page glides the rest of the way so the hero sits squarely in view.
-import { glideTo, isGliding } from "./nav.js?v=261205165522";
+import { glideTo, isGliding } from "./nav.js?v=261205170258";
 
 const hero = document.getElementById("hero"), intro = document.getElementById("intro");
 const stage = document.querySelector(".v-stage"), shop = document.getElementById("shop");
@@ -26,11 +26,12 @@ frame();
 
 // ---------- magnet ----------
 let idle = 0, byUser = false;
+const coarse = matchMedia("(pointer: coarse)").matches;
 ["wheel", "touchmove", "keydown"].forEach(ev => addEventListener(ev, () => { byUser = true; }, { passive: true }));
 addEventListener("scroll", () => {
   clearTimeout(idle);
   idle = setTimeout(() => {
-    if (!byUser || isGliding() || !hero) return;
+    if (!byUser || isGliding() || !hero || coarse) return;   // phones: no magnet (a scripted scroll fights the flick and ate the first taps)
     byUser = false;
     const busy = document.documentElement.classList.contains("pd-open") || document.getElementById("tnPanel")?.classList.contains("open");
     const top = hero.getBoundingClientRect().top;
