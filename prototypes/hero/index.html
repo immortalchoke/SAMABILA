@@ -13,7 +13,7 @@
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../styles/tokens.css">
-<link rel="stylesheet" href="css/chrome.css?v=261205165327">
+<link rel="stylesheet" href="css/chrome.css?v=261205165522">
 <style>
   /* the page never scrolls sideways: things that hang off the edge on purpose (bowls, bags, the
      shop's 3D pouches mid-turn) get clipped. "clip" (not "hidden") keeps the sticky sections working. */
@@ -164,14 +164,12 @@
   .v-pot .v-pot-pressed { z-index: 1; position: absolute; left: 73%; top: 6.32%; width: 22.75%; height: 9.51%; opacity: 0; pointer-events: none; }
   .v-pot.pressed .v-pot-pressed { opacity: 1; }
   .v-pot-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-  /* the same soft light the hero's ingredients get on hover, coming from behind the button: a blurred glow under
-     a copy of the pot photo that shows only the button. It pulses until the button is pressed once. */
-  .v-pot-glow { position: absolute; left: 70%; top: 3%; width: 29%; height: 16%; rotate: 14deg; border-radius: 50%; pointer-events: none;
-                background: radial-gradient(closest-side, rgba(255, 205, 120, .95), rgba(255, 214, 140, 0)); filter: blur(6px);
+  /* the same soft light the hero's ingredients get on hover: a filled warm glow shaped like the button
+     (same oval and tilt), feathered past its edge. It pulses until the button is pressed once. */
+  .v-pot-glow { position: absolute; left: 74.3%; top: 7%; width: 20%; height: 8%; rotate: 14deg; border-radius: 50%; pointer-events: none;
+                background: radial-gradient(closest-side, rgba(255, 196, 96, .62) 0%, rgba(255, 205, 120, .5) 55%, rgba(255, 214, 140, 0) 100%);
+                filter: blur(7px);
                 animation: pot-glow 1.8s cubic-bezier(.2, .8, .3, 1) infinite alternate; }
-  .v-pot img.v-pot-top { position: absolute; inset: 0; pointer-events: none;
-                         -webkit-mask-image: radial-gradient(8.6% 3.9% at 84.3% 11%, #000 82%, transparent 100%);
-                                 mask-image: radial-gradient(8.6% 3.9% at 84.3% 11%, #000 82%, transparent 100%); }
   .v-pot.tried .v-pot-glow { animation: none; opacity: 0; transition: opacity .4s; }
   @keyframes pot-glow { from { opacity: .25; scale: .92; } to { opacity: 1; scale: 1.06; } }
   @media (prefers-reduced-motion: reduce) { .v-pot-glow { animation: none; opacity: .7; } }
@@ -595,7 +593,6 @@
       <img src="values/pot.webp" alt="" draggable="false">
       <img class="v-pot-pressed" src="values/pot-pressed.webp" alt="" draggable="false">
       <span class="v-pot-glow" aria-hidden="true"></span>
-      <img class="v-pot-top" src="values/pot.webp" alt="" draggable="false">
       <button class="v-pot-btn" type="button" aria-label="Hold to pour hot water"></button>
     </div>
     <!-- the kitchen (js/kitchen.js): the bowl and its water behind the stream; the bowl's front
@@ -780,11 +777,11 @@
   </div>
 </aside>
 
-<script type="module" src="js/hero.js?v=261205165327"></script>
-<script type="module" src="js/nav.js?v=261205165327"></script>
-<script type="module" src="js/intro.js?v=261205165327"></script>
-<script type="module" src="js/seams.js?v=261205165327"></script>
-<script type="module" src="js/faq.js?v=261205165327"></script>
+<script type="module" src="js/hero.js?v=261205165522"></script>
+<script type="module" src="js/nav.js?v=261205165522"></script>
+<script type="module" src="js/intro.js?v=261205165522"></script>
+<script type="module" src="js/seams.js?v=261205165522"></script>
+<script type="module" src="js/faq.js?v=261205165522"></script>
 <script type="module">
   import { initShop } from "./js/shop.js";
   initShop(document.getElementById("shop"));

@@ -8,7 +8,7 @@
 //   4. Five photos hang in the room; each lifts out of its frame, grows beside its words, then goes back.
 //   5. The years count up to 2026 while the room changes around the photos.
 //   6. A bag of SAMABILA drops onto the table. Shop and recipe links.
-import { makeFilter } from "./motionblur.js?v=261205165327";
+import { makeFilter } from "./motionblur.js?v=261205165522";
 
 const $ = id => document.getElementById(id);
 const run = $("abRun"), ext = $("abExt"), lit = ext.querySelector(".ab-lit"), nameBox = $("abName"), letters = $("abLetters");
