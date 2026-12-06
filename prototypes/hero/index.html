@@ -17,9 +17,9 @@
 <link rel="preload" as="image" href="sprites/ingredients/ramen/ramen-atlas.webp" fetchpriority="high">
 <link rel="preload" as="fetch" href="sprites/chili.json" crossorigin>
 <link rel="preload" as="fetch" href="sprites/ingredients/ramen/ramen.json" crossorigin>
-<link rel="modulepreload" href="js/badges.js?v=261206124737"><link rel="modulepreload" href="js/faq.js?v=261206124737"><link rel="modulepreload" href="js/hero.js?v=261206124737"><link rel="modulepreload" href="js/intro.js?v=261206124737"><link rel="modulepreload" href="js/kitchen.js?v=261206124737"><link rel="modulepreload" href="js/motionblur.js?v=261206124737"><link rel="modulepreload" href="js/nav.js?v=261206124737"><link rel="modulepreload" href="js/physics.js?v=261206124737"><link rel="modulepreload" href="js/pouch3d.js?v=261206124737"><link rel="modulepreload" href="js/pour.js?v=261206124737"><link rel="modulepreload" href="js/product-details.js?v=261206124737"><link rel="modulepreload" href="js/recipes-data.js?v=261206124737"><link rel="modulepreload" href="js/reviews.js?v=261206124737"><link rel="modulepreload" href="js/ring.js?v=261206124737"><link rel="modulepreload" href="js/seams.js?v=261206124737"><link rel="modulepreload" href="js/shop.js?v=261206124737"><link rel="modulepreload" href="js/sprites2d.js?v=261206124737"><link rel="modulepreload" href="js/steam.js?v=261206124737"><link rel="modulepreload" href="js/values.js?v=261206124737">
+<link rel="modulepreload" href="js/badges.js?v=261206130330"><link rel="modulepreload" href="js/faq.js?v=261206130330"><link rel="modulepreload" href="js/hero.js?v=261206130330"><link rel="modulepreload" href="js/intro.js?v=261206130330"><link rel="modulepreload" href="js/kitchen.js?v=261206130330"><link rel="modulepreload" href="js/motionblur.js?v=261206130330"><link rel="modulepreload" href="js/nav.js?v=261206130330"><link rel="modulepreload" href="js/physics.js?v=261206130330"><link rel="modulepreload" href="js/pouch3d.js?v=261206130330"><link rel="modulepreload" href="js/pour.js?v=261206130330"><link rel="modulepreload" href="js/product-details.js?v=261206130330"><link rel="modulepreload" href="js/recipes-data.js?v=261206130330"><link rel="modulepreload" href="js/reviews.js?v=261206130330"><link rel="modulepreload" href="js/ring.js?v=261206130330"><link rel="modulepreload" href="js/seams.js?v=261206130330"><link rel="modulepreload" href="js/shop.js?v=261206130330"><link rel="modulepreload" href="js/sprites2d.js?v=261206130330"><link rel="modulepreload" href="js/steam.js?v=261206130330"><link rel="modulepreload" href="js/values.js?v=261206130330">
 <link rel="stylesheet" href="../../styles/tokens.css">
-<link rel="stylesheet" href="css/chrome.css?v=261206124737">
+<link rel="stylesheet" href="css/chrome.css?v=261206130330">
 <style>
   /* the page never scrolls sideways: things that hang off the edge on purpose (bowls, bags, the
      shop's 3D pouches mid-turn) get clipped. "clip" (not "hidden") keeps the sticky sections working. */
@@ -300,7 +300,7 @@
 
   /* ---------- product detail sheet (js/shop.js): opens from a product's title, its pouch or #product-<id> ---------- */
   html.pd-open { overflow: hidden; }
-  .pd { position: fixed; inset: 0; z-index: 45; overflow-y: auto; overscroll-behavior: contain; background: var(--white); color: var(--ink);
+  .pd { position: fixed; inset: 0; z-index: 45; overflow-y: auto; overflow-x: hidden;   /* nothing inside may slide it sideways */ overscroll-behavior: contain; background: var(--white); color: var(--ink);
         opacity: 0; translate: 0 32px; visibility: hidden; transition: opacity .3s ease, translate .45s cubic-bezier(.2, .9, .3, 1), visibility 0s .45s; }
   .pd.open { opacity: 1; translate: 0 0; visibility: visible; transition: opacity .3s ease, translate .45s cubic-bezier(.2, .9, .3, 1); }
   /* a white band under the nav so the sheet's text scrolls away beneath it cleanly */
@@ -340,6 +340,7 @@
   @media (max-width: 800px) {
     .pd-main { grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .pd-art { position: relative; top: 0; height: auto; margin-top: 36px; }
+    .pd-art { overflow-x: clip; }   /* the few pixels of bag past the screen edge are trimmed, not scrollable */
     .pd-stage { width: min(78vw, 420px); }
     .pd-info { padding-top: 0; }
     .pd-back { position: absolute; top: calc(var(--nav-top) + var(--dragon) + 4px); left: clamp(20px, 5vw, 64px); margin: 0; }
@@ -791,13 +792,13 @@
   </div>
 </aside>
 
-<script type="module" src="js/hero.js?v=261206124737"></script>
-<script type="module" src="js/nav.js?v=261206124737"></script>
-<script type="module" src="js/intro.js?v=261206124737"></script>
-<script type="module" src="js/seams.js?v=261206124737"></script>
-<script type="module" src="js/faq.js?v=261206124737"></script>
+<script type="module" src="js/hero.js?v=261206130330"></script>
+<script type="module" src="js/nav.js?v=261206130330"></script>
+<script type="module" src="js/intro.js?v=261206130330"></script>
+<script type="module" src="js/seams.js?v=261206130330"></script>
+<script type="module" src="js/faq.js?v=261206130330"></script>
 <script type="module">
-  import { initShop } from "./js/shop.js?v=261206124737";
+  import { initShop } from "./js/shop.js?v=261206130330";
   initShop(document.getElementById("shop"));
 </script>
 </body>

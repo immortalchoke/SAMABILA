@@ -35,7 +35,7 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
 .tn-menu { display: none; }
 .tn a:focus-visible, .tn button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
 /* the phone menu (under the bar, so the bar inverts to white over it) */
-.tn-panel { position: fixed; inset: 0; z-index: 40; background: var(--ink); color: var(--white); display: flex; flex-direction: column; justify-content: center; gap: 6px;
+.tn-panel { position: fixed; inset: 0; z-index: 46;   /* above the product sheet (45), below the bar (50) */ background: var(--ink); color: var(--white); display: flex; flex-direction: column; justify-content: center; gap: 6px;
             padding: 96px clamp(20px, 6vw, 48px) 48px; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
 .tn-panel.open { visibility: visible; opacity: 1; }
 .tn-panel a { color: inherit; text-decoration: none; font-weight: 600; font-size: clamp(32px, 9vw, 48px); line-height: 1.15; }

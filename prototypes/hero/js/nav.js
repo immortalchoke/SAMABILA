@@ -103,6 +103,8 @@ function setMenu(open) {
 }
 btn.addEventListener("click", () => setMenu(!panel.classList.contains("open")));
 panel.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
+// a nav link (bar or menu) also closes the product sheet, so the page it goes to is actually visible
+document.addEventListener("click", e => { if (e.target.closest(".tn a, .tn-panel a, .tn-brand, .tn-dragon-link")) dispatchEvent(new Event("closedetail")); }, true);
 addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 
 // ---------- in-page links glide instead of jumping ----------
