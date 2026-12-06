@@ -24,7 +24,15 @@ export async function createSpriteRenderer(canvas, base = "sprites/", backCanvas
     const all = [...m.views, ...m.debris, ...m.breaks.flatMap(b => b.pieces)];
     for (const x of all) { src[x.name] = `${base}ingredients/${id}/${x.name}.webp`; ingOf[x.name] = id; }
   }));
-  await Promise.all(Object.keys(src).map(async n => { img[n] = await load(src[n]); }));
+  // each ingredient's pieces come packed in one sheet (tools/pack-sprites.py); cut them back out
+  // as separate bitmaps, so the drawing code below doesn't change. Loose files are the fallback.
+  const sheetOf = id => id === "chili" ? `${base}chili-atlas.webp` : `${base}ingredients/${id}/${id}-atlas.webp`;
+  await Promise.all(Object.entries(metas).map(async ([id, m]) => {
+    if (!m.atlas) return;
+    const sheet = await load(sheetOf(id));
+    await Promise.all(Object.entries(m.atlas).map(async ([n, [x, y, w, h]]) => { img[n] = await createImageBitmap(sheet, x, y, w, h); }));
+  }));
+  await Promise.all(Object.keys(src).filter(n => !img[n]).map(async n => { img[n] = await load(src[n]); }));
 
   let W = 1, H = 1, dpr = 1;
   const layers = [canvas, backCanvas].filter(Boolean).map(c => ({ c, ctx: c.getContext("2d") }));

@@ -156,9 +156,12 @@ export function initShop(root) {
 
   // scroll-linked entrance: each product starts lower, tipped back and leaning outward, then settles
   const items = [...grid.children];
+  let cols = 1;
+  const measureCols = () => { cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length; };
   function enter() {
     if (still) return;
-    const vh = innerHeight, cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const g = grid.getBoundingClientRect(), vh = innerHeight;
+    if (g.top > vh * 1.5 || g.bottom < -vh) return;       // the grid is nowhere near the screen
     items.forEach((it, i) => {
       const top = it.getBoundingClientRect().top - (parseFloat(it.style.getPropertyValue("--dy")) || 0);
       const k = Math.pow(1 - Math.min(1, Math.max(0, (vh - top) / (vh * 0.5))), 3);
@@ -168,8 +171,8 @@ export function initShop(root) {
     });
   }
   addEventListener("scroll", () => requestAnimationFrame(enter), { passive: true });
-  addEventListener("resize", enter);
-  enter();
+  addEventListener("resize", () => { measureCols(); enter(); });
+  measureCols(); enter();
 
   // the hero's Shop button: scroll here and point out the flavor you were looking at
   document.getElementById("cta")?.addEventListener("click", e => {

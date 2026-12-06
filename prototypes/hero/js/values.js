@@ -63,7 +63,11 @@ export function initValues(root) {
   // easter egg: hold the pot's button to pour into the bowl, and spoon powder in (or everywhere)
   let kitchen = null;
   const pour = initPour(stage, { surface: () => kitchen?.surfaceY(), catches: (x, y) => kitchen?.catches(x, y) });
-  initKitchen(stage, pour).then(k => { kitchen = k; k.setIn(isIn); }).catch(err => console.warn("kitchen", err));
+  // its ~200 sprite pictures load only when the section is about a screen away, not with the page
+  new IntersectionObserver(([e], obs) => {
+    if (!e.isIntersecting) return; obs.disconnect();
+    initKitchen(stage, pour).then(k => { kitchen = k; k.setIn(isIn); }).catch(err => console.warn("kitchen", err));
+  }, { rootMargin: "100% 0px" }).observe(stage);
 
   // ---------- scroll ----------
   // target: where the reel should be for this scroll position, with a hold at every prop;

@@ -18,25 +18,38 @@ const brand = document.getElementById("tnBrand"), bar = document.querySelector("
 // the links in ink (or white on a dark background).
 const INK = [35, 31, 32];
 const items = () => [brand, ...bar.querySelectorAll(".tn-links > li")];
-let things = [];                                   // page elements the bar can blend over
-function collect() {
-  const vw = innerWidth, skip = el => el.closest(".tn, .tn-brand, .tn-dragon-link, .tn-panel");
-  things = [...document.body.querySelectorAll("*")].filter(el => {
-    if (skip(el)) return false;
-    if (el.matches("img, video, canvas, picture, svg")) return true;
+// Which page elements sit under the bar: an IntersectionObserver watches a thin band at the top of the
+// screen and keeps the set up to date, so scrolling never has to measure every picture on the page.
+const near = new Set(), seen = new WeakSet();
+const skip = el => el.closest(".tn, .tn-brand, .tn-dragon-link, .tn-panel");
+let band = null;
+function makeBand() {
+  band?.disconnect(); near.clear();
+  band = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? near.add(e.target) : near.delete(e.target)),
+    { rootMargin: `0px 0px ${-(innerHeight - 140)}px 0px` });
+  document.querySelectorAll("[data-nav-thing]").forEach(el => band.observe(el));
+}
+function watch(el) { if (seen.has(el) || skip(el)) return; seen.add(el); el.dataset.navThing = ""; band.observe(el); }
+function collect(styles) {                         // pictures always; cards and pills (by their own fill) on a full pass
+  document.body.querySelectorAll("img, video, canvas, picture, svg").forEach(watch);
+  if (!styles) return;
+  const vw = innerWidth;
+  document.body.querySelectorAll("*").forEach(el => {
+    if (seen.has(el) || skip(el)) return;
     const cs = getComputedStyle(el);
-    if (cs.backgroundImage.includes("url(")) return true;
+    if (cs.backgroundImage.includes("url(")) return watch(el);
     const bg = cs.backgroundColor.match(/[\d.]+/g);
-    return bg && (bg[3] === undefined || +bg[3] > 0.5) && el.getBoundingClientRect().width < vw * 0.9;   // cards and pills, not section backgrounds
+    if (bg && (bg[3] === undefined || +bg[3] > 0.5) && el.getBoundingClientRect().width < vw * 0.9) watch(el);   // not section backgrounds
   });
 }
 function overThing(r) {
   const area = r.width * r.height;
-  return things.some(el => {
+  for (const el of near) {
     const b = el.getBoundingClientRect();
     const w = Math.min(r.right, b.right) - Math.max(r.left, b.left), h = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
-    return w > 0 && h > 0 && w * h > area * 0.15 && (el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true);
-  });
+    if (w > 0 && h > 0 && w * h > area * 0.15 && (el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true)) return true;
+  }
+  return false;
 }
 function bgAt(x, y) {                             // the section background color behind a point
   const hit = document.elementsFromPoint(x, y).find(el => !el.closest(".tn, .tn-brand, .tn-dragon-link"));
@@ -66,14 +79,16 @@ function tone() {
     el.style.color = light ? `rgb(${bg.map((v, i) => Math.max(0, v - INK[i])).join(",")})` : "";
   });
 }
-collect(); addEventListener("load", () => { collect(); tone(); });
-setInterval(collect, 1500);
+makeBand(); collect(true);
+addEventListener("load", () => { collect(true); tone(); });
+let mt = 0;                                        // new pictures added later (shop, recipes) join after a short wait
+new MutationObserver(() => { clearTimeout(mt); mt = setTimeout(() => { collect(false); tone(); }, 600); }).observe(document.body, { childList: true, subtree: true });
 addEventListener("scroll", () => {
   if (!still) f += (scrollY - lastY) / PX_PER_FRAME;
   lastY = scrollY;
   requestAnimationFrame(() => { draw(); tone(); });
 }, { passive: true });
-addEventListener("resize", () => { collect(); tone(); });
+addEventListener("resize", () => { makeBand(); tone(); });
 addEventListener("pdtoggle", tone);
 draw(); tone();
 

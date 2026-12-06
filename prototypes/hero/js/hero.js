@@ -40,12 +40,17 @@ const fine = matchMedia("(pointer: fine)").matches;
 // ---------- bowls ----------
 const pouchWrap = document.getElementById("pouches"), bowlWrap = document.getElementById("bowls");
 const bowlEls = {}, bowlBlur = {};
-for (const f of FLAVORS) {
+// only the first flavor's bowl loads with the page; the others follow once it has finished loading
+const laterBowls = [];
+FLAVORS.forEach((f, i) => {
   const b = document.createElement("div"); b.className = "bowl"; b.style.setProperty("--rim", f.rim); b.style.setProperty("--s", 1);
-  b.innerHTML = `<img src="bowls/${f.id}.webp" alt="${f.alt ?? `Bowl of ramen made with SAMABILA ${f.name} seasoning`}">`;
+  b.innerHTML = `<img ${i ? "data-src" : "src"}="bowls/${f.id}.webp" decoding="async" alt="${f.alt ?? `Bowl of ramen made with SAMABILA ${f.name} seasoning`}">`;
+  if (i) laterBowls.push(b.firstElementChild);
   bowlWrap.append(b); bowlEls[f.id] = b;
   bowlBlur[f.id] = streak(b);                               // motion blur as it turns with the ring
-}
+});
+const loadLaterBowls = () => laterBowls.forEach(im => { if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });
+if (document.readyState === "complete") setTimeout(loadLaterBowls, 200); else addEventListener("load", () => setTimeout(loadLaterBowls, 200), { once: true });
 
 // ---------- physics ----------
 const canvas = document.getElementById("phys");
