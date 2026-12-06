@@ -144,9 +144,22 @@ export function initShop(root) {
   });
 
   // the 3D pouches load as they come near the screen (the flat picture shows until then)
+  // Phones get a simple flip card made of the two photos instead: phone browsers allow only a few 3D
+  // canvases per page (extra bags came up blank until you scrolled away and back), and the 3D cut-out
+  // edge looks jagged at phone sizes. The photos are crisp and show right away.
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  function flipCard(el) {
+    el.classList.add("s-flipcard");
+    el.querySelector(".s-fallback")?.remove();
+    el.insertAdjacentHTML("beforeend", `<span class="s-flip"><img class="s-face" src="${el.dataset.front}" alt=""><img class="s-face s-back" src="${el.dataset.back}" alt=""></span>`);
+    const state = { flipped: false, set(f) { state.flipped = f; el.classList.toggle("flipped", f); el.dispatchEvent(new CustomEvent("bagflip", { detail: f })); } };
+    el.addEventListener("click", () => state.set(!state.flipped));
+    return state;
+  }
   function mountOnce(el) {
     if (el.dataset.mounted) return;
     el.dataset.mounted = 1; pio.unobserve(el);
+    if (coarse) { el.pouch = flipCard(el); el.addEventListener("bagflip", ev => el.setAttribute("aria-pressed", ev.detail)); return; }
     mountPouch(el, { front: el.dataset.front, back: el.dataset.back, label: el.getAttribute("aria-label") })
       .then(state => { el.pouch = state; el.querySelector(".s-fallback")?.remove(); }).catch(() => {});
     el.addEventListener("bagflip", ev => el.setAttribute("aria-pressed", ev.detail));

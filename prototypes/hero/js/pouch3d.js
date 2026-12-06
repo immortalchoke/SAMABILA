@@ -147,8 +147,7 @@ const trans = (x, y, z) => [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1];
 export async function mountPouch(el, { front, back, label }) {
   if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", label);
   const canvas = document.createElement("canvas");
-  const coarse = matchMedia("(pointer: coarse)").matches;      // phones: no extra smoothing pass, fewer pixels
-  const gl = canvas.getContext("webgl2", { antialias: !coarse, alpha: true, premultipliedAlpha: true });
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) { const img = new Image(); img.src = front; img.alt = ""; img.className = "bag-fallback"; el.append(img); return {}; }
   canvas.setAttribute("aria-hidden", "true");
   el.append(canvas);
@@ -192,7 +191,7 @@ export async function mountPouch(el, { front, back, label }) {
   const state = { flipped: false };
 
   function resize() {
-    const r = el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2);
+    const r = el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(r.width * dpr)); canvas.height = Math.max(1, Math.round(r.height * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
