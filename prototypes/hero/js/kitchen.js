@@ -17,7 +17,7 @@
 // misses glance off the bowl's rim, puffs dust where it lands and piles up on the floor;
 // nearby piles merge into bigger ones (capped). It all resets when the section leaves the screen.
 
-import { streak } from "./motionblur.js?v=261206132128";
+import { streak } from "./motionblur.js?v=261206133123";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -241,7 +241,7 @@ export async function initKitchen(stage, pour) {
 
   // ---------- spoon ----------
   // mode: "open" | "point" | "spoon"; a pour plays the tilt frames and drops powder from the tip
-  let mode = "open", pressing = false, spoonT = -1, refilled = true, mirrored = false;
+  let mode = "open", pressing = false, spoonT = -1, refilled = true, mirrored = false, queued = false;
   const POUR = [["spoon-tilt1", 0.08, 0], ["spoon-tilt2", 0.16, 0.45], ["spoon-tilt3", 0.2, 0.55], ["spoon-done", 0.22, 0], ["spoon-empty", 0.3, 0]];
   const POUR_LEN = POUR.reduce((a, p) => a + p[1], 0);
   function spoonPose(dt, tipAt) {
@@ -257,6 +257,8 @@ export async function initKitchen(stage, pour) {
       }
       t0 += d;
     }
+    // a press that came in mid-pour goes again straight away, so no press is ever ignored
+    if (queued) { queued = false; spoonT = 0; refilled = false; return "spoon-full"; }
     spoonT = -1; refilled = true; return "spoon-full";
   }
 
@@ -264,7 +266,6 @@ export async function initKitchen(stage, pour) {
   const ptr = { x: 0, y: 0, inside: false, fine: matchMedia("(pointer: fine)").matches };
   const vel = { vx: 0, lx: 0 };
   const nearButton = () => Math.hypot(ptr.x - g.btn.x, ptr.y - g.btn.y) < Math.max(70, 120 * K);
-  const nearBowl = () => Math.abs(ptr.x - g.open.x) < g.bowl.w * 0.75 && ptr.y > g.bowl.y - g.bowl.h * 0.9;
   const local = e => { const s = stage.getBoundingClientRect(); return [e.clientX - s.left, e.clientY - s.top]; };
 
   stage.addEventListener("pointermove", e => {
@@ -290,16 +291,20 @@ export async function initKitchen(stage, pour) {
         mode = "point"; pressing = true; spoonT = -1; touchUntil = Infinity; run();
         return;
       }
-      // touch: a tap by the bowl tips a spoonful at that spot
-      if (nearBowl() && !e.target.closest(".v-pot-btn")) {
-        ptr.inside = true; gloveEl.classList.add("on"); mode = "spoon"; refilled = true; spoonT = 0; touchUntil = performance.now() + 1400; run();
+      // touch: a touch anywhere in the scene tips a spoonful right there (made easy to find on
+      // purpose). If a spoonful is still pouring, the next touch waits for it to finish.
+      if (!e.target.closest("a, button")) {
+        ptr.inside = true; gloveEl.classList.add("on"); touchUntil = performance.now() + 1400;
+        if (mode === "spoon" && spoonT >= 0) { queued = true; touchUntil += POUR_LEN * 1000; }
+        else { mode = "spoon"; refilled = true; spoonT = 0; }
+        run();
       }
       return;
     }
     if (e.button > 0) return;
     e.preventDefault();                                    // no text selection or image drag from a press-and-hold
     if (mode === "point") { pressing = true; pour?.press(); }
-    else if (mode === "spoon" && spoonT < 0 && refilled) { refilled = false; spoonT = 0; }
+    else if (mode === "spoon") { if (spoonT < 0) { refilled = false; spoonT = 0; } else queued = true; }
     run();
   });
   const lift = () => { if (pressing) { pressing = false; pour?.release(); if (!ptr.fine) touchUntil = performance.now() + 500; run(); } };
@@ -363,8 +368,10 @@ export async function initKitchen(stage, pour) {
 
     // glove: which pose, and where
     if (ptr.inside) {
-      if (nearButton()) { if (mode !== "point") { mode = "point"; spoonT = -1; refilled = true; } }
-      else if (!(mode === "point" && pressing)) mode = "spoon";   // the spoon is the default cursor here
+      // mouse: near the button the glove points at it. Touch: it points only while the button itself
+      // is held (set on pointerdown), so a touch anywhere else, even right by the pot, is a spoonful.
+      if (ptr.fine && nearButton()) { if (mode !== "point") { mode = "point"; spoonT = -1; refilled = true; } }
+      else if (!(mode === "point" && (pressing || !ptr.fine))) mode = "spoon";   // the spoon is the default cursor here
       vel.vx = lerp(vel.vx, (ptr.x - vel.lx) / Math.max(dt, 1e-3), 0.3); vel.lx = ptr.x;
       // left or right hand, like the hero's glove: it faces the middle of the scene, and at the
       // button it faces the button (from whichever side the pointer is on); a small dead zone stops
@@ -585,7 +592,7 @@ export async function initKitchen(stage, pour) {
     if (!on) {
       // leaving: let go of everything and hide the glove; the reset happens once it's out
       if (pressing) { pressing = false; pour?.release(); }
-      ptr.inside = false; gloveEl.classList.remove("on"); stage.classList.remove("glove-on"); mode = "open"; spoonT = -1; refilled = true;
+      ptr.inside = false; gloveEl.classList.remove("on"); stage.classList.remove("glove-on"); mode = "open"; spoonT = -1; refilled = true; queued = false;
     }
     run();
   }
