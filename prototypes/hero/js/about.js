@@ -5,7 +5,7 @@
 //      V turns into B), then the real wordmark takes over.
 //   2. The view pans down the building and one window lights up.
 //   3. We zoom into that window and land inside the room (1988).
-//   4. Five photos: each appears big with its words, then flies into a frame in the room.
+//   4. Five photos hang in the room; each lifts out of its frame, grows beside its words, then goes back.
 //   5. The years count up to 2026 while the room changes around the photos.
 //   6. A bag of SAMABILA drops onto the table. Shop and recipe links.
 import { makeFilter } from "./motionblur.js";
@@ -198,17 +198,18 @@ function draw() {
   let sc = 0;
   cards.forEach((card, i) => {
     const t = (u - (B0 + i * BEAT)) / BEAT, done = t > 0.94;
-    frames[i].querySelector("img").style.opacity = seg(t, [0.86, 0.94]);
     if (t < 0.15 || done) { card.style.opacity = 0; card.style.visibility = "hidden"; return; }
     card.style.visibility = "";
     const a = ease(seg(t, [0.16, 0.36])), f = inOut(seg(t, [0.64, 0.9]));
     const B = bigRect(i), F = frameRect(i, c);
-    const x = lerp(B.x, F.x, f), y = lerp(B.y, F.y, f) + (1 - a) * 40, w = lerp(B.w, F.w, f), h = lerp(B.h, F.h, f);
+    // the photo lifts out of its frame, grows to full size beside its words, then goes back
+    const k = a * (1 - f);
+    const x = lerp(F.x, B.x, k), y = lerp(F.y, B.y, k), w = lerp(F.w, B.w, k), h = lerp(F.h, B.h, k);
     const pic = pics[i];
     pic.style.width = `${w}px`; pic.style.height = `${h}px`;
-    pic.style.transform = `translate(${x}px, ${y}px) scale(${lerp(0.96, 1, a)})`;
-    pic.style.filter = blur((1 - a) * 8); pic.style.borderRadius = `${lerp(6, 1, f)}px`;
-    card.style.opacity = a * (1 - seg(t, [0.88, 0.95]));
+    pic.style.transform = `translate(${x}px, ${y}px)`;
+    pic.style.filter = ""; pic.style.borderRadius = `${lerp(1, 6, k)}px`;
+    card.style.opacity = seg(t, [0.15, 0.19]) * (1 - seg(t, [0.9, 0.94]));
     const ca = ease(seg(t, [0.24, 0.42])) * (1 - seg(t, [0.58, 0.7])), cap = caps[i];
     const capX = B.wide ? B.x + B.w + 44 : 24, capY = B.wide ? vh / 2 - cap.offsetHeight / 2 : B.y + B.h + 24;
     cap.style.width = B.wide ? `${Math.min(420, vw - capX - 40)}px` : `${vw - 48}px`;

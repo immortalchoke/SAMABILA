@@ -14,7 +14,7 @@ body { background: #2a4468; }
 /* the five frames: each photo is warped onto its frame's corners (about.js sets a matrix3d) */
 .ab-frame { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #e8dfcc;
             box-shadow: inset 0 0 6px rgba(35, 31, 32, .35); }
-.ab-frame img { width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.ab-frame img { width: 100%; height: 100%; object-fit: cover; }
 
 /* the bag on the table; its shadow grows as it lands */
 .ab-bag { position: absolute; width: 118px; left: 629px; top: 439px; opacity: 0; will-change: transform; }
@@ -37,7 +37,7 @@ body { background: #2a4468; }
                   animation: ab-hint 1.6s cubic-bezier(.2, .8, .3, 1) infinite; transform-origin: top; }
 @keyframes ab-hint { 0% { scale: 1 0; } 50% { scale: 1 1; } 100% { scale: 1 1; opacity: 0; } }
 
-/* photo cards: a big photo with its words, which then flies into its frame */
+/* photo cards: a photo lifted out of its frame, shown big with its words */
 .ab-scrim { position: absolute; inset: 0; background: rgba(23, 20, 21, .55); opacity: 0; pointer-events: none; }
 .ab-cards { position: absolute; inset: 0; pointer-events: none; }
 .ab-card { position: absolute; left: 0; top: 0; margin: 0; opacity: 0; }
