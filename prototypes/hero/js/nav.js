@@ -4,6 +4,19 @@
 // ---------- phone menu ----------
 // Wired first, before anything else on this page can fail: the menu must always open.
 const btn = document.getElementById("menuBtn"), panel = document.getElementById("tnPanel"), icon = document.getElementById("menuIcon");
+// Stage for the opening motion (css/chrome.css): two color layers behind the panel, all inside
+// one clipped box so nothing waiting offscreen can make the page scroll sideways. Each link's text
+// goes in a slot it rises out of. Done here so the three pages' menus stay plain markup.
+try {
+  const stage = document.createElement("div"); stage.className = "tn-stage";
+  panel.before(stage);
+  stage.append(Object.assign(document.createElement("div"), { className: "tn-layer l1" }),
+               Object.assign(document.createElement("div"), { className: "tn-layer l2" }), panel);
+  [...panel.querySelectorAll("a")].forEach((a, i) => {
+    a.style.setProperty("--i", i);
+    a.innerHTML = `<span class="tn-lbl"><span>${a.innerHTML}</span></span>`;
+  });
+} catch {}
 function setMenu(open) {
   panel.classList.toggle("open", open); document.documentElement.classList.toggle("menu-open", open);
   try { tone(); } catch {}
@@ -39,7 +52,7 @@ const items = () => [brand, ...bar.querySelectorAll(".tn-links > li")];
 // Which page elements sit under the bar: an IntersectionObserver watches a thin band at the top of the
 // screen and keeps the set up to date, so scrolling never has to measure every picture on the page.
 const near = new Set(), seen = new WeakSet();
-const skip = el => el.closest(".tn, .tn-brand, .tn-dragon-link, .tn-panel");
+const skip = el => el.closest(".tn, .tn-brand, .tn-dragon-link, .tn-panel, .tn-stage");
 let band = null;
 function makeBand() {
   band?.disconnect(); near.clear();
