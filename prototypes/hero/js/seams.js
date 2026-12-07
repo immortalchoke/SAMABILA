@@ -6,7 +6,7 @@
 //    shop, fades out as the shop scrolls up, so the scene meets the shop's flat white (the same white).
 //  - Magnet: when you stop scrolling with the hero most of the way in view (its top within 35% of a
 //    screen of the top), the page glides the rest of the way so the hero sits squarely in view.
-import { glideTo, isGliding } from "./nav.js?v=261206230500";
+import { glideTo, isGliding } from "./nav.js?v=261206230758";
 
 const hero = document.getElementById("hero"), intro = document.getElementById("intro");
 const stage = document.querySelector(".v-stage"), shop = document.getElementById("shop");

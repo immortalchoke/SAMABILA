@@ -35,25 +35,26 @@ html, body { margin: 0; background: var(--white); color: var(--ink); font-family
 .tn-menu { display: none; }
 .tn a:focus-visible, .tn button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
 /* the phone menu (under the bar, so the bar inverts to white over it).
-   Opening: a yellow layer, then a red one, then the dark panel slide in from the right, one just
-   after another; then each link rises out of a slot with a slight tilt that straightens.
+   Opening: four layers in the package colors (red, orange, green, purple), then the dark panel,
+   slide in from the right one just after another; then each link rises out of a slot with a slight tilt that straightens.
    Closing: all three slide back out together, quickly. js/nav.js builds the stage and layers. */
 .tn-stage { position: fixed; inset: 0; z-index: 46;   /* above the product sheet (45), below the bar (50) */
             overflow: hidden; pointer-events: none; visibility: hidden; transition: visibility 0s .34s; }
 .menu-open .tn-stage { pointer-events: auto; visibility: visible; transition: none; }
 .tn-layer, .tn-stage .tn-panel { position: absolute; inset: 0; transform: translateX(100%);
             transition: transform .32s cubic-bezier(.55,.06,.68,.19); }   /* close: quick ease-in */
-.tn-layer.l1 { background: var(--yellow); } .tn-layer.l2 { background: var(--red); }
+.tn-layer.l1 { background: var(--red); } .tn-layer.l2 { background: var(--yellow); }   /* --yellow is the orange (Chicken) */
+.tn-layer.l3 { background: var(--green); } .tn-layer.l4 { background: var(--purple); }
 .menu-open .tn-layer, .menu-open .tn-stage .tn-panel { transform: none; transition: transform .5s cubic-bezier(.23,1,.32,1); }
-.menu-open .tn-layer.l2 { transition-delay: .07s; }
-.menu-open .tn-stage .tn-panel { transition-duration: .65s; transition-delay: .15s; }
+.menu-open .tn-layer.l2 { transition-delay: .07s; } .menu-open .tn-layer.l3 { transition-delay: .14s; } .menu-open .tn-layer.l4 { transition-delay: .21s; }
+.menu-open .tn-stage .tn-panel { transition-duration: .65s; transition-delay: .29s; }
 .tn-panel { position: fixed; inset: 0; z-index: 46; background: var(--ink); color: var(--white); display: flex; flex-direction: column; justify-content: center; gap: 6px;
             padding: 96px clamp(20px, 6vw, 48px) 48px; visibility: hidden; }
 .tn-stage .tn-panel, .tn-panel.open { visibility: visible; }
 .tn-lbl { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }   /* the slot; padding keeps descenders */
 .tn-lbl > span { display: inline-block; transform: translateY(140%) rotate(10deg); transform-origin: 0 50%;
             transition: transform 0s .34s; }   /* reset only once the panel is gone */
-.menu-open .tn-lbl > span { transform: none; transition: transform 1s cubic-bezier(.23,1,.32,1) calc(.25s + var(--i, 0) * .1s); }
+.menu-open .tn-lbl > span { transform: none; transition: transform 1s cubic-bezier(.23,1,.32,1) calc(.39s + var(--i, 0) * .1s); }
 @media (prefers-reduced-motion: reduce) {
   .tn-layer { display: none; }
   .tn-stage .tn-panel, .menu-open .tn-stage .tn-panel { transform: none; opacity: 0; transition: opacity .2s; }

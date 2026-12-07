@@ -11,8 +11,8 @@
 // The look of the reel came from the value reel bench.
 // (The earlier scroll-driven version with the heart dragon intro is shelved in values-dragon.js.)
 
-import { initPour } from "./pour.js?v=261206230500";
-import { initKitchen } from "./kitchen.js?v=261206230500";
+import { initPour } from "./pour.js?v=261206230758";
+import { initKitchen } from "./kitchen.js?v=261206230758";
 
 // Copy is a draft for the owner to approve. Each title follows the SAMABILA wordmark.
 export const VALUES = [

@@ -4,14 +4,13 @@
 // ---------- phone menu ----------
 // Wired first, before anything else on this page can fail: the menu must always open.
 const btn = document.getElementById("menuBtn"), panel = document.getElementById("tnPanel"), icon = document.getElementById("menuIcon");
-// Stage for the opening motion (css/chrome.css): two color layers behind the panel, all inside
+// Stage for the opening motion (css/chrome.css): four color layers behind the panel, all inside
 // one clipped box so nothing waiting offscreen can make the page scroll sideways. Each link's text
 // goes in a slot it rises out of. Done here so the three pages' menus stay plain markup.
 try {
   const stage = document.createElement("div"); stage.className = "tn-stage";
   panel.before(stage);
-  stage.append(Object.assign(document.createElement("div"), { className: "tn-layer l1" }),
-               Object.assign(document.createElement("div"), { className: "tn-layer l2" }), panel);
+  stage.append(...[1, 2, 3, 4].map(n => Object.assign(document.createElement("div"), { className: `tn-layer l${n}` })), panel);
   [...panel.querySelectorAll("a")].forEach((a, i) => {
     a.style.setProperty("--i", i);
     a.innerHTML = `<span class="tn-lbl"><span>${a.innerHTML}</span></span>`;
